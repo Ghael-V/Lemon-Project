@@ -826,8 +826,8 @@ void RasterizerVulkan::DispatchCompute() {
             buffer_cache.ObtainBuffer(*indirect_address, 12, sync_info, post_op);
         indirect_args = dispatch_clamp_pass.Clamp(buffer->Handle(), offset);
     }
-    if (!pipeline->Configure(*kepler_compute, *gpu_memory, scheduler, buffer_cache,
-                             texture_cache)) {
+    if (!pipeline->Configure(*kepler_compute, *gpu_memory, scheduler, memory_allocator,
+                             buffer_cache, texture_cache)) {
         return;
     }
 
