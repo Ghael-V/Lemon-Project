@@ -11,6 +11,7 @@ import dev.lemon.lemon_emu.online.OnlineSession
 import dev.lemon.lemon_emu.features.aiconfig.AiConfigStore
 import dev.lemon.lemon_emu.ui.modern.PerformanceInfo
 import dev.lemon.lemon_emu.overlay.model.OverlayControlData
+import dev.lemon.lemon_emu.lemonnex.LemonNex
 import dev.lemon.lemon_emu.nextendo.NextendoAccount
 import dev.lemon.lemon_emu.utils.PerGameOverlay
 import android.Manifest
@@ -3409,6 +3410,7 @@ class EmulationFragment : Fragment(), SurfaceHolder.Callback {
             emulationThread = Thread({
                 Log.debug("[EmulationFragment] Starting emulation thread.")
                 NextendoAccount.prepareForBoot()
+                LemonNex.prepareForBoot()
                 NativeLibrary.run(gamePath, programIndex, false)
             }, "NativeEmulation")
             emulationThread.start()
@@ -3481,6 +3483,7 @@ class EmulationFragment : Fragment(), SurfaceHolder.Callback {
                     emulationThread = Thread({
                         Log.debug("[EmulationFragment] Starting emulation thread.")
                         NextendoAccount.prepareForBoot()
+                        LemonNex.prepareForBoot()
                         NativeLibrary.run(gamePath, programIndex, true)
                     }, "NativeEmulation")
                     emulationThread.start()

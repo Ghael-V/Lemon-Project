@@ -949,6 +949,12 @@ struct Values {
                                             Category::Network};
     Setting<std::string> nextendo_nat_ip{linkage, "164.132.111.120", "nextendo_nat_ip",
                                          Category::Network};
+    // Lemon NEX: our own servers for the games' online play (common/lemon_nex.h).
+    Setting<bool> lemon_nex_enabled{linkage, false, "lemon_nex_enabled", Category::Network};
+    Setting<std::string> lemon_nex_server_ip{linkage, std::string(), "lemon_nex_server_ip",
+                                             Category::Network};
+    Setting<std::string> lemon_nex_nat_ip{linkage, std::string(), "lemon_nex_nat_ip",
+                                          Category::Network};
 
     // WebService
     Setting<std::string> web_api_url{linkage, "api.ynet-fun.xyz", "web_api_url",

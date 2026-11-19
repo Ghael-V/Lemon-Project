@@ -172,6 +172,14 @@ object NativeLibrary {
 
     external fun clearNextendoSession()
 
+    /**
+     * Hands the Lemon NEX session to the emulated account service. Kept in memory only; the PID
+     * and the token identify the player and must never be logged.
+     */
+    external fun setLemonNexSession(pid: Long, username: String, token: String)
+
+    external fun clearLemonNexSession()
+
     // Surface Handling
     external fun surfaceChanged(surf: Surface?)
 

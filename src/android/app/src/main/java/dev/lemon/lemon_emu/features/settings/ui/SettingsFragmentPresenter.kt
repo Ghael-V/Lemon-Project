@@ -31,6 +31,7 @@ import dev.lemon.lemon_emu.features.settings.model.UShortSetting
 import dev.lemon.lemon_emu.features.settings.SettingsActions
 import dev.lemon.lemon_emu.features.settings.SettingsCategories
 import dev.lemon.lemon_emu.features.settings.model.view.*
+import dev.lemon.lemon_emu.lemonnex.LemonNex
 import dev.lemon.lemon_emu.nextendo.NextendoAccount
 import dev.lemon.lemon_emu.utils.GpuDriverHelper
 import dev.lemon.lemon_emu.utils.InputHandler
@@ -714,6 +715,10 @@ class SettingsFragmentPresenter(
         if (!NativeConfig.isPerGameConfigLoaded()) {
             sl.add(HeaderSetting(R.string.nextendo_network))
             addNextendoSettings(sl)
+            if (LemonNex.devToolsBuild) {
+                sl.add(HeaderSetting(R.string.lemon_nex))
+                addLemonNexSettings(sl)
+            }
 
             sl.add(HeaderSetting(R.string.settings_console))
         }
@@ -1171,6 +1176,42 @@ class SettingsFragmentPresenter(
                 )
             }
         }
+    }
+
+    /** Developer builds only: Lemon NEX, our own servers for the games' online play. */
+    private fun addLemonNexSettings(sl: ArrayList<SettingsItem>) {
+        val devSession = object : AbstractBooleanSetting {
+            override val key = "lemon_nex_dev_session"
+            override fun getBoolean(needsGlobal: Boolean) = LemonNex.devSession
+            override fun setBoolean(value: Boolean) {
+                LemonNex.devSession = value
+            }
+            override val defaultValue = false
+            override fun getValueAsString(needsGlobal: Boolean) = getBoolean(needsGlobal).toString()
+            override fun reset() = setBoolean(defaultValue)
+        }
+        sl.add(
+            SwitchSetting(
+                BooleanSetting.LEMON_NEX_ENABLED,
+                titleId = R.string.lemon_nex_enable,
+                descriptionId = R.string.lemon_nex_enable_description
+            )
+        )
+        sl.add(
+            SwitchSetting(
+                devSession,
+                titleId = R.string.lemon_nex_dev_session,
+                descriptionId = R.string.lemon_nex_dev_session_description
+            )
+        )
+        sl.add(StringInputSetting(StringSetting.LEMON_NEX_SERVER_IP, titleId = R.string.lemon_nex_server_ip))
+        sl.add(
+            StringInputSetting(
+                StringSetting.LEMON_NEX_NAT_IP,
+                titleId = R.string.lemon_nex_nat_ip,
+                descriptionId = R.string.lemon_nex_nat_ip_description
+            )
+        )
     }
 
     private fun addInputPlayer(sl: ArrayList<SettingsItem>, playerIndex: Int) {

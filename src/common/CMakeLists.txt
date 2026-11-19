@@ -82,6 +82,8 @@ add_library(
     memory_detect.h
     multi_level_page_table.cpp
     multi_level_page_table.h
+    lemon_nex.cpp
+    lemon_nex.h
     nextendo_session.cpp
     nextendo_session.h
     overflow.h
