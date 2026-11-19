@@ -38,6 +38,7 @@
 #include "common/logging/backend.h"
 #include "common/logging/log.h"
 #include "common/microprofile.h"
+#include "common/lemon_nex.h"
 #include "common/nextendo_session.h"
 #include "common/scm_rev.h"
 #include "common/scope_exit.h"
@@ -2055,6 +2056,19 @@ void Java_dev_ironlemon_ironlemon_1emulator_NativeLibrary_setNextendoSession(JNI
         .username = Common::Android::GetJString(env, username),
         .nex_token = Common::Android::GetJString(env, nex_token),
     });
+}
+
+void Java_dev_ironlemon_ironlemon_1emulator_NativeLibrary_setLemonNexSession(JNIEnv* env, jobject obj, jlong pid,
+                                    jstring username, jstring token) {
+    Common::LemonNex::SetSession({
+        .pid = static_cast<u64>(pid),
+        .username = Common::Android::GetJString(env, username),
+        .token = Common::Android::GetJString(env, token),
+    });
+}
+
+void Java_dev_ironlemon_ironlemon_1emulator_NativeLibrary_clearLemonNexSession(JNIEnv* env, jobject obj) {
+    Common::LemonNex::ClearSession();
 }
 
 void Java_dev_ironlemon_ironlemon_1emulator_NativeLibrary_clearNextendoSession(JNIEnv* env,

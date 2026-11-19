@@ -14,6 +14,7 @@
 #include "common/hex_util.h"
 #include "common/string_util.h"
 
+#include "common/lemon_nex.h"
 #include "core/hle/service/sockets/sfdnsres.h"
 #include "core/hle/service/ssl/ssl_backend.h"
 #include "core/internal_network/network.h"
@@ -83,8 +84,16 @@ public:
         std::string hostname = hostname_in;
         // Some titles hand over the address they resolved instead of the name. When that address
         // stands in for a Nintendo host (Nextendo Network), present the real name as the SNI.
-        if (const std::string redirected = RedirectedHostOfPeer();
-            !redirected.empty() && (hostname.empty() || hostname == PeerAddress())) {
+        if (Common::LemonNex::IsEnabled()) {
+            // Lemon NEX: the same for the host our server stands in for.
+            const std::string address = PeerAddress();
+            const std::string ours =
+                address.empty() ? std::string{} : Common::LemonNex::HostForAddress(address);
+            if (!ours.empty() && (hostname.empty() || hostname == address)) {
+                hostname = ours;
+            }
+        } else if (const std::string redirected = RedirectedHostOfPeer();
+                   !redirected.empty() && (hostname.empty() || hostname == PeerAddress())) {
             hostname = redirected;
         }
         if (hostname.empty()) {
@@ -121,7 +130,17 @@ public:
     }
 
     Result DoHandshake() override {
-        if (nextendo_host.empty()) {
+        if (Common::LemonNex::IsEnabled()) {
+            if (lemon_nex_host.empty()) {
+                const std::string address = PeerAddress();
+                if (!address.empty()) {
+                    lemon_nex_host = Common::LemonNex::HostForAddress(address);
+                }
+                if (!lemon_nex_host.empty()) {
+                    PrepareLemonNexHandshake();
+                }
+            }
+        } else if (nextendo_host.empty()) {
             if (const std::string redirected = RedirectedHostOfPeer(); !redirected.empty()) {
                 nextendo_host = redirected;
                 PrepareNextendoHandshake(redirected);
@@ -141,6 +160,16 @@ public:
         const int ret = SSL_do_handshake(ssl);
         if (!nextendo_host.empty()) {
             LogNextendoHandshake(ret);
+        }
+        if (!lemon_nex_host.empty()) {
+            if (ret == 1) {
+                LOG_INFO(Service_SSL, "Lemon NEX: TLS to {} established ({})", lemon_nex_host,
+                         SSL_get_version(ssl));
+            } else if (const int err = SSL_get_error(ssl, ret);
+                       err != SSL_ERROR_WANT_READ && err != SSL_ERROR_WANT_WRITE) {
+                LOG_WARNING(Service_SSL, "Lemon NEX: TLS handshake with {} failed (SSL error {})",
+                            lemon_nex_host, err);
+            }
         }
         const long verify_result = SSL_get_verify_result(ssl);
         if (!skip_cert_verification && verify_result != X509_V_OK) {
@@ -358,6 +387,16 @@ public:
                                               : std::string{};
     }
 
+    // Lemon NEX: the server's name as the SNI if the game set none, and HTTP/1.1 only, since
+    // NEX runs over a WebSocket upgrade.
+    void PrepareLemonNexHandshake() {
+        if (SSL_get_servername(ssl, TLSEXT_NAMETYPE_host_name) == nullptr) {
+            SSL_set_tlsext_host_name(ssl, lemon_nex_host.c_str());
+        }
+        static constexpr unsigned char http11[] = {8, 'h', 't', 't', 'p', '/', '1', '.', '1'};
+        SSL_set_alpn_protos(ssl, http11, sizeof(http11));
+    }
+
     std::string RedirectedHostOfPeer() const {
         const std::string address = PeerAddress();
         return address.empty() ? std::string{} : Service::Sockets::GetRedirectedHostForIp(address);
@@ -406,6 +445,7 @@ public:
     bool skip_cert_verification = false;
     std::vector<u8> requested_alpn;
     std::string nextendo_host; ///< Set when this connection goes to a Nextendo server.
+    std::string lemon_nex_host; ///< Set when this connection goes to our Lemon NEX server.
     size_t bytes_read = 0;
     size_t bytes_written = 0;
 

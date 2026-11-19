@@ -23,7 +23,8 @@ object Settings {
         SECTION_INPUT_PLAYER_EIGHT,
         SECTION_THEME(R.string.preferences_theme),
         SECTION_DEBUG(R.string.preferences_debug),
-        SECTION_NEXTENDO(R.string.nextendo_network);
+        SECTION_NEXTENDO(R.string.nextendo_network),
+        SECTION_LEMON_NEX(R.string.lemon_nex);
     }
 
     fun getPlayerString(player: Int): String =

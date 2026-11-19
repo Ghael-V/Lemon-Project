@@ -1108,6 +1108,15 @@
     <string name="online_invite_game_missing">Ya estás en la sala, pero %1$s no está en tu biblioteca: añádelo para jugar juntos.</string>
     <string name="online_room_now_yours">El anfitrión se ha ido: ahora la sala es tuya. Si sales de ella, se cierra para todos.</string>
     <string name="online_room_handed_over">Estuviste fuera un rato: la sala ha pasado a otro jugador.</string>
+    <string name="lemon_nex">Lemon NEX (desarrollo)</string>
+    <string name="lemon_nex_description">Nuestros propios servidores para el juego en línea. Solo en compilaciones de desarrollo.</string>
+    <string name="lemon_nex_enable">Usar los servidores en línea de Lemon</string>
+    <string name="lemon_nex_enable_description">Los juegos juegan en línea en nuestros propios servidores. Tiene prioridad sobre cualquier otro servicio en línea.</string>
+    <string name="lemon_nex_dev_session">Sesión de desarrollo</string>
+    <string name="lemon_nex_dev_session_description">Los juegos reciben una cuenta de pruebas propia de este dispositivo, sin iniciar sesión.</string>
+    <string name="lemon_nex_server_ip">Dirección del servidor</string>
+    <string name="lemon_nex_nat_ip">Dirección de la prueba NAT</string>
+    <string name="lemon_nex_nat_ip_description">Tiene que ser distinta de la del servidor: los juegos necesitan dos direcciones.</string>
     <string name="online_invite_friends">Invitar amigos</string>
     <string name="online_invite">Invitar</string>
     <string name="online_invited">Invitado</string>

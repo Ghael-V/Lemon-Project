@@ -3,6 +3,7 @@
 
 #include "core/hle/service/ipc_helpers.h"
 #include "core/hle/service/sockets/nsd.h"
+#include "common/lemon_nex.h"
 
 #include "common/string_util.h"
 
@@ -79,7 +80,9 @@ std::string ResolveNsdFqdn(const std::string& fqdn_in) {
 }
 
 static std::string ResolveImpl(const std::string& fqdn_in) {
-    const std::string fqdn = ResolveNsdFqdn(fqdn_in);
+    const std::string fqdn = Common::LemonNex::IsEnabled()
+                                 ? Common::LemonNex::ExpandNsdHost(fqdn_in)
+                                 : ResolveNsdFqdn(fqdn_in);
     LOG_DEBUG(Service, "called, fqdn_in={} fqdn_out={}", fqdn_in, fqdn);
     return fqdn;
 }

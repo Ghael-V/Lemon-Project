@@ -29,6 +29,7 @@ import dev.ironlemon.ironlemon_emulator.features.settings.model.Settings.MenuTag
 import dev.ironlemon.ironlemon_emulator.features.settings.model.ShortSetting
 import dev.ironlemon.ironlemon_emulator.features.settings.model.StringSetting
 import dev.ironlemon.ironlemon_emulator.features.settings.model.view.*
+import dev.ironlemon.ironlemon_emulator.lemonnex.LemonNex
 import dev.ironlemon.ironlemon_emulator.nextendo.NextendoAccount
 import dev.ironlemon.ironlemon_emulator.utils.InputHandler
 import dev.ironlemon.ironlemon_emulator.utils.NativeConfig
@@ -127,6 +128,7 @@ class SettingsFragmentPresenter(
             MenuTag.SECTION_THEME -> addThemeSettings(sl)
             MenuTag.SECTION_DEBUG -> addDebugSettings(sl)
             MenuTag.SECTION_NEXTENDO -> addNextendoSettings(sl)
+            MenuTag.SECTION_LEMON_NEX -> addLemonNexSettings(sl)
         }
         return sl
     }
@@ -172,6 +174,16 @@ class SettingsFragmentPresenter(
                         descriptionId = R.string.nextendo_network_description,
                         iconId = R.drawable.ic_multiplayer,
                         menuKey = MenuTag.SECTION_NEXTENDO
+                    )
+                )
+            }
+            if (!NativeConfig.isPerGameConfigLoaded() && LemonNex.devToolsBuild) {
+                add(
+                    SubmenuSetting(
+                        titleId = R.string.lemon_nex,
+                        descriptionId = R.string.lemon_nex_description,
+                        iconId = R.drawable.ic_multiplayer,
+                        menuKey = MenuTag.SECTION_LEMON_NEX
                     )
                 )
             }
@@ -468,6 +480,42 @@ class SettingsFragmentPresenter(
 
             override val isSaveable = true
         }
+    }
+
+    /** Developer builds only: Lemon NEX, our own servers for the games' online play. */
+    private fun addLemonNexSettings(sl: ArrayList<SettingsItem>) {
+        val devSession = object : AbstractBooleanSetting {
+            override val key = "lemon_nex_dev_session"
+            override fun getBoolean(needsGlobal: Boolean) = LemonNex.devSession
+            override fun setBoolean(value: Boolean) {
+                LemonNex.devSession = value
+            }
+            override val defaultValue = false
+            override fun getValueAsString(needsGlobal: Boolean) = getBoolean(needsGlobal).toString()
+            override fun reset() = setBoolean(defaultValue)
+        }
+        sl.add(
+            SwitchSetting(
+                BooleanSetting.LEMON_NEX_ENABLED,
+                titleId = R.string.lemon_nex_enable,
+                descriptionId = R.string.lemon_nex_enable_description
+            )
+        )
+        sl.add(
+            SwitchSetting(
+                devSession,
+                titleId = R.string.lemon_nex_dev_session,
+                descriptionId = R.string.lemon_nex_dev_session_description
+            )
+        )
+        sl.add(StringInputSetting(StringSetting.LEMON_NEX_SERVER_IP, titleId = R.string.lemon_nex_server_ip))
+        sl.add(
+            StringInputSetting(
+                StringSetting.LEMON_NEX_NAT_IP,
+                titleId = R.string.lemon_nex_nat_ip,
+                descriptionId = R.string.lemon_nex_nat_ip_description
+            )
+        )
     }
 
     private fun addNextendoSettings(sl: ArrayList<SettingsItem>) {
