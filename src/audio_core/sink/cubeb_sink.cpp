@@ -19,7 +19,36 @@
 #undef CreateEvent
 #endif
 
+#ifdef __ANDROID__
+#include <sys/system_properties.h>
+#endif
+
 namespace AudioCore::Sink {
+
+namespace {
+// Android audio diagnosis: the multiprocess backend runs without a JVM, so only native
+// backends of cubeb work there (AAudio/OpenSL ES/AudioTrack). Which one is used can be forced
+// per run for A/B tests on device:
+//     adb shell setprop debug.lemon.cubeb_backend opensl   (or aaudio / audiotrack / auto)
+cubeb* InitCubebContext(const char* name) {
+#ifdef __ANDROID__
+    char backend[PROP_VALUE_MAX] = {};
+    const bool has_override = __system_property_get("debug.lemon.cubeb_backend", backend) > 0;
+    const char* const backend_name = has_override ? backend : nullptr;
+#else
+    const char* const backend_name = nullptr;
+#endif
+    cubeb* ctx{nullptr};
+    const int err = cubeb_init(&ctx, name, backend_name);
+    if (err != CUBEB_OK) {
+        LOG_CRITICAL(Audio_Sink, "cubeb_init({}, backend={}) failed: {}", name,
+                     backend_name ? backend_name : "auto", err);
+        return nullptr;
+    }
+    LOG_INFO(Audio_Sink, "cubeb context '{}' uses backend '{}'", name, cubeb_get_backend_id(ctx));
+    return ctx;
+}
+} // Anonymous namespace
 /**
  * Cubeb sink stream, responsible for sinking samples to hardware.
  */
@@ -211,8 +240,7 @@ CubebSink::CubebSink(std::string_view target_device_name) {
     com_init_result = CoInitializeEx(nullptr, COINIT_MULTITHREADED);
 #endif
 
-    if (cubeb_init(&ctx, "Lemon", nullptr) != CUBEB_OK) {
-        LOG_CRITICAL(Audio_Sink, "cubeb_init failed");
+    if ((ctx = InitCubebContext("Lemon")) == nullptr) {
         return;
     }
 
@@ -305,8 +333,7 @@ std::vector<std::string> ListCubebSinkDevices(bool capture) {
     auto com_init_result = CoInitializeEx(nullptr, COINIT_MULTITHREADED);
 #endif
 
-    if (cubeb_init(&ctx, "Lemon Device Enumerator", nullptr) != CUBEB_OK) {
-        LOG_CRITICAL(Audio_Sink, "cubeb_init failed");
+    if ((ctx = InitCubebContext("Lemon Device Enumerator")) == nullptr) {
         return {};
     }
 
@@ -344,8 +371,7 @@ u32 GetCubebLatency() {
 #endif
 
     // Init cubeb
-    if (cubeb_init(&ctx, "yuzu Latency Getter", nullptr) != CUBEB_OK) {
-        LOG_CRITICAL(Audio_Sink, "cubeb_init failed");
+    if ((ctx = InitCubebContext("yuzu Latency Getter")) == nullptr) {
         // Return a large latency so we choose SDL instead.
         return 10000u;
     }

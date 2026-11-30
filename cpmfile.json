@@ -45,7 +45,7 @@
     },
     "cubeb": {
         "find_args": "CONFIG",
-        "hash": "8a4bcb2f83ba590f52c66626e895304a73eb61928dbc57777e1822e55378e3568366f17f9da4b80036cc2ef4ea9723c32abf6e7d9bbe00fb03654f0991596ab0",
+        "hash": "222193b0a2b28b7fb12719e815516a347c35d68ade0aefd38e1a4953bbee705d9f0dcdc664e62421fe3484897c16dbfa904274e3115addc84c611583ecaa4054",
         "options": [
             "USE_SANITIZERS OFF",
             "BUILD_TESTS OFF",
@@ -53,7 +53,7 @@
             "BUNDLE_SPEEX ON"
         ],
         "repo": "mozilla/cubeb",
-        "version": "fa02160712"
+        "version": "b98ab8959f8906e0facb717dc7eb55c9244075d8"
     },
     "discord-rpc": {
         "find_args": "MODULE",
