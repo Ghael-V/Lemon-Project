@@ -18,9 +18,7 @@
 #include <windows.h>
 #endif
 
-#ifdef __ANDROID__
-#include <common/fs/fs_android.h>
-#endif
+#include "common/os.h"
 
 namespace Common {
 

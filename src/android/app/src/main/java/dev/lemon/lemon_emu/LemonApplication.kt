@@ -7,18 +7,18 @@
 
 package dev.lemon.lemon_emu
 
+import android.app.ActivityManager
 import android.app.Application
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
-import dev.lemon.lemon_emu.features.input.NativeInput
-import java.io.File
-import java.io.FileOutputStream
-import java.security.KeyStore
-import javax.net.ssl.TrustManagerFactory
-import javax.net.ssl.X509TrustManager
 import android.content.res.Configuration
 import android.os.LocaleList
+import android.os.ParcelFileDescriptor
+import android.os.VibrationEffect
+import android.os.VibratorManager
+import android.system.Os
+import dev.lemon.lemon_emu.features.input.NativeInput
 import dev.lemon.lemon_emu.features.settings.model.IntSetting
 import dev.lemon.lemon_emu.utils.DirectoryInitialization
 import dev.lemon.lemon_emu.utils.DocumentsTree
@@ -27,11 +27,17 @@ import dev.lemon.lemon_emu.utils.Log
 import dev.lemon.lemon_emu.utils.PowerStateUpdater
 import dev.lemon.lemon_emu.utils.ControllerNavigationGlobalHook
 import dev.lemon.lemon_emu.ui.modern.UiMode
+import java.io.File
+import java.io.FileOutputStream
+import java.security.KeyStore
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+import javax.net.ssl.TrustManagerFactory
+import javax.net.ssl.X509TrustManager
+import kotlin.system.exitProcess
 
 fun Context.getPublicFilesDir(): File = getExternalFilesDir(null) ?: filesDir
 
@@ -93,10 +99,12 @@ class LemonApplication : Application() {
         application = this
         UiMode.applyDefaultNightMode(this)
         documentsTree = DocumentsTree()
+        startBackend()
         DirectoryInitialization.start()
 
-        // Initialize Freedreno config BEFORE loading native library
-        // This ensures GPU driver environment variables are set before adrenotools initializes
+        // Initialize Freedreno config in the backend process before any game
+        // launches so that GPU driver environment variables are set before
+        // adrenotools initializes
         GpuDriverHelper.initializeFreedrenoConfigEarly()
 
         NativeLibrary.playTimeManagerInit()
@@ -109,6 +117,59 @@ class LemonApplication : Application() {
 
         createNotificationChannels()
         started.countDown()
+    }
+
+    fun vibrate(milliseconds: Long, amplitude: Int) {
+        // The backend averages the game's amplitude range, which can come out 0 for a "no
+        // vibration" effect; VibrationEffect.createOneShot throws for it (amplitude must be
+        // DEFAULT_AMPLITUDE or 1..255), and that exception used to escape the fd listener.
+        if (milliseconds <= 0 || amplitude <= 0) {
+            return
+        }
+        val vibratorManager = getSystemService(VIBRATOR_MANAGER_SERVICE) as VibratorManager
+        val vibrationEffect =
+            VibrationEffect.createOneShot(milliseconds, amplitude.coerceAtMost(255))
+        (if (vibratorManager.vibratorIds.isNotEmpty())
+            vibratorManager.getVibrator(vibratorManager.vibratorIds.last())
+        else
+            vibratorManager.defaultVibrator).vibrate(vibrationEffect)
+    }
+
+    private fun startBackend() {
+        try {
+            val fd = ParcelFileDescriptor.open(
+                File(applicationInfo.nativeLibraryDir, "libsuyu.so"),
+                ParcelFileDescriptor.MODE_READ_ONLY
+            )
+            Os.setenv("SUYU_BACKEND_ID", fd.fd.toString(), true)
+            // bionic linker resolves libpreload.so by absolute path and satisfies the
+            // backend executable's DT_NEEDED (same trick as citrus).
+            Os.setenv(
+                "LD_PRELOAD",
+                "${applicationInfo.nativeLibraryDir}/libpreload.so",
+                true
+            )
+            System.loadLibrary("lemon-android")
+            Thread {
+                Backend.initialize(fd).start()
+                NativeLibrary.waitForMainLooper()
+            }.run {
+                start()
+                join(4000)
+                if (!isAlive) {
+                    return@startBackend
+                }
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+        exit()
+    }
+
+    fun exit() {
+        (getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager)
+            .appTasks.forEach { it.finishAndRemoveTask() }
+        exitProcess(-1)
     }
 
     companion object {

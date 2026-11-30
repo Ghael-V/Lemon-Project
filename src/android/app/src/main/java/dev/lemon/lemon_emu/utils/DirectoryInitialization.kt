@@ -10,9 +10,7 @@ import dev.lemon.lemon_emu.LemonApplication
 import dev.lemon.lemon_emu.features.settings.model.BooleanSetting
 import dev.lemon.lemon_emu.features.settings.model.IntSetting
 import dev.lemon.lemon_emu.features.settings.model.Settings
-import dev.lemon.lemon_emu.overlay.model.OverlayControlData
-import dev.lemon.lemon_emu.overlay.model.OverlayControl
-import dev.lemon.lemon_emu.overlay.model.OverlayLayout
+import dev.lemon.lemon_emu.overlay.model.*
 import dev.lemon.lemon_emu.utils.PreferenceUtil.migratePreference
 
 object DirectoryInitialization {
@@ -176,7 +174,7 @@ object DirectoryInitialization {
                     foldableYPosition = foldablePosition.second
                 }
 
-                val controlData = OverlayControlData(
+                val controlData = OverlayControlData.getDefaultInstance().initialize(
                     buttonId,
                     buttonEnabled,
                     Pair(landscapeXPosition, landscapeYPosition),

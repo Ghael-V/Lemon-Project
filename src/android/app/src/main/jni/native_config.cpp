@@ -6,6 +6,7 @@
 
 #include <jni.h>
 
+#include "binder.h"
 #include "android_config.h"
 #include "android_settings.h"
 #include "common/android/android_common.h"
@@ -33,8 +34,7 @@ static void ResetFxChainToGlobal() {}
 #endif
 
 template <typename T>
-Settings::Setting<T>* getSetting(JNIEnv* env, jstring jkey) {
-    auto key = Common::Android::GetJString(env, jkey);
+Settings::Setting<T>* getSetting(const std::string& key) {
     auto basic_setting = Settings::values.linkage.by_key[key];
     if (basic_setting != 0) {
         return static_cast<Settings::Setting<T>*>(basic_setting);
@@ -47,19 +47,19 @@ Settings::Setting<T>* getSetting(JNIEnv* env, jstring jkey) {
     return nullptr;
 }
 
-extern "C" {
-
-void Java_dev_lemon_lemon_1emu_utils_NativeConfig_initializeGlobalConfig(JNIEnv* env, jobject obj) {
+void Binder::NativeConfig_initializeGlobalConfig() {
     global_config = std::make_unique<AndroidConfig>();
     FrontendCommon::GenerateSettings();
     ResetFxChainToGlobal();
+    return;
 }
 
-void Java_dev_lemon_lemon_1emu_utils_NativeConfig_unloadGlobalConfig(JNIEnv* env, jobject obj) {
+void Binder::NativeConfig_unloadGlobalConfig() {
     global_config.reset();
+    return;
 }
 
-void Java_dev_lemon_lemon_1emu_utils_NativeConfig_reloadGlobalConfig(JNIEnv* env, jobject obj) {
+void Binder::NativeConfig_reloadGlobalConfig() {
     if (!global_config) {
         LOG_ERROR(Frontend, "[Android Native] reloadGlobalConfig: global_config not loaded");
         return;
@@ -69,9 +69,10 @@ void Java_dev_lemon_lemon_1emu_utils_NativeConfig_reloadGlobalConfig(JNIEnv* env
     // Back on the global layout for the touch controls.
     AndroidSettings::values.use_custom_overlay = false;
     AndroidSettings::values.custom_overlay_control_data.clear();
+    return;
 }
 
-void Java_dev_lemon_lemon_1emu_utils_NativeConfig_saveGlobalConfig(JNIEnv* env, jobject obj) {
+void Binder::NativeConfig_saveGlobalConfig() {
     // global_config is null before initializeGlobalConfig()/after unloadGlobalConfig() - callers
     // that can fire asynchronously relative to the config lifecycle (e.g. the thermal-triggered
     // adaptive downgrade in EmulationFragment, posted via Handler.post and not cancelled if the
@@ -81,582 +82,225 @@ void Java_dev_lemon_lemon_1emu_utils_NativeConfig_saveGlobalConfig(JNIEnv* env, 
         return;
     }
     global_config->AndroidConfig::SaveAllValues();
+    return;
 }
 
-void Java_dev_lemon_lemon_1emu_utils_NativeConfig_initializePerGameConfig(JNIEnv* env, jobject obj,
-                                                                        jstring jprogramId,
-                                                                        jstring jfileName) {
-    auto program_id = EmulationSession::GetProgramId(env, jprogramId);
-    auto file_name = Common::Android::GetJString(env, jfileName);
-    const auto config_file_name = program_id == 0 ? file_name : fmt::format("{:016X}", program_id);
+void Binder::NativeConfig_initializePerGameConfig(const std::string& programId, const std::string& fileName) {
+    auto program_id = EmulationSession::GetProgramId(programId);
+    const auto config_file_name = program_id == 0 ? fileName : fmt::format("{:016X}", program_id);
     per_game_config =
         std::make_unique<AndroidConfig>(config_file_name, Config::ConfigType::PerGameConfig);
+    return;
 }
 
-jboolean Java_dev_lemon_lemon_1emu_utils_NativeConfig_isPerGameConfigLoaded(JNIEnv* env,
-                                                                          jobject obj) {
-    return per_game_config != nullptr;
+void Binder::NativeConfig_isPerGameConfigLoaded(bool* ret) {
+    *ret = per_game_config != nullptr;
+    return;
 }
 
-void Java_dev_lemon_lemon_1emu_utils_NativeConfig_savePerGameConfig(JNIEnv* env, jobject obj) {
+void Binder::NativeConfig_savePerGameConfig() {
     // See saveGlobalConfig() above - same race, same fail-safe treatment.
     if (!per_game_config) {
         LOG_ERROR(Frontend, "[Android Native] savePerGameConfig: per_game_config not loaded");
         return;
     }
     per_game_config->AndroidConfig::SaveAllValues();
+    return;
 }
 
-void Java_dev_lemon_lemon_1emu_utils_NativeConfig_unloadPerGameConfig(JNIEnv* env, jobject obj) {
+void Binder::NativeConfig_unloadPerGameConfig() {
     per_game_config.reset();
+    return;
 }
 
-jboolean Java_dev_lemon_lemon_1emu_utils_NativeConfig_getBoolean(JNIEnv* env, jobject obj,
-                                                               jstring jkey, jboolean needGlobal) {
-    auto setting = getSetting<bool>(env, jkey);
-    if (setting == nullptr) {
-        return false;
+void Binder::NativeConfig_getBoolean(const std::string& key, bool needsGlobal, bool* ret) {
+    auto setting = getSetting<bool>(key);
+    *ret = nullptr != setting && setting->GetValue(needsGlobal);
+    return;
+}
+
+void Binder::NativeConfig_setBoolean(const std::string& key, bool value) {
+    if (auto setting = getSetting<bool>(key)) {
+        setting->SetValue(value);
     }
-    return setting->GetValue(static_cast<bool>(needGlobal));
+    return;
 }
 
-void Java_dev_lemon_lemon_1emu_utils_NativeConfig_setBoolean(JNIEnv* env, jobject obj, jstring jkey,
-                                                           jboolean value) {
-    auto setting = getSetting<bool>(env, jkey);
-    if (setting == nullptr) {
-        return;
+void Binder::NativeConfig_getByte(const std::string& key, bool needsGlobal, int8_t* ret) {
+    auto setting = getSetting<u8>(key);
+    *ret = !setting ? -1 : static_cast<int8_t>(setting->GetValue(needsGlobal));
+    return;
+}
+
+void Binder::NativeConfig_setByte(const std::string& key, int8_t value) {
+    if (auto setting = getSetting<u8>(key)) {
+        setting->SetValue(static_cast<u8>(value));
     }
-    setting->SetValue(static_cast<bool>(value));
+    return;
 }
 
-jbyte Java_dev_lemon_lemon_1emu_utils_NativeConfig_getByte(JNIEnv* env, jobject obj, jstring jkey,
-                                                         jboolean needGlobal) {
-    auto setting = getSetting<u8>(env, jkey);
-    if (setting == nullptr) {
-        return -1;
+void Binder::NativeConfig_getShort(const std::string& key, bool needsGlobal, char16_t* ret) {
+    auto setting = getSetting<u16>(key);
+    *ret = !setting ? static_cast<char16_t>(-1) : static_cast<char16_t>(setting->GetValue(needsGlobal));
+    return;
+}
+
+void Binder::NativeConfig_setShort(const std::string& key, char16_t value) {
+    if (auto setting = getSetting<u16>(key)) {
+        setting->SetValue(static_cast<u16>(value));
     }
-    return setting->GetValue(static_cast<bool>(needGlobal));
+    return;
 }
 
-void Java_dev_lemon_lemon_1emu_utils_NativeConfig_setByte(JNIEnv* env, jobject obj, jstring jkey,
-                                                        jbyte value) {
-    auto setting = getSetting<u8>(env, jkey);
-    if (setting == nullptr) {
-        return;
+void Binder::NativeConfig_getInt(const std::string& key, bool needsGlobal, int32_t* ret) {
+    auto setting = getSetting<int>(key);
+    *ret = !setting ? -1 : setting->GetValue(needsGlobal);
+    return;
+}
+
+void Binder::NativeConfig_setInt(const std::string& key, int32_t value) {
+    if (auto setting = getSetting<int>(key)) {
+        setting->SetValue(value);
     }
-    setting->SetValue(value);
+    return;
 }
 
-jshort Java_dev_lemon_lemon_1emu_utils_NativeConfig_getShort(JNIEnv* env, jobject obj, jstring jkey,
-                                                           jboolean needGlobal) {
-    auto setting = getSetting<u16>(env, jkey);
-    if (setting == nullptr) {
-        return -1;
+void Binder::NativeConfig_getFloat(const std::string& key, bool needsGlobal, float* ret) {
+    auto setting = getSetting<float>(key);
+    *ret = !setting ? -1.0f : setting->GetValue(needsGlobal);
+    return;
+}
+
+void Binder::NativeConfig_setFloat(const std::string& key, float value) {
+    if (auto setting = getSetting<float>(key)) {
+        setting->SetValue(value);
     }
-    return setting->GetValue(static_cast<bool>(needGlobal));
+    return;
 }
 
-void Java_dev_lemon_lemon_1emu_utils_NativeConfig_setShort(JNIEnv* env, jobject obj, jstring jkey,
-                                                         jshort value) {
-    auto setting = getSetting<u16>(env, jkey);
-    if (setting == nullptr) {
-        return;
+void Binder::NativeConfig_getLong(const std::string& key, bool needsGlobal, int64_t* ret) {
+    auto setting = getSetting<s64>(key);
+    *ret = !setting ? -1L : setting->GetValue(needsGlobal);
+    return;
+}
+
+void Binder::NativeConfig_setLong(const std::string& key, int64_t value) {
+    if (auto setting = getSetting<s64>(key)) {
+        setting->SetValue(value);
     }
-    setting->SetValue(value);
+    return;
 }
 
-jint Java_dev_lemon_lemon_1emu_utils_NativeConfig_getUnsignedShort(JNIEnv* env, jobject obj,
-                                                                 jstring jkey,
-                                                                 jboolean needGlobal) {
-    auto setting = getSetting<u16>(env, jkey);
-    if (setting == nullptr) {
-        return -1;
+void Binder::NativeConfig_getString(const std::string& key, bool needsGlobal, std::string* ret) {
+    auto setting = getSetting<std::string>(key);
+    *ret = !setting ? "" : setting->GetValue(needsGlobal);
+    return;
+}
+
+void Binder::NativeConfig_setString(const std::string& key, const std::string& value) {
+    if (auto setting = getSetting<std::string>(key)) {
+        setting->SetValue(value);
     }
-    return static_cast<jint>(setting->GetValue(static_cast<bool>(needGlobal)));
+    return;
 }
 
-void Java_dev_lemon_lemon_1emu_utils_NativeConfig_setUnsignedShort(JNIEnv* env, jobject obj,
-                                                                  jstring jkey, jint value) {
-    auto setting = getSetting<u16>(env, jkey);
-    if (setting == nullptr) {
-        return;
-    }
-    setting->SetValue(static_cast<u16>(value));
+void Binder::NativeConfig_getIsRuntimeModifiable(const std::string& key, bool* ret) {
+    auto setting = getSetting<std::string>(key);
+    *ret = !setting || setting->RuntimeModifiable();
+    return;
 }
 
-jint Java_dev_lemon_lemon_1emu_utils_NativeConfig_getInt(JNIEnv* env, jobject obj, jstring jkey,
-                                                       jboolean needGlobal) {
-    auto setting = getSetting<int>(env, jkey);
-    if (setting == nullptr) {
-        return -1;
-    }
-    return setting->GetValue(needGlobal);
-}
-
-void Java_dev_lemon_lemon_1emu_utils_NativeConfig_setInt(JNIEnv* env, jobject obj, jstring jkey,
-                                                       jint value) {
-    auto setting = getSetting<int>(env, jkey);
-    if (setting == nullptr) {
-        return;
-    }
-    setting->SetValue(value);
-}
-
-jfloat Java_dev_lemon_lemon_1emu_utils_NativeConfig_getFloat(JNIEnv* env, jobject obj, jstring jkey,
-                                                           jboolean needGlobal) {
-    auto setting = getSetting<float>(env, jkey);
-    if (setting == nullptr) {
-        return -1;
-    }
-    return setting->GetValue(static_cast<bool>(needGlobal));
-}
-
-void Java_dev_lemon_lemon_1emu_utils_NativeConfig_setFloat(JNIEnv* env, jobject obj, jstring jkey,
-                                                         jfloat value) {
-    auto setting = getSetting<float>(env, jkey);
-    if (setting == nullptr) {
-        return;
-    }
-    setting->SetValue(value);
-}
-
-jlong Java_dev_lemon_lemon_1emu_utils_NativeConfig_getLong(JNIEnv* env, jobject obj, jstring jkey,
-                                                         jboolean needGlobal) {
-    auto setting = getSetting<s64>(env, jkey);
-    if (setting == nullptr) {
-        return -1;
-    }
-    return setting->GetValue(static_cast<bool>(needGlobal));
-}
-
-void Java_dev_lemon_lemon_1emu_utils_NativeConfig_setLong(JNIEnv* env, jobject obj, jstring jkey,
-                                                        jlong value) {
-    auto setting = getSetting<long>(env, jkey);
-    if (setting == nullptr) {
-        return;
-    }
-    setting->SetValue(value);
-}
-
-jstring Java_dev_lemon_lemon_1emu_utils_NativeConfig_getString(JNIEnv* env, jobject obj, jstring jkey,
-                                                             jboolean needGlobal) {
-    auto setting = getSetting<std::string>(env, jkey);
-    if (setting == nullptr) {
-        return Common::Android::ToJString(env, "");
-    }
-    return Common::Android::ToJString(env, setting->GetValue(static_cast<bool>(needGlobal)));
-}
-
-void Java_dev_lemon_lemon_1emu_utils_NativeConfig_setString(JNIEnv* env, jobject obj, jstring jkey,
-                                                          jstring value) {
-    auto setting = getSetting<std::string>(env, jkey);
-    if (setting == nullptr) {
-        return;
-    }
-
-    setting->SetValue(Common::Android::GetJString(env, value));
-}
-
-jboolean Java_dev_lemon_lemon_1emu_utils_NativeConfig_getIsRuntimeModifiable(JNIEnv* env, jobject obj,
-                                                                           jstring jkey) {
-    auto setting = getSetting<std::string>(env, jkey);
-    if (setting != nullptr) {
-        return setting->RuntimeModifiable();
-    }
-    return true;
-}
-
-jstring Java_dev_lemon_lemon_1emu_utils_NativeConfig_getPairedSettingKey(JNIEnv* env, jobject obj,
-                                                                       jstring jkey) {
-    auto setting = getSetting<std::string>(env, jkey);
-    if (setting == nullptr) {
-        return Common::Android::ToJString(env, "");
-    }
-    if (setting->PairedSetting() == nullptr) {
-        return Common::Android::ToJString(env, "");
-    }
-
-    return Common::Android::ToJString(env, setting->PairedSetting()->GetLabel());
-}
-
-jboolean Java_dev_lemon_lemon_1emu_utils_NativeConfig_getIsSwitchable(JNIEnv* env, jobject obj,
-                                                                    jstring jkey) {
-    auto setting = getSetting<std::string>(env, jkey);
-    if (setting != nullptr) {
-        return setting->Switchable();
-    }
-    return false;
-}
-
-jboolean Java_dev_lemon_lemon_1emu_utils_NativeConfig_usingGlobal(JNIEnv* env, jobject obj,
-                                                                jstring jkey) {
-    auto setting = getSetting<std::string>(env, jkey);
-    if (setting != nullptr) {
-        return setting->UsingGlobal();
-    }
-    return true;
-}
-
-void Java_dev_lemon_lemon_1emu_utils_NativeConfig_setGlobal(JNIEnv* env, jobject obj, jstring jkey,
-                                                          jboolean global) {
-    auto setting = getSetting<std::string>(env, jkey);
-    if (setting != nullptr) {
-        setting->SetGlobal(static_cast<bool>(global));
-    }
-}
-
-jboolean Java_dev_lemon_lemon_1emu_utils_NativeConfig_getIsSaveable(JNIEnv* env, jobject obj,
-                                                                  jstring jkey) {
-    auto setting = getSetting<std::string>(env, jkey);
-    if (setting != nullptr) {
-        return setting->Save();
-    }
-    return false;
-}
-
-jstring Java_dev_lemon_lemon_1emu_utils_NativeConfig_getDefaultToString(JNIEnv* env, jobject obj,
-                                                                      jstring jkey) {
-    auto setting = getSetting<std::string>(env, jkey);
-    if (setting != nullptr) {
-        return Common::Android::ToJString(env, setting->DefaultToString());
-    }
-    return Common::Android::ToJString(env, "");
-}
-
-// Any setting as the text config.ini stores (enums as their number), whatever its type. Used by
-// the AI game config, which only knows a setting by its key.
-jstring Java_dev_lemon_lemon_1emu_utils_NativeConfig_getValueString(JNIEnv* env, jobject obj,
-                                                                  jstring jkey,
-                                                                  jboolean needs_global) {
-    const auto key = Common::Android::GetJString(env, jkey);
-    const auto it = Settings::values.linkage.by_key.find(key);
-    if (it == Settings::values.linkage.by_key.end() || it->second == nullptr) {
-        return Common::Android::ToJString(env, "");
-    }
-    return Common::Android::ToJString(
-        env, needs_global ? it->second->ToStringGlobal() : it->second->ToString());
-}
-
-jboolean Java_dev_lemon_lemon_1emu_utils_NativeConfig_setValueString(JNIEnv* env, jobject obj,
-                                                                   jstring jkey, jstring jvalue) {
-    const auto key = Common::Android::GetJString(env, jkey);
-    const auto it = Settings::values.linkage.by_key.find(key);
-    if (it == Settings::values.linkage.by_key.end() || it->second == nullptr) {
-        LOG_ERROR(Frontend, "[Android Native] setValueString: no setting {}", key);
-        return false;
-    }
-    it->second->LoadString(Common::Android::GetJString(env, jvalue));
-    return true;
-}
-
-jobjectArray Java_dev_lemon_lemon_1emu_utils_NativeConfig_getGameDirs(JNIEnv* env, jobject obj) {
-    jclass gameDirClass = Common::Android::GetGameDirClass();
-    jmethodID gameDirConstructor = Common::Android::GetGameDirConstructor();
-    jobjectArray jgameDirArray =
-        env->NewObjectArray(AndroidSettings::values.game_dirs.size(), gameDirClass, nullptr);
-    for (size_t i = 0; i < AndroidSettings::values.game_dirs.size(); ++i) {
-        jobject jgameDir = env->NewObject(
-            gameDirClass, gameDirConstructor,
-            Common::Android::ToJString(env, AndroidSettings::values.game_dirs[i].path),
-            static_cast<jboolean>(AndroidSettings::values.game_dirs[i].deep_scan));
-        env->SetObjectArrayElement(jgameDirArray, i, jgameDir);
-    }
-    return jgameDirArray;
-}
-
-void Java_dev_lemon_lemon_1emu_utils_NativeConfig_setGameDirs(JNIEnv* env, jobject obj,
-                                                            jobjectArray gameDirs) {
-    AndroidSettings::values.game_dirs.clear();
-    int size = env->GetArrayLength(gameDirs);
-
-    if (size == 0) {
-        return;
-    }
-
-    jobject dir = env->GetObjectArrayElement(gameDirs, 0);
-    jclass gameDirClass = Common::Android::GetGameDirClass();
-    jfieldID uriStringField = env->GetFieldID(gameDirClass, "uriString", "Ljava/lang/String;");
-    jfieldID deepScanBooleanField = env->GetFieldID(gameDirClass, "deepScan", "Z");
-    for (int i = 0; i < size; ++i) {
-        dir = env->GetObjectArrayElement(gameDirs, i);
-        jstring juriString = static_cast<jstring>(env->GetObjectField(dir, uriStringField));
-        jboolean jdeepScanBoolean = env->GetBooleanField(dir, deepScanBooleanField);
-        std::string uriString = Common::Android::GetJString(env, juriString);
-        AndroidSettings::values.game_dirs.push_back(
-            AndroidSettings::GameDir{uriString, static_cast<bool>(jdeepScanBoolean)});
-    }
-}
-
-void Java_dev_lemon_lemon_1emu_utils_NativeConfig_addGameDir(JNIEnv* env, jobject obj,
-                                                           jobject gameDir) {
-    jclass gameDirClass = Common::Android::GetGameDirClass();
-    jfieldID uriStringField = env->GetFieldID(gameDirClass, "uriString", "Ljava/lang/String;");
-    jfieldID deepScanBooleanField = env->GetFieldID(gameDirClass, "deepScan", "Z");
-
-    jstring juriString = static_cast<jstring>(env->GetObjectField(gameDir, uriStringField));
-    jboolean jdeepScanBoolean = env->GetBooleanField(gameDir, deepScanBooleanField);
-    std::string uriString = Common::Android::GetJString(env, juriString);
-    AndroidSettings::values.game_dirs.push_back(
-        AndroidSettings::GameDir{uriString, static_cast<bool>(jdeepScanBoolean)});
-}
-
-jobjectArray Java_dev_lemon_lemon_1emu_utils_NativeConfig_getDisabledAddons(JNIEnv* env, jobject obj,
-                                                                          jstring jprogramId) {
-    auto program_id = EmulationSession::GetProgramId(env, jprogramId);
-    auto& disabledAddons = Settings::values.disabled_addons[program_id];
-    jobjectArray jdisabledAddonsArray =
-        env->NewObjectArray(disabledAddons.size(), Common::Android::GetStringClass(),
-                            Common::Android::ToJString(env, ""));
-    for (size_t i = 0; i < disabledAddons.size(); ++i) {
-        env->SetObjectArrayElement(jdisabledAddonsArray, i,
-                                   Common::Android::ToJString(env, disabledAddons[i]));
-    }
-    return jdisabledAddonsArray;
-}
-
-void Java_dev_lemon_lemon_1emu_utils_NativeConfig_setDisabledAddons(JNIEnv* env, jobject obj,
-                                                                  jstring jprogramId,
-                                                                  jobjectArray jdisabledAddons) {
-    auto program_id = EmulationSession::GetProgramId(env, jprogramId);
-    Settings::values.disabled_addons[program_id].clear();
-    std::vector<std::string> disabled_addons;
-    const int size = env->GetArrayLength(jdisabledAddons);
-    for (int i = 0; i < size; ++i) {
-        auto jaddon = static_cast<jstring>(env->GetObjectArrayElement(jdisabledAddons, i));
-        disabled_addons.push_back(Common::Android::GetJString(env, jaddon));
-    }
-    Settings::values.disabled_addons[program_id] = disabled_addons;
-}
-
-static jobjectArray OverlayControlDataToJava(JNIEnv* env,
-                                              const std::vector<AndroidSettings::OverlayControlData>& data) {
-    jobjectArray joverlayControlDataArray =
-        env->NewObjectArray(data.size(), Common::Android::GetOverlayControlDataClass(), nullptr);
-    for (size_t i = 0; i < data.size(); ++i) {
-        const auto& control_data = data[i];
-        jobject jlandscapePosition =
-            env->NewObject(Common::Android::GetPairClass(), Common::Android::GetPairConstructor(),
-                           Common::Android::ToJDouble(env, control_data.landscape_position.first),
-                           Common::Android::ToJDouble(env, control_data.landscape_position.second));
-        jobject jportraitPosition =
-            env->NewObject(Common::Android::GetPairClass(), Common::Android::GetPairConstructor(),
-                           Common::Android::ToJDouble(env, control_data.portrait_position.first),
-                           Common::Android::ToJDouble(env, control_data.portrait_position.second));
-        jobject jfoldablePosition =
-            env->NewObject(Common::Android::GetPairClass(), Common::Android::GetPairConstructor(),
-                           Common::Android::ToJDouble(env, control_data.foldable_position.first),
-                           Common::Android::ToJDouble(env, control_data.foldable_position.second));
-
-        jobject jcontrolData =
-            env->NewObject(Common::Android::GetOverlayControlDataClass(),
-                           Common::Android::GetOverlayControlDataConstructor(),
-                           Common::Android::ToJString(env, control_data.id), control_data.enabled,
-                           jlandscapePosition, jportraitPosition, jfoldablePosition,
-                           control_data.individual_scale, control_data.press_mode);
-
-        env->SetObjectArrayElement(joverlayControlDataArray, i, jcontrolData);
-    }
-    return joverlayControlDataArray;
-}
-
-static void OverlayControlDataFromJava(JNIEnv* env, jobjectArray joverlayControlDataArray,
-                                       std::vector<AndroidSettings::OverlayControlData>& out) {
-    out.clear();
-    int size = env->GetArrayLength(joverlayControlDataArray);
-
-    if (size == 0) {
-        return;
-    }
-
-    for (int i = 0; i < size; ++i) {
-        jobject joverlayControlData = env->GetObjectArrayElement(joverlayControlDataArray, i);
-        jstring jidString = static_cast<jstring>(env->GetObjectField(
-            joverlayControlData, Common::Android::GetOverlayControlDataIdField()));
-        bool enabled = static_cast<bool>(env->GetBooleanField(
-            joverlayControlData, Common::Android::GetOverlayControlDataEnabledField()));
-
-        jobject jlandscapePosition = env->GetObjectField(
-            joverlayControlData, Common::Android::GetOverlayControlDataLandscapePositionField());
-        std::pair<double, double> landscape_position = std::make_pair(
-            Common::Android::GetJDouble(
-                env, env->GetObjectField(jlandscapePosition, Common::Android::GetPairFirstField())),
-            Common::Android::GetJDouble(
-                env,
-                env->GetObjectField(jlandscapePosition, Common::Android::GetPairSecondField())));
-
-        jobject jportraitPosition = env->GetObjectField(
-            joverlayControlData, Common::Android::GetOverlayControlDataPortraitPositionField());
-        std::pair<double, double> portrait_position = std::make_pair(
-            Common::Android::GetJDouble(
-                env, env->GetObjectField(jportraitPosition, Common::Android::GetPairFirstField())),
-            Common::Android::GetJDouble(
-                env,
-                env->GetObjectField(jportraitPosition, Common::Android::GetPairSecondField())));
-
-        jobject jfoldablePosition = env->GetObjectField(
-            joverlayControlData, Common::Android::GetOverlayControlDataFoldablePositionField());
-        std::pair<double, double> foldable_position = std::make_pair(
-            Common::Android::GetJDouble(
-                env, env->GetObjectField(jfoldablePosition, Common::Android::GetPairFirstField())),
-            Common::Android::GetJDouble(
-                env,
-                env->GetObjectField(jfoldablePosition, Common::Android::GetPairSecondField())));
-
-        float individual_scale = static_cast<float>(env->GetFloatField(
-            joverlayControlData, Common::Android::GetOverlayControlDataIndividualScaleField()));
-
-        s32 press_mode = static_cast<s32>(env->GetIntField(
-            joverlayControlData, Common::Android::GetOverlayControlDataPressModeField()));
-
-        out.push_back(AndroidSettings::OverlayControlData{
-            Common::Android::GetJString(env, jidString), enabled, landscape_position,
-            portrait_position, foldable_position, individual_scale, press_mode});
-    }
-}
-
-// The layout the touch controls are using right now: the game's own if it has one, else the
-// global one.
-jobjectArray Java_dev_lemon_lemon_1emu_utils_NativeConfig_getOverlayControlData(JNIEnv* env,
-                                                                              jobject obj) {
-    return OverlayControlDataToJava(env, AndroidSettings::values.ActiveOverlayControlData());
-}
-
-void Java_dev_lemon_lemon_1emu_utils_NativeConfig_setOverlayControlData(
-    JNIEnv* env, jobject obj, jobjectArray joverlayControlDataArray) {
-    OverlayControlDataFromJava(env, joverlayControlDataArray,
-                               AndroidSettings::values.ActiveOverlayControlData());
-}
-
-jobjectArray Java_dev_lemon_lemon_1emu_utils_NativeConfig_getOverlayControlDataFor(
-    JNIEnv* env, jobject obj, jboolean jglobal) {
-    return OverlayControlDataToJava(env, jglobal ? AndroidSettings::values.overlay_control_data
-                                                 : AndroidSettings::values.custom_overlay_control_data);
-}
-
-void Java_dev_lemon_lemon_1emu_utils_NativeConfig_setOverlayControlDataFor(
-    JNIEnv* env, jobject obj, jobjectArray joverlayControlDataArray, jboolean jglobal) {
-    OverlayControlDataFromJava(env, joverlayControlDataArray,
-                               jglobal ? AndroidSettings::values.overlay_control_data
-                                       : AndroidSettings::values.custom_overlay_control_data);
-}
-
-jboolean Java_dev_lemon_lemon_1emu_utils_NativeConfig_isCustomOverlayActive(JNIEnv* env,
-                                                                          jobject obj) {
-    return AndroidSettings::values.use_custom_overlay;
-}
-
-void Java_dev_lemon_lemon_1emu_utils_NativeConfig_setCustomOverlayActive(JNIEnv* env, jobject obj,
-                                                                       jboolean jactive) {
-    AndroidSettings::values.use_custom_overlay = static_cast<bool>(jactive);
-}
-
-jobjectArray Java_dev_lemon_lemon_1emu_utils_NativeConfig_getInputSettings(JNIEnv* env, jobject obj,
-                                                                         jboolean j_global) {
-    Settings::values.players.SetGlobal(static_cast<bool>(j_global));
-    auto& players = Settings::values.players.GetValue();
-    jobjectArray j_input_settings =
-        env->NewObjectArray(players.size(), Common::Android::GetPlayerInputClass(), nullptr);
-    for (size_t i = 0; i < players.size(); ++i) {
-        auto j_connected = static_cast<jboolean>(players[i].connected);
-
-        jobjectArray j_buttons = env->NewObjectArray(
-            players[i].buttons.size(), Common::Android::GetStringClass(), env->NewStringUTF(""));
-        for (size_t j = 0; j < players[i].buttons.size(); ++j) {
-            env->SetObjectArrayElement(j_buttons, j,
-                                       Common::Android::ToJString(env, players[i].buttons[j]));
+void Binder::NativeConfig_getPairedSettingKey(const std::string& key, std::string* ret) {
+    if (auto setting = getSetting<std::string>(key)) {
+        if (auto paired = setting->PairedSetting()) {
+            *ret = paired->GetLabel();
+            return;
         }
-        jobjectArray j_analogs = env->NewObjectArray(
-            players[i].analogs.size(), Common::Android::GetStringClass(), env->NewStringUTF(""));
-        for (size_t j = 0; j < players[i].analogs.size(); ++j) {
-            env->SetObjectArrayElement(j_analogs, j,
-                                       Common::Android::ToJString(env, players[i].analogs[j]));
-        }
-        jobjectArray j_motions = env->NewObjectArray(
-            players[i].motions.size(), Common::Android::GetStringClass(), env->NewStringUTF(""));
-        for (size_t j = 0; j < players[i].motions.size(); ++j) {
-            env->SetObjectArrayElement(j_motions, j,
-                                       Common::Android::ToJString(env, players[i].motions[j]));
-        }
-
-        auto j_vibration_enabled = static_cast<jboolean>(players[i].vibration_enabled);
-        auto j_vibration_strength = static_cast<jint>(players[i].vibration_strength);
-
-        auto j_body_color_left = static_cast<jlong>(players[i].body_color_left);
-        auto j_body_color_right = static_cast<jlong>(players[i].body_color_right);
-        auto j_button_color_left = static_cast<jlong>(players[i].button_color_left);
-        auto j_button_color_right = static_cast<jlong>(players[i].button_color_right);
-
-        auto j_profile_name = Common::Android::ToJString(env, players[i].profile_name);
-
-        auto j_use_system_vibrator = players[i].use_system_vibrator;
-
-        jobject playerInput = env->NewObject(
-            Common::Android::GetPlayerInputClass(), Common::Android::GetPlayerInputConstructor(),
-            j_connected, j_buttons, j_analogs, j_motions, j_vibration_enabled, j_vibration_strength,
-            j_body_color_left, j_body_color_right, j_button_color_left, j_button_color_right,
-            j_profile_name, j_use_system_vibrator);
-        env->SetObjectArrayElement(j_input_settings, i, playerInput);
     }
-    return j_input_settings;
+    *ret = "";
+    return;
 }
 
-void Java_dev_lemon_lemon_1emu_utils_NativeConfig_setInputSettings(JNIEnv* env, jobject obj,
-                                                                 jobjectArray j_value,
-                                                                 jboolean j_global) {
-    auto& players = Settings::values.players.GetValue(static_cast<bool>(j_global));
-    int playersSize = env->GetArrayLength(j_value);
-    for (int i = 0; i < playersSize; ++i) {
-        jobject jplayer = env->GetObjectArrayElement(j_value, i);
-
-        players[i].connected = static_cast<bool>(
-            env->GetBooleanField(jplayer, Common::Android::GetPlayerInputConnectedField()));
-
-        auto j_buttons_array = static_cast<jobjectArray>(
-            env->GetObjectField(jplayer, Common::Android::GetPlayerInputButtonsField()));
-        int buttons_size = env->GetArrayLength(j_buttons_array);
-        for (int j = 0; j < buttons_size; ++j) {
-            auto button = static_cast<jstring>(env->GetObjectArrayElement(j_buttons_array, j));
-            players[i].buttons[j] = Common::Android::GetJString(env, button);
-        }
-        auto j_analogs_array = static_cast<jobjectArray>(
-            env->GetObjectField(jplayer, Common::Android::GetPlayerInputAnalogsField()));
-        int analogs_size = env->GetArrayLength(j_analogs_array);
-        for (int j = 0; j < analogs_size; ++j) {
-            auto analog = static_cast<jstring>(env->GetObjectArrayElement(j_analogs_array, j));
-            players[i].analogs[j] = Common::Android::GetJString(env, analog);
-        }
-        auto j_motions_array = static_cast<jobjectArray>(
-            env->GetObjectField(jplayer, Common::Android::GetPlayerInputMotionsField()));
-        int motions_size = env->GetArrayLength(j_motions_array);
-        for (int j = 0; j < motions_size; ++j) {
-            auto motion = static_cast<jstring>(env->GetObjectArrayElement(j_motions_array, j));
-            players[i].motions[j] = Common::Android::GetJString(env, motion);
-        }
-
-        players[i].vibration_enabled = static_cast<bool>(
-            env->GetBooleanField(jplayer, Common::Android::GetPlayerInputVibrationEnabledField()));
-        players[i].vibration_strength = static_cast<int>(
-            env->GetIntField(jplayer, Common::Android::GetPlayerInputVibrationStrengthField()));
-
-        players[i].body_color_left = static_cast<u32>(
-            env->GetLongField(jplayer, Common::Android::GetPlayerInputBodyColorLeftField()));
-        players[i].body_color_right = static_cast<u32>(
-            env->GetLongField(jplayer, Common::Android::GetPlayerInputBodyColorRightField()));
-        players[i].button_color_left = static_cast<u32>(
-            env->GetLongField(jplayer, Common::Android::GetPlayerInputButtonColorLeftField()));
-        players[i].button_color_right = static_cast<u32>(
-            env->GetLongField(jplayer, Common::Android::GetPlayerInputButtonColorRightField()));
-
-        auto profileName = static_cast<jstring>(
-            env->GetObjectField(jplayer, Common::Android::GetPlayerInputProfileNameField()));
-        players[i].profile_name = Common::Android::GetJString(env, profileName);
-
-        players[i].use_system_vibrator =
-            env->GetBooleanField(jplayer, Common::Android::GetPlayerInputUseSystemVibratorField());
-    }
+void Binder::NativeConfig_getIsSwitchable(const std::string& key, bool* ret) {
+    auto setting = getSetting<std::string>(key);
+    *ret = setting != nullptr && setting->Switchable();
+    return;
 }
 
-void Java_dev_lemon_lemon_1emu_utils_NativeConfig_saveControlPlayerValues(JNIEnv* env, jobject obj) {
+void Binder::NativeConfig_usingGlobal(const std::string& key, bool* ret) {
+    auto setting = getSetting<std::string>(key);
+    *ret = !setting || setting->UsingGlobal();
+    return;
+}
+
+void Binder::NativeConfig_setGlobal(const std::string& key, bool global) {
+    if (auto setting = getSetting<std::string>(key)) {
+        setting->SetGlobal(global);
+    }
+    return;
+}
+
+void Binder::NativeConfig_getIsSaveable(const std::string& key, bool* ret) {
+    auto setting = getSetting<std::string>(key);
+    *ret = setting != nullptr && setting->Save();
+    return;
+}
+
+void Binder::NativeConfig_getDefaultToString(const std::string& key, std::string* ret) {
+    auto setting = getSetting<std::string>(key);
+    *ret = !setting ? "" : setting->DefaultToString();
+    return;
+}
+
+void Binder::NativeConfig_getGameDirs(std::vector<AndroidSettings::GameDir>* ret) {
+    *ret = AndroidSettings::values.game_dirs;
+    return;
+}
+
+void Binder::NativeConfig_setGameDirs(const std::vector<AndroidSettings::GameDir>& dirs) {
+    AndroidSettings::values.game_dirs = dirs;
+    return;
+}
+
+void Binder::NativeConfig_addGameDir(const AndroidSettings::GameDir& dir) {
+    AndroidSettings::values.game_dirs.push_back(dir);
+    return;
+}
+
+void Binder::NativeConfig_getDisabledAddons(const std::string& programId, std::vector<std::string>* ret) {
+    auto program_id = EmulationSession::GetProgramId(programId);
+    *ret = Settings::values.disabled_addons[program_id];
+    return;
+}
+
+void Binder::NativeConfig_setDisabledAddons(const std::string& programId, const std::vector<std::string>& disabledAddons) {
+    auto program_id = EmulationSession::GetProgramId(programId);
+    Settings::values.disabled_addons[program_id] = disabledAddons;
+    return;
+}
+
+void Binder::NativeConfig_getOverlayControlData(std::vector<AndroidSettings::OverlayControlData>* ret) {
+    *ret = AndroidSettings::values.overlay_control_data;
+    return;
+}
+
+void Binder::NativeConfig_setOverlayControlData(const std::vector<AndroidSettings::OverlayControlData>& overlayControlData) {
+    AndroidSettings::values.overlay_control_data = overlayControlData;
+    return;
+}
+
+void Binder::NativeConfig_getInputSettings(bool global, std::array<Settings::PlayerInput, 10>* ret) {
+    Settings::values.players.SetGlobal(global);
+    *ret = Settings::values.players.GetValue();
+    return;
+}
+
+void Binder::NativeConfig_setInputSettings(const std::array<Settings::PlayerInput, 10>& value, bool global) {
+    Settings::values.players.GetValue(global) = value;
+    return;
+}
+
+void Binder::NativeConfig_saveControlPlayerValues() {
     if (!per_game_config) {
         LOG_ERROR(Frontend, "[Android Native] saveControlPlayerValues: per_game_config not loaded");
         return;
@@ -669,63 +313,100 @@ void Java_dev_lemon_lemon_1emu_utils_NativeConfig_saveControlPlayerValues(JNIEnv
     for (size_t index = 0; index < Settings::values.players.GetValue().size(); ++index) {
         per_game_config->SaveAndroidControlPlayerValues(index);
     }
+    return;
 }
 
-jstring Java_dev_lemon_lemon_1emu_utils_NativeConfig_getSaveDir(JNIEnv* env, jobject obj) {
-    return Common::Android::ToJString(env,
-        Common::FS::GetEdenPathString(Common::FS::EdenPath::SaveDir));
+void Binder::NativeConfig_getSaveDir(std::string* ret) {
+    *ret = Common::FS::GetEdenPathString(Common::FS::EdenPath::SaveDir);
+    return;
 }
 
-jstring Java_dev_lemon_lemon_1emu_utils_NativeConfig_getDefaultSaveDir(JNIEnv* env, jobject obj) {
-    return Common::Android::ToJString(env,
-        Common::FS::GetEdenPathString(Common::FS::EdenPath::NANDDir));
+void Binder::NativeConfig_getDefaultSaveDir(std::string* ret) {
+    *ret = Common::FS::GetEdenPathString(Common::FS::EdenPath::NANDDir);
+    return;
 }
 
-void Java_dev_lemon_lemon_1emu_utils_NativeConfig_setSaveDir(JNIEnv* env, jobject obj, jstring jpath) {
-    auto path = Common::Android::GetJString(env, jpath);
+void Binder::NativeConfig_setSaveDir(const std::string& path) {
     Common::FS::SetEdenPath(Common::FS::EdenPath::SaveDir, path);
+    return;
 }
 
-jstring Java_dev_lemon_lemon_1emu_utils_NativeConfig_getNandDir(JNIEnv* env, jobject obj) {
-    return Common::Android::ToJString(env,
-        Common::FS::GetEdenPathString(Common::FS::EdenPath::NANDDir));
+void Binder::NativeConfig_getNandDir(std::string* ret) {
+    *ret = Common::FS::GetEdenPathString(Common::FS::EdenPath::NANDDir);
+    return;
 }
 
-void Java_dev_lemon_lemon_1emu_utils_NativeConfig_setNandDir(JNIEnv* env, jobject obj, jstring jpath) {
-    auto path = Common::Android::GetJString(env, jpath);
+void Binder::NativeConfig_setNandDir(const std::string& path) {
     Common::FS::SetEdenPath(Common::FS::EdenPath::NANDDir, path);
+    return;
 }
 
-jstring Java_dev_lemon_lemon_1emu_utils_NativeConfig_getSdmcDir(JNIEnv* env, jobject obj) {
-    return Common::Android::ToJString(env,
-        Common::FS::GetEdenPathString(Common::FS::EdenPath::SDMCDir));
+void Binder::NativeConfig_getSdmcDir(std::string* ret) {
+    *ret = Common::FS::GetEdenPathString(Common::FS::EdenPath::SDMCDir);
+    return;
 }
 
-void Java_dev_lemon_lemon_1emu_utils_NativeConfig_setSdmcDir(JNIEnv* env, jobject obj, jstring jpath) {
-    auto path = Common::Android::GetJString(env, jpath);
+void Binder::NativeConfig_setSdmcDir(const std::string& path) {
     Common::FS::SetEdenPath(Common::FS::EdenPath::SDMCDir, path);
+    return;
 }
 
-jobjectArray Java_dev_lemon_lemon_1emu_utils_NativeConfig_getExternalContentDirs(JNIEnv* env,
-                                                                               jobject obj) {
-    const auto& dirs = Settings::values.external_content_dirs;
-    jobjectArray jdirsArray =
-        env->NewObjectArray(dirs.size(), Common::Android::GetStringClass(),
-                            Common::Android::ToJString(env, ""));
-    for (size_t i = 0; i < dirs.size(); ++i) {
-        env->SetObjectArrayElement(jdirsArray, i, Common::Android::ToJString(env, dirs[i]));
+void Binder::NativeConfig_getExternalContentDirs(std::vector<std::string>* ret) {
+    *ret = Settings::values.external_content_dirs;
+    return;
+}
+
+void Binder::NativeConfig_setExternalContentDirs(const std::vector<std::string>& dirs) {
+    Settings::values.external_content_dirs = dirs;
+    return;
+}
+
+// Lemon-only settings entry points with no suyu IPC counterpart: they are reached
+// through the multiprocess protobuf IPC (suyu_ipc.proto, NativeConfig_*).
+
+void Binder::NativeConfig_getValueString(const std::string& key, bool needsGlobal,
+                                         std::string* ret) {
+    const auto it = Settings::values.linkage.by_key.find(key);
+    if (it == Settings::values.linkage.by_key.end() || it->second == nullptr) {
+        return;
     }
-    return jdirsArray;
+    *ret = needsGlobal ? it->second->ToStringGlobal() : it->second->ToString();
+    return;
 }
 
-void Java_dev_lemon_lemon_1emu_utils_NativeConfig_setExternalContentDirs(JNIEnv* env, jobject obj,
-                                                                       jobjectArray jdirs) {
-    Settings::values.external_content_dirs.clear();
-    const int size = env->GetArrayLength(jdirs);
-    for (int i = 0; i < size; ++i) {
-        auto jdir = static_cast<jstring>(env->GetObjectArrayElement(jdirs, i));
-        Settings::values.external_content_dirs.push_back(Common::Android::GetJString(env, jdir));
+void Binder::NativeConfig_setValueString(const std::string& key, const std::string& value,
+                                         bool* ret) {
+    const auto it = Settings::values.linkage.by_key.find(key);
+    if (it == Settings::values.linkage.by_key.end() || it->second == nullptr) {
+        LOG_ERROR(Frontend, "[Android Native] setValueString: no setting {}", key);
+        *ret = false;
+        return;
     }
+    it->second->LoadString(value);
+    *ret = true;
+    return;
 }
 
-} // extern "C"
+void Binder::NativeConfig_getOverlayControlDataFor(
+    bool global, std::vector<AndroidSettings::OverlayControlData>* ret) {
+    *ret = global ? AndroidSettings::values.overlay_control_data
+                  : AndroidSettings::values.custom_overlay_control_data;
+    return;
+}
+
+void Binder::NativeConfig_setOverlayControlDataFor(
+    const std::vector<AndroidSettings::OverlayControlData>& value, bool global) {
+    (global ? AndroidSettings::values.overlay_control_data
+            : AndroidSettings::values.custom_overlay_control_data) = value;
+    return;
+}
+
+void Binder::NativeConfig_isCustomOverlayActive(bool* ret) {
+    *ret = AndroidSettings::values.use_custom_overlay;
+    return;
+}
+
+void Binder::NativeConfig_setCustomOverlayActive(bool active) {
+    AndroidSettings::values.use_custom_overlay = active;
+    return;
+}

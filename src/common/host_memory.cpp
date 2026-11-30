@@ -26,6 +26,10 @@
 #include <unistd.h>
 #include "common/scope_exit.h"
 
+#if defined(__ANDROID__)
+#include <android/sharedmem.h>
+#endif
+
 #if defined(__linux__)
 #include <linux/falloc.h>
 #include <sys/random.h>
@@ -69,7 +73,9 @@
 #ifndef MFD_CLOEXEC
 #define MFD_CLOEXEC 0x0001U
 #endif
-static int memfd_create(const char* name, unsigned int flags) {
+// The multiprocess backend uses ASharedMemory_create on Android instead, so
+// this shim is only kept for parity with upstream and may go unused.
+[[maybe_unused]] static int memfd_create(const char* name, unsigned int flags) {
     return syscall(__NR_memfd_create, name, flags);
 }
 #endif
@@ -534,7 +540,11 @@ public:
         long page_size = sysconf(_SC_PAGESIZE);
         ASSERT_MSG(page_size == 0x1000, "page size {:#x} is incompatible with 4K paging", page_size);
         // Backing memory initialization
-#if defined(__sun__) || defined(__HAIKU__) || defined(__NetBSD__) || defined(__DragonFly__)
+#if defined(__ANDROID__)
+        // ASharedMemory regions are sized at creation and can be shared with the
+        // frontend process over binder, which the multiprocess backend relies on.
+        fd = ASharedMemory_create("HostMemory", backing_size);
+#elif defined(__sun__) || defined(__HAIKU__) || defined(__NetBSD__) || defined(__DragonFly__)
         fd = shm_open_anon(O_RDWR | O_CREAT | O_EXCL | O_NOFOLLOW, 0600);
 #elif defined(__OpenBSD__)
         fd = shm_open_anon(O_RDWR | O_CREAT | O_EXCL | O_NOFOLLOW, 0600);
@@ -580,6 +590,12 @@ public:
             LOG_CRITICAL(HW_Memory, "mmap failed: {}", strerror(errno));
             return false;
         }
+
+#if defined(__ANDROID__)
+        // ASharedMemory pages are not guaranteed to be zero-filled, but the core
+        // expects a zeroed backing store.
+        std::memset(backing_base, 0, backing_size);
+#endif
 
         // Virtual memory initialization
 #if defined(__ANDROID__)

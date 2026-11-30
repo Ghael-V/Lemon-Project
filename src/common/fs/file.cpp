@@ -9,9 +9,7 @@
 #include "common/assert.h"
 #include "common/fs/file.h"
 #include "common/fs/fs.h"
-#ifdef __ANDROID__
-#include "common/fs/fs_android.h"
-#endif
+#include "common/os.h"
 #include "common/logging.h"
 
 #ifdef _WIN32

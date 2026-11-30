@@ -14,6 +14,7 @@
 #include "common/settings.h"
 #include "core/memory.h"
 #include "video_core/host1x/ffmpeg.h"
+#include "video_core/host1x/media_codec_decoder.h"
 #include "video_core/memory_manager.h"
 
 extern "C" {
@@ -26,6 +27,10 @@ extern "C" {
 }
 
 namespace FFmpeg {
+
+DecodeApi::DecodeApi() = default;
+
+DecodeApi::~DecodeApi() = default;
 
 namespace {
 
@@ -360,6 +365,9 @@ std::shared_ptr<Frame> DecoderContext::ReceiveFrame() {
 }
 
 void DecodeApi::Reset() {
+#if defined(__ANDROID__)
+    m_mediacodec.reset();
+#endif
     m_hardware_context.reset();
     m_decoder_context.reset();
     m_decoder.reset();
@@ -374,6 +382,22 @@ void DecodeApi::Reset() {
 
 bool DecodeApi::Initialize(Tegra::Host1x::NvdecCommon::VideoCodec codec) {
     this->Reset();
+
+#if defined(__ANDROID__)
+    // A direct NDK AMediaCodec backend takes precedence over ffmpeg's
+    // *_mediacodec wrappers when GPU decoding is requested: it selects a
+    // decoder by name (hardware first), feeds H.264 parameter sets as proper
+    // csd buffers, and handles the output format quirks itself. If MediaCodec
+    // is unusable, fall through to the ffmpeg pipeline below.
+    if (Settings::values.nvdec_emulation.GetValue() == Settings::NvdecEmulation::Gpu) {
+        m_mediacodec = std::make_unique<Tegra::Host1x::MediaCodecDecoder>(codec);
+        if (m_mediacodec->Initialize()) {
+            return true;
+        }
+        m_mediacodec.reset();
+    }
+#endif
+
     m_decoder.emplace(codec);
     m_decoder_context.emplace(*m_decoder);
 
@@ -412,6 +436,11 @@ bool DecodeApi::Initialize(Tegra::Host1x::NvdecCommon::VideoCodec codec) {
 
 bool DecodeApi::SendPacket(std::span<const u8> packet_data, const FrameOffsets& offsets,
                            std::optional<FrameDimensions> dimensions) {
+#if defined(__ANDROID__)
+    if (m_mediacodec) {
+        return m_mediacodec->SendPacket(packet_data, offsets, dimensions);
+    }
+#endif
     if (!m_opened) {
         std::vector<u8> extradata;
 #if defined(__ANDROID__)
@@ -451,6 +480,15 @@ bool DecodeApi::SendPacket(std::span<const u8> packet_data, const FrameOffsets& 
 }
 
 std::optional<DecodeApi::DecodedFrame> DecodeApi::ReceiveFrame() {
+#if defined(__ANDROID__)
+    if (m_mediacodec) {
+        auto result = m_mediacodec->ReceiveFrame();
+        if (!result) {
+            return std::nullopt;
+        }
+        return DecodedFrame{std::move(result->frame), result->offsets};
+    }
+#endif
     auto frame = m_decoder_context->ReceiveFrame();
     if (!frame) {
         return std::nullopt;

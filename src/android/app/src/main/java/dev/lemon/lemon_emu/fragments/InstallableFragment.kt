@@ -238,7 +238,7 @@ class InstallableFragment : Fragment() {
                 fragmentManager = parentFragmentManager,
                 addonViewModel = addonViewModel,
                 documents = documents,
-                programId = addonViewModel.game?.programId
+                programId = addonViewModel.game?.programId?.toString()
             )
         }
 
@@ -294,9 +294,10 @@ class InstallableFragment : Fragment() {
                             if (file.isDirectory) {
                                 // Folders are named after the game's title id; anything else in
                                 // the zip is counted as a failed import instead of aborting all.
-                                val titleId = file.name.toBigIntegerOrNull(16)
                                 val baseSaveDir =
-                                    titleId?.let { NativeLibrary.getSavePath(it.toString()) } ?: ""
+                                    file.name.toULongOrNull(16)?.let {
+                                        NativeLibrary.getSavePath(it.toString())
+                                    } ?: ""
                                 if (baseSaveDir.isEmpty()) {
                                     failedImports++
                                     continue
