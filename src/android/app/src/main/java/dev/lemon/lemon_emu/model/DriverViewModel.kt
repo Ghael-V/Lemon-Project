@@ -81,7 +81,7 @@ class DriverViewModel : ViewModel() {
 
     fun updateDriverList() {
         val selectedDriver = GpuDriverHelper.customDriverSettingData
-        val systemDriverData = GpuDriverHelper.getSystemDriverInfo()
+        val systemDriverData = GpuDriverHelper.getSystemDriverInfo(GpuDriverHelper.hookLibPath!!)
         val systemDriverTitle = LemonApplication.appContext.getString(R.string.system_gpu_driver)
         val newDriverList = mutableListOf(
             Driver(
@@ -262,7 +262,7 @@ class DriverViewModel : ViewModel() {
 
     private fun updateName() {
         val systemDriverTitle = LemonApplication.appContext.getString(R.string.system_gpu_driver)
-        //val systemDriverVersion = GpuDriverHelper.getSystemDriverInfo()?.get(0) ?: systemDriverTitle //title as fallback just in case
+        //val systemDriverVersion = GpuDriverHelper.getSystemDriverInfo(GpuDriverHelper.hookLibPath!!)?.get(0) ?: systemDriverTitle //title as fallback just in case
         val systemDriverVersion = NativeLibrary.getVulkanDriverVersion().takeIf { !it.isNullOrEmpty() } ?: systemDriverTitle
         val customDriver = GpuDriverHelper.customDriverSettingData
 

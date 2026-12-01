@@ -3,7 +3,9 @@
 
 package dev.lemon.lemon_emu.online
 
+import android.os.RemoteException
 import androidx.annotation.Keep
+import dev.lemon.lemon_emu.Backend
 import dev.lemon.lemon_emu.NativeLibrary
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -58,19 +60,50 @@ object OnlineRoom {
     fun setCheatsBlocked(blocked: Boolean) = nativeSetCheatsBlocked(blocked)
 
     @JvmStatic
-    private external fun nativeBind()
+    private fun nativeBind() {
+        try {
+            Backend.stub.OnlineRoom_nativeBind()
+        } catch (e: RemoteException) {
+            Backend.handleException(e)
+        }
+    }
 
     @JvmStatic
-    private external fun nativeJoin(host: String, port: Int, nickname: String, ticket: String)
+    private fun nativeJoin(host: String, port: Int, nickname: String, ticket: String) {
+        try {
+            Backend.stub.OnlineRoom_nativeJoin(host, port, nickname, ticket)
+        } catch (e: RemoteException) {
+            Backend.handleException(e)
+        }
+    }
 
     @JvmStatic
-    private external fun nativeLeave()
+    private fun nativeLeave() {
+        try {
+            Backend.stub.OnlineRoom_nativeLeave()
+        } catch (e: RemoteException) {
+            Backend.handleException(e)
+        }
+    }
 
     @JvmStatic
-    private external fun nativeState(): Int
+    private fun nativeState(): Int {
+        try {
+            return Backend.stub.OnlineRoom_nativeState()
+        } catch (e: RemoteException) {
+            Backend.handleException(e)
+            return 0
+        }
+    }
 
     @JvmStatic
-    private external fun nativeSetCheatsBlocked(blocked: Boolean)
+    private fun nativeSetCheatsBlocked(blocked: Boolean) {
+        try {
+            Backend.stub.OnlineRoom_nativeSetCheatsBlocked(blocked)
+        } catch (e: RemoteException) {
+            Backend.handleException(e)
+        }
+    }
 
     @Keep
     @JvmStatic

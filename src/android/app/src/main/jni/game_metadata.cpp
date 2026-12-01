@@ -7,7 +7,7 @@
 
 #include <mutex>
 
-#include "common/android/android_common.h"
+#include "binder.h"
 #include "core/core.h"
 #include "core/file_sys/fs_filesystem.h"
 #include "core/file_sys/patch_manager.h"
@@ -77,53 +77,59 @@ static RomMetadata GetRomMetadata(const std::string& path, bool reload = false) 
     return CacheRomMetadata(path);
 }
 
-extern "C" {
-
-jboolean Java_dev_lemon_lemon_1emu_utils_GameMetadata_getIsValid(JNIEnv* env, jobject obj, jstring jpath) {
-    if (auto const file = EmulationSession::GetInstance().System().GetFilesystem()->OpenFile(Common::Android::GetJString(env, jpath), FileSys::OpenMode::Read); file) {
+void Binder::GameMetadata_getIsValid(const std::string& path, bool* ret) {
+    if (auto const file = EmulationSession::GetInstance().System().GetFilesystem()->OpenFile(path, FileSys::OpenMode::Read); file) {
         if (auto loader = Loader::GetLoader(EmulationSession::GetInstance().System(), file); loader) {
             auto const file_type = loader->GetFileType();
-            if (file_type == Loader::FileType::Unknown || file_type == Loader::FileType::Error)
-                return false;
-            if (Loader::IsContainerType(file_type) && !loader->HasApplicationProgram())
-                return false;
+            if (file_type == Loader::FileType::Unknown || file_type == Loader::FileType::Error) {
+                *ret = false;
+                return;
+            }
+            if (Loader::IsContainerType(file_type) && !loader->HasApplicationProgram()) {
+                *ret = false;
+                return;
+            }
             u64 program_id = 0;
-            return loader->ReadProgramId(program_id) == Loader::ResultStatus::Success;
+            *ret = loader->ReadProgramId(program_id) == Loader::ResultStatus::Success;
+            return;
         }
     }
-    return false;
+    *ret = false;
+    return;
 }
 
-jstring Java_dev_lemon_lemon_1emu_utils_GameMetadata_getTitle(JNIEnv* env, jobject obj, jstring jpath) {
-    return Common::Android::ToJString(env, GetRomMetadata(Common::Android::GetJString(env, jpath)).title);
+void Binder::GameMetadata_getTitle(const std::string& path, std::string* ret) {
+    *ret = GetRomMetadata(path).title;
+    return;
 }
 
-jstring Java_dev_lemon_lemon_1emu_utils_GameMetadata_getProgramId(JNIEnv* env, jobject obj, jstring jpath) {
-    return Common::Android::ToJString(env, std::to_string(GetRomMetadata(Common::Android::GetJString(env, jpath)).programId));
+void Binder::GameMetadata_getProgramId(const std::string& path, std::string* ret) {
+    *ret = std::to_string(GetRomMetadata(path).programId);
+    return;
 }
 
-jstring Java_dev_lemon_lemon_1emu_utils_GameMetadata_getDeveloper(JNIEnv* env, jobject obj, jstring jpath) {
-    return Common::Android::ToJString(env, GetRomMetadata(Common::Android::GetJString(env, jpath)).developer);
+void Binder::GameMetadata_getDeveloper(const std::string& path, std::string* ret) {
+    *ret = GetRomMetadata(path).developer;
+    return;
 }
 
-jstring Java_dev_lemon_lemon_1emu_utils_GameMetadata_getVersion(JNIEnv* env, jobject obj, jstring jpath, jboolean jreload) {
-    return Common::Android::ToJString(env, GetRomMetadata(Common::Android::GetJString(env, jpath), jreload).version);
+void Binder::GameMetadata_getVersion(const std::string& path, bool reload, std::string* ret) {
+    *ret = GetRomMetadata(path, reload).version;
+    return;
 }
 
-jbyteArray Java_dev_lemon_lemon_1emu_utils_GameMetadata_getIcon(JNIEnv* env, jobject obj, jstring jpath) {
-    auto icon_data = GetRomMetadata(Common::Android::GetJString(env, jpath)).icon;
-    jbyteArray icon = env->NewByteArray(jsize(icon_data.size()));
-    env->SetByteArrayRegion(icon, 0, env->GetArrayLength(icon), reinterpret_cast<jbyte*>(icon_data.data()));
-    return icon;
+void Binder::GameMetadata_getIcon(const std::string& path, std::vector<uint8_t>* ret) {
+    *ret = GetRomMetadata(path).icon;
+    return;
 }
 
-jboolean Java_dev_lemon_lemon_1emu_utils_GameMetadata_getIsHomebrew(JNIEnv* env, jobject obj, jstring jpath) {
-    return jboolean(GetRomMetadata(Common::Android::GetJString(env, jpath)).isHomebrew);
+void Binder::GameMetadata_getIsHomebrew(const std::string& path, bool* ret) {
+    *ret = GetRomMetadata(path).isHomebrew;
+    return;
 }
 
-void Java_dev_lemon_lemon_1emu_utils_GameMetadata_resetMetadata(JNIEnv* env, jobject obj) {
+void Binder::GameMetadata_resetMetadata() {
     std::scoped_lock lock{m_rom_metadata_mutex};
     m_rom_metadata_cache.clear();
+    return;
 }
-
-} // extern "C"

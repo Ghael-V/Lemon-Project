@@ -210,7 +210,7 @@ class GamePropertiesFragment : Fragment() {
     }
 
     private fun getPlayTime() {
-        val playTimeSeconds = NativeLibrary.playTimeManagerGetPlayTime(args.game.programId)
+        val playTimeSeconds = NativeLibrary.playTimeManagerGetPlayTime(args.game.programId.toString())
         val readablePlayTime = PlayTimeUtils.formatReadable(requireContext(), playTimeSeconds)
         binding.playtime.text = getString(R.string.playtime) + " " + readablePlayTime
         modernPlaytime.value = binding.playtime.text.toString()
@@ -257,7 +257,7 @@ class GamePropertiesFragment : Fragment() {
         val secondsInput =
             dialogView.findViewById<com.google.android.material.textfield.TextInputEditText>(R.id.input_seconds)
 
-        val playTimeSeconds = NativeLibrary.playTimeManagerGetPlayTime(args.game.programId)
+        val playTimeSeconds = NativeLibrary.playTimeManagerGetPlayTime(args.game.programId.toString())
         val hours = playTimeSeconds / 3600
         val minutes = (playTimeSeconds % 3600) / 60
         val seconds = playTimeSeconds % 60
@@ -308,7 +308,7 @@ class GamePropertiesFragment : Fragment() {
 
                 if (!hasError) {
                     val totalSeconds = hoursValue * 3600 + minutesValue * 60 + secondsValue
-                    NativeLibrary.playTimeManagerSetPlayTime(args.game.programId, totalSeconds)
+                    NativeLibrary.playTimeManagerSetPlayTime(args.game.programId.toString(), totalSeconds)
                     getPlayTime()
                     Toast.makeText(
                         requireContext(),
@@ -612,7 +612,7 @@ class GamePropertiesFragment : Fragment() {
                         )
                     )
                 }
-                if (NativeLibrary.playTimeManagerGetPlayTime(args.game.programId) > 0) {
+                if (NativeLibrary.playTimeManagerGetPlayTime(args.game.programId.toString()) > 0) {
                     add(
                         SubmenuProperty(
                             R.string.reset_playtime,
@@ -624,7 +624,7 @@ class GamePropertiesFragment : Fragment() {
                                     titleId = R.string.reset_playtime,
                                     descriptionId = R.string.reset_playtime_warning_description,
                                     positiveAction = {
-                                        NativeLibrary.playTimeManagerResetProgramPlayTime(args.game.programId)
+                                        NativeLibrary.playTimeManagerResetProgramPlayTime(args.game.programId.toString())
                                         Toast.makeText(
                                             LemonApplication.appContext,
                                             R.string.playtime_reset_successfully,

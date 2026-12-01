@@ -16,6 +16,7 @@ import com.google.android.material.slider.Slider
 import dev.lemon.lemon_emu.R
 import dev.lemon.lemon_emu.overlay.model.OverlayControlData
 import dev.lemon.lemon_emu.overlay.model.OverlayPressMode
+import dev.lemon.lemon_emu.overlay.model.pressMode
 
 class OverlayScaleDialog(
     context: Context,
@@ -85,8 +86,6 @@ class OverlayScaleDialog(
         }
 
         confirmButton.setOnClickListener {
-            overlayControlData.individualScale = currentScale
-            overlayControlData.pressMode = currentPressMode
             //slider value is already saved on touch dispatch but just to be sure
             onScaleChanged(currentScale)
             dismiss()

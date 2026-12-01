@@ -7,16 +7,19 @@
 // created by the first Network::Init() call; every game's LDN and socket services use it.
 // Nothing here calls Network::Shutdown(): the RoomMember lives as long as the app.
 // Tickets are credentials: they are never logged.
+//
+// Multiprocess port: the app reaches these through the protobuf IPC (suyu_ipc.proto,
+// OnlineRoom_native*), and the RoomMember's callbacks travel back as backend -> frontend IPC calls
+// (FrontendMethod OnlineRoom_onNative*), so the backend never touches a Java object.
 
 #include <memory>
 #include <mutex>
 #include <string>
 #include <vector>
 
-#include <jni.h>
+#include "binder.h"
+#include "frontend_client.h"
 
-#include "common/android/android_common.h"
-#include "common/android/id_cache.h"
 #include "common/logging.h"
 #include "core/memory/cheat_engine.h"
 #include "network/network.h"
@@ -24,13 +27,6 @@
 
 namespace {
 
-// Global refs and method ids of the Kotlin OnlineRoom object, cached on the first call from the UI
-// thread: FindClass on ENet's thread would only see the system class loader.
-jclass s_class = nullptr;
-jmethodID s_on_state = nullptr;
-jmethodID s_on_error = nullptr;
-jmethodID s_on_members = nullptr;
-std::once_flag s_class_once;
 std::mutex s_bind_mutex;
 // The RoomMember the callbacks are on. If it is replaced, they are bound again to the new one.
 std::weak_ptr<Network::RoomMember> s_bound;
@@ -46,27 +42,13 @@ std::shared_ptr<Network::RoomMember> Member() {
 // Members as "nickname<US>game name<US>username" so Kotlin gets one flat String[]. The
 // relay's username is "u" + the member's friend code (empty for anonymous members).
 void SendMembers(const Network::RoomMember& member) {
-    JNIEnv* env = Common::Android::GetEnvForThread();
     const auto& list = member.GetMemberInformation();
-    jclass string_class = env->FindClass("java/lang/String");
-    jobjectArray array = env->NewObjectArray(static_cast<jsize>(list.size()), string_class, nullptr);
-    for (size_t i = 0; i < list.size(); ++i) {
-        const std::string entry = list[i].nickname + '\x1f' + list[i].game_info.name + '\x1f' +
-                                  list[i].username;
-        jstring item = Common::Android::ToJString(env, entry);
-        env->SetObjectArrayElement(array, static_cast<jsize>(i), item);
-        env->DeleteLocalRef(item);
+    std::vector<std::string> entries;
+    entries.reserve(list.size());
+    for (const auto& item : list) {
+        entries.push_back(item.nickname + '\x1f' + item.game_info.name + '\x1f' + item.username);
     }
-    env->CallStaticVoidMethod(s_class, s_on_members, array);
-    env->DeleteLocalRef(array);
-    env->DeleteLocalRef(string_class);
-}
-
-void CacheClass(JNIEnv* env, jclass clazz) {
-    s_class = reinterpret_cast<jclass>(env->NewGlobalRef(clazz));
-    s_on_state = env->GetStaticMethodID(s_class, "onNativeState", "(I)V");
-    s_on_error = env->GetStaticMethodID(s_class, "onNativeError", "(I)V");
-    s_on_members = env->GetStaticMethodID(s_class, "onNativeMembers", "([Ljava/lang/String;)V");
+    FrontendClient::Instance().OnlineRoom_onNativeMembers(entries);
 }
 
 // Hooks the callbacks to the current RoomMember, unless they already are. Runs again before
@@ -83,15 +65,14 @@ void BindCallbacks() {
         return;
     }
     s_bound = member;
-    // The callbacks run on the RoomMember's network thread.
+    // The callbacks run on the RoomMember's network thread; the IPC layer gives each backend
+    // thread its own message socket, so calling the frontend from here is safe.
     s_state_handle = member->BindOnStateChanged([](const Network::RoomMember::State& state) {
-        JNIEnv* jni = Common::Android::GetEnvForThread();
-        jni->CallStaticVoidMethod(s_class, s_on_state, static_cast<jint>(state));
+        FrontendClient::Instance().OnlineRoom_onNativeState(static_cast<int>(state));
     });
     s_error_handle = member->BindOnError([](const Network::RoomMember::Error& error) {
         LOG_INFO(Network, "Online: room error {}", static_cast<int>(error));
-        JNIEnv* jni = Common::Android::GetEnvForThread();
-        jni->CallStaticVoidMethod(s_class, s_on_error, static_cast<jint>(error));
+        FrontendClient::Instance().OnlineRoom_onNativeError(static_cast<int>(error));
     });
     s_info_handle = member->BindOnRoomInformationChanged([](const Network::RoomInformation&) {
         // Called right after the member list was rewritten, on the same thread: safe to read.
@@ -101,22 +82,19 @@ void BindCallbacks() {
     });
 }
 
-} // namespace
+} // Anonymous namespace
 
-extern "C" {
-
-JNIEXPORT void JNICALL Java_dev_lemon_lemon_1emu_online_OnlineRoom_nativeBind(
-    JNIEnv* env, jclass clazz) {
-    std::call_once(s_class_once, [&] { CacheClass(env, clazz); });
+void Binder::OnlineRoom_nativeBind() {
     // The app's start-up creates the RoomMember; make sure it exists before binding to it.
     // Network::Init keeps an existing one.
     Network::Init();
     BindCallbacks();
+    return;
 }
 
-// Blocks while ENet connects (up to a few seconds): call it off the UI thread.
-JNIEXPORT void JNICALL Java_dev_lemon_lemon_1emu_online_OnlineRoom_nativeJoin(
-    JNIEnv* env, jclass, jstring j_host, jint port, jstring j_nickname, jstring j_ticket) {
+// Blocks while ENet connects (up to a few seconds): the frontend calls it off the UI thread.
+void Binder::OnlineRoom_nativeJoin(const std::string& host, int32_t port,
+                                   const std::string& nickname, const std::string& ticket) {
     auto member = Member();
     if (!member) {
         return;
@@ -125,33 +103,29 @@ JNIEXPORT void JNICALL Java_dev_lemon_lemon_1emu_online_OnlineRoom_nativeJoin(
     if (member->IsConnected()) {
         member->Leave();
     }
-    const std::string host = Common::Android::GetJString(env, j_host);
-    const std::string nickname = Common::Android::GetJString(env, j_nickname);
-    const std::string ticket = Common::Android::GetJString(env, j_ticket);
     LOG_INFO(Network, "Online: joining relay {}:{}", host, port);
     // The room password stays empty: the service already checked it, the ticket is the pass.
     member->Join(nickname, host.c_str(), static_cast<u16>(port), 0, Network::NoPreferredIP, "",
                  ticket);
+    return;
 }
 
-JNIEXPORT void JNICALL Java_dev_lemon_lemon_1emu_online_OnlineRoom_nativeLeave(
-    JNIEnv*, jclass) {
+void Binder::OnlineRoom_nativeLeave() {
     if (auto member = Member(); member && member->IsConnected()) {
         LOG_INFO(Network, "Online: leaving the room");
         member->Leave();
     }
+    return;
 }
 
-JNIEXPORT jint JNICALL Java_dev_lemon_lemon_1emu_online_OnlineRoom_nativeState(
-    JNIEnv*, jclass) {
+void Binder::OnlineRoom_nativeState(int32_t* ret) {
     auto member = Member();
-    return member ? static_cast<jint>(member->GetState()) : 0;
+    *ret = member ? static_cast<int32_t>(member->GetState()) : 0;
+    return;
 }
 
 // A room that doesn't allow cheats: stop the cheat engine and the memory cheater while in it.
-JNIEXPORT void JNICALL Java_dev_lemon_lemon_1emu_online_OnlineRoom_nativeSetCheatsBlocked(JNIEnv* env, jclass clazz,
-                                                                  jboolean blocked) {
-    Core::Memory::SetCheatsBlocked(blocked == JNI_TRUE);
+void Binder::OnlineRoom_nativeSetCheatsBlocked(bool blocked) {
+    Core::Memory::SetCheatsBlocked(blocked);
+    return;
 }
-
-} // extern "C"

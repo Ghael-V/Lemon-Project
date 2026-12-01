@@ -11,6 +11,7 @@ import android.view.ViewGroup
 import dev.lemon.lemon_emu.databinding.ListItemAddonBinding
 import dev.lemon.lemon_emu.model.Patch
 import dev.lemon.lemon_emu.model.PatchType
+import dev.lemon.lemon_emu.model.isRemovable
 import dev.lemon.lemon_emu.model.AddonViewModel
 import dev.lemon.lemon_emu.viewholder.AbstractViewHolder
 
@@ -35,11 +36,11 @@ class AddonAdapter(val addonViewModel: AddonViewModel) :
             binding.addonSwitch.isChecked = model.enabled
 
             binding.addonSwitch.setOnCheckedChangeListener { _, checked ->
-                if (PatchType.from(model.type) == PatchType.Update && checked) {
+                if (model.type == PatchType.Update && checked) {
                     addonViewModel.enableOnlyThisUpdate(model)
                     notifyDataSetChanged()
                 } else {
-                    model.enabled = checked
+                    addonViewModel.setAddonEnabled(model, checked)
                 }
             }
 

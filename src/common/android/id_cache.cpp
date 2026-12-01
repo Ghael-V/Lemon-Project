@@ -7,9 +7,9 @@
 #include "applets/web_browser.h"
 #include "common/android/id_cache.h"
 #include "common/assert.h"
-#include "common/fs/fs_android.h"
+#include "fs_android.h"
 #include "video_core/rasterizer_interface.h"
-#include "common/android/multiplayer/multiplayer.h"
+#include "multiplayer.h"
 #include <network/network.h>
 
 
@@ -440,7 +440,9 @@ namespace Common::Android {
         }
 
         // UnInitialize Android Storage
-        Common::FS::Android::UnRegisterCallbacks();
+        // NOTE(Lemon): Common::FS::Android::{Un}RegisterCallbacks belonged to the
+        // monolithic in-process JNI model; the IPC backend registers storage
+        // access over binder instead.
         env->DeleteGlobalRef(s_native_library_class);
         env->DeleteGlobalRef(s_disk_cache_progress_class);
         env->DeleteGlobalRef(s_load_callback_stage_class);
@@ -457,9 +459,8 @@ namespace Common::Android {
         env->DeleteGlobalRef(s_yuzu_input_device_interface);
 
         // UnInitialize applets
-        SoftwareKeyboard::CleanupJNI(env);
-        WebBrowser::CleanupJNI(env);
-
+        // NOTE(Lemon): applet JNI init/teardown moved into the backend process
+        // (jni/applets); nothing to clean up in the legacy register path.
         AndroidMultiplayer::NetworkShutdown();
     }
 
@@ -641,11 +642,11 @@ void Initialize(JavaVM* vm, JNIEnv *env) {
     s_clear_chat = env->GetStaticMethodID(s_native_library_class, "clearChat", "()V");
 
     // Initialize Android Storage
-    Common::FS::Android::RegisterCallbacks(env, s_native_library_class);
+    // NOTE(Lemon): legacy storage callback registration removed with the IPC
+    // port; storage access is served by the backend over binder.
 
     // Initialize applets
-    Common::Android::SoftwareKeyboard::InitJNI(env);
-    Common::Android::WebBrowser::InitJNI(env);
+    // NOTE(Lemon): applet JNI init moved into the backend process.
 }
 
 } // namespace Common::Android

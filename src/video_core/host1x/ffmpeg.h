@@ -34,6 +34,12 @@ extern "C" {
 
 namespace Tegra {
 class MemoryManager;
+
+#if defined(__ANDROID__)
+namespace Host1x {
+class MediaCodecDecoder;
+} // namespace Host1x
+#endif
 }
 
 namespace FFmpeg {
@@ -215,13 +221,21 @@ public:
     YUZU_NON_COPYABLE(DecodeApi);
     YUZU_NON_MOVEABLE(DecodeApi);
 
-    DecodeApi() = default;
-    ~DecodeApi() = default;
+    // Defined out of line: on Android the class holds a unique_ptr to the
+    // forward-declared Tegra::Host1x::MediaCodecDecoder.
+    DecodeApi();
+    ~DecodeApi();
 
     bool Initialize(Tegra::Host1x::NvdecCommon::VideoCodec codec);
     void Reset();
 
     bool UsingDecodeOrder() const {
+#if defined(__ANDROID__)
+        if (m_mediacodec) {
+            // MediaCodec output is in presentation order.
+            return false;
+        }
+#endif
         return m_decoder_context->UsingDecodeOrder();
     }
 
@@ -235,6 +249,9 @@ public:
     std::optional<DecodedFrame> ReceiveFrame();
 
 private:
+#if defined(__ANDROID__)
+    std::unique_ptr<Tegra::Host1x::MediaCodecDecoder> m_mediacodec;
+#endif
     std::optional<FFmpeg::Decoder> m_decoder;
     std::optional<FFmpeg::DecoderContext> m_decoder_context;
     std::optional<FFmpeg::HardwareContext> m_hardware_context;

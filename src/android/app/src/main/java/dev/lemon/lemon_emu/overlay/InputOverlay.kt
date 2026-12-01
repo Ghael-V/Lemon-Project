@@ -25,7 +25,6 @@ import android.view.HapticFeedbackConstants
 import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
-import android.view.View.OnTouchListener
 import android.view.WindowInsets
 import android.view.inputmethod.BaseInputConnection
 import android.view.inputmethod.EditorInfo
@@ -43,10 +42,7 @@ import dev.lemon.lemon_emu.features.input.model.NativeButton
 import dev.lemon.lemon_emu.features.input.model.NpadStyleIndex
 import dev.lemon.lemon_emu.features.settings.model.BooleanSetting
 import dev.lemon.lemon_emu.features.settings.model.IntSetting
-import dev.lemon.lemon_emu.overlay.model.OverlayControl
-import dev.lemon.lemon_emu.overlay.model.OverlayControlData
-import dev.lemon.lemon_emu.overlay.model.OverlayLayout
-import dev.lemon.lemon_emu.overlay.model.OverlayPreset
+import dev.lemon.lemon_emu.overlay.model.*
 import dev.lemon.lemon_emu.utils.NativeConfig
 
 /**
@@ -54,8 +50,7 @@ import dev.lemon.lemon_emu.utils.NativeConfig
  * emulation rendering surface.
  */
 class InputOverlay(context: Context, attrs: AttributeSet?) :
-    View(context, attrs),
-    OnTouchListener {
+    View(context, attrs) {
     private val overlayButtons: MutableSet<InputOverlayDrawableButton> = HashSet()
     private val overlayDpads: MutableSet<InputOverlayDrawableDpad> = HashSet()
     private val overlayJoysticks: MutableSet<InputOverlayDrawableJoystick> = HashSet()
@@ -80,6 +75,8 @@ class InputOverlay(context: Context, attrs: AttributeSet?) :
     }
 
     private lateinit var windowInsets: WindowInsets
+
+    var containView: View? = null
 
     var layout = OverlayLayout.Landscape
 
@@ -158,9 +155,6 @@ class InputOverlay(context: Context, attrs: AttributeSet?) :
         // Load the controls.
         refreshControls()
 
-        // Set the on touch listener.
-        setOnTouchListener(this)
-
         // Force draw
         setWillNotDraw(false)
 
@@ -232,7 +226,8 @@ class InputOverlay(context: Context, attrs: AttributeSet?) :
      */
     var menuOutsideTapHandler: ((MotionEvent) -> Boolean)? = null
 
-    override fun onTouch(v: View, event: MotionEvent): Boolean {
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        super.dispatchTouchEvent(event)
         if (!inEditMode && event.actionMasked == MotionEvent.ACTION_CANCEL) {
             // No up event follows a cancelled touch (a system gesture took it, for example).
             if (BooleanSetting.TOUCHSCREEN.getBoolean()) {
@@ -335,39 +330,49 @@ class InputOverlay(context: Context, attrs: AttributeSet?) :
             invalidate()
         }
 
-        if (!BooleanSetting.TOUCHSCREEN.getBoolean()) {
-            return true
-        }
+        if (BooleanSetting.TOUCHSCREEN.getBoolean()) {
+            this.containView?.let { view: View ->
+                if (view.width <= 1 && view.height <= 1)
+                    return@let
+                val location = intArrayOf(0, 0)
+                view.getLocationOnScreen(location)
+                val xRatio = 1.0f / view.width
+                val yRatio = 1.0f / view.height
+                val pointerIndex = event.actionIndex
+                val xPosition = (event.getRawX(pointerIndex) - location[0]) * xRatio
+                val yPosition = (event.getRawY(pointerIndex) - location[1]) * yRatio
+                val pointerId = event.getPointerId(pointerIndex)
+                val motionEvent = event.action and MotionEvent.ACTION_MASK
+                val isActionDown =
+                    motionEvent == MotionEvent.ACTION_DOWN || motionEvent == MotionEvent.ACTION_POINTER_DOWN
+                val isActionMove = motionEvent == MotionEvent.ACTION_MOVE
+                val isActionUp =
+                    motionEvent == MotionEvent.ACTION_UP || motionEvent == MotionEvent.ACTION_POINTER_UP
 
-        val pointerIndex = event.actionIndex
-        val xPosition = event.getX(pointerIndex).toInt()
-        val yPosition = event.getY(pointerIndex).toInt()
-        val pointerId = event.getPointerId(pointerIndex)
-        val motionEvent = event.action and MotionEvent.ACTION_MASK
-        val isActionDown =
-            motionEvent == MotionEvent.ACTION_DOWN || motionEvent == MotionEvent.ACTION_POINTER_DOWN
-        val isActionMove = motionEvent == MotionEvent.ACTION_MOVE
-        val isActionUp =
-            motionEvent == MotionEvent.ACTION_UP || motionEvent == MotionEvent.ACTION_POINTER_UP
-
-        if (isActionDown && !isTouchInputConsumed(pointerId)) {
-            NativeInput.onTouchPressed(pointerId, xPosition.toFloat(), yPosition.toFloat())
-        }
-
-        if (isActionMove) {
-            for (i in 0 until event.pointerCount) {
-                val fingerId = event.getPointerId(i)
-                if (isTouchInputConsumed(fingerId)) {
-                    continue
+                if (isActionDown && !isTouchInputConsumed(pointerId) &&
+                    xPosition in 0.0..1.0 && yPosition in 0.0..1.0
+                ) {
+                    NativeInput.onTouchPressed(pointerId, xPosition, yPosition)
                 }
-                NativeInput.onTouchMoved(fingerId, event.getX(i), event.getY(i))
+
+                if (isActionMove) {
+                    for (i in 0 until event.pointerCount) {
+                        val fingerId = event.getPointerId(i)
+                        if (isTouchInputConsumed(fingerId)) {
+                            continue
+                        }
+                        val x = (event.getRawX(i) - location[0]) * xRatio
+                        val y = (event.getRawY(i) - location[1]) * yRatio
+                        if (x in 0.0..1.0 && y in 0.0..1.0)
+                            NativeInput.onTouchMoved(fingerId, x, y)
+                    }
+                }
+
+                if (isActionUp && !isTouchInputConsumed(pointerId)) {
+                    NativeInput.onTouchReleased(pointerId)
+                }
             }
         }
-
-        if (isActionUp && !isTouchInputConsumed(pointerId)) {
-            NativeInput.onTouchReleased(pointerId)
-        }
-
         return true
     }
 
@@ -989,17 +994,29 @@ class InputOverlay(context: Context, attrs: AttributeSet?) :
         val min = windowSize.first
         val max = windowSize.second
         val overlayControlData = NativeConfig.getOverlayControlData()
-        val data = overlayControlData.firstOrNull { it.id == id }
+        val index = overlayControlData.indexOfFirst { it.id == id }
+        if (index == -1) {
+            return
+        }
         val newPosition = Pair((x - min.x).toDouble() / max.x, (y - min.y).toDouble() / max.y)
 
-        when (layout) {
-            OverlayLayout.Landscape -> data?.landscapePosition = newPosition
-            OverlayLayout.Portrait -> data?.portraitPosition = newPosition
-            OverlayLayout.Foldable -> data?.foldablePosition = newPosition
-
-        }
-
-        data?.individualScale = individuaScale
+        overlayControlData[index] = overlayControlData[index].toBuilder().apply {
+            when (layout) {
+                OverlayLayout.Landscape -> {
+                    landscapePositionX = newPosition.first
+                    landscapePositionY = newPosition.second
+                }
+                OverlayLayout.Portrait -> {
+                    portraitPositionX = newPosition.first
+                    portraitPositionY = newPosition.second
+                }
+                OverlayLayout.Foldable -> {
+                    foldablePositionX = newPosition.first
+                    foldablePositionY = newPosition.second
+                }
+            }
+            individualScale = individuaScale
+        }.build()
 
         NativeConfig.setOverlayControlData(overlayControlData)
     }
@@ -1137,9 +1154,11 @@ class InputOverlay(context: Context, attrs: AttributeSet?) :
         defaultOverlayPositionByLayout(layout)
 
         val overlayControlData = NativeConfig.getOverlayControlData()
-        overlayControlData.forEach {
-            it.enabled = OverlayControl.from(it.id)?.defaultVisibility == true
-            it.individualScale = OverlayControl.from(it.id)?.defaultIndividualScaleResource!!
+        overlayControlData.forEachIndexed { index, data ->
+            overlayControlData[index] = data.toBuilder()
+                .setEnabled(OverlayControl.from(data.id)?.defaultVisibility == true)
+                .setIndividualScale(OverlayControl.from(data.id)?.defaultIndividualScaleResource!!)
+                .build()
         }
         NativeConfig.setOverlayControlData(overlayControlData)
 
@@ -1148,9 +1167,10 @@ class InputOverlay(context: Context, attrs: AttributeSet?) :
 
     fun resetIndividualControlScale() {
         val overlayControlData = NativeConfig.getOverlayControlData()
-        overlayControlData.forEach { data ->
-            val defaultControlData = OverlayControl.from(data.id) ?: return@forEach
-            data.individualScale = defaultControlData.defaultIndividualScaleResource
+        overlayControlData.forEachIndexed { index, data ->
+            val defaultControlData = OverlayControl.from(data.id) ?: return@forEachIndexed
+            overlayControlData[index] =
+                data.toBuilder().setIndividualScale(defaultControlData.defaultIndividualScaleResource).build()
         }
         NativeConfig.setOverlayControlData(overlayControlData)
         NativeConfig.saveGlobalConfig()
@@ -1173,8 +1193,10 @@ class InputOverlay(context: Context, attrs: AttributeSet?) :
 
             OverlayPreset.Big -> {
                 val overlayControlData = NativeConfig.getOverlayControlData()
-                overlayControlData.forEach { it.individualScale = BIG_PRESET_SCALE }
-                NativeConfig.setOverlayControlData(overlayControlData)
+                val newData = overlayControlData.map {
+                    it.toBuilder().setIndividualScale(BIG_PRESET_SCALE).build()
+                }.toTypedArray()
+                NativeConfig.setOverlayControlData(newData)
             }
 
             OverlayPreset.Swapped -> {
@@ -1182,17 +1204,29 @@ class InputOverlay(context: Context, attrs: AttributeSet?) :
                 val dpad = overlayControlData.firstOrNull { it.id == OverlayControl.COMBINED_DPAD.id }
                 val stickL = overlayControlData.firstOrNull { it.id == OverlayControl.STICK_L.id }
                 if (dpad != null && stickL != null) {
-                    val dpadLandscape = dpad.landscapePosition
-                    val dpadPortrait = dpad.portraitPosition
-                    val dpadFoldable = dpad.foldablePosition
-                    dpad.landscapePosition = stickL.landscapePosition
-                    dpad.portraitPosition = stickL.portraitPosition
-                    dpad.foldablePosition = stickL.foldablePosition
-                    stickL.landscapePosition = dpadLandscape
-                    stickL.portraitPosition = dpadPortrait
-                    stickL.foldablePosition = dpadFoldable
+                    val newData = overlayControlData.map {
+                        when (it.id) {
+                            dpad.id -> it.toBuilder()
+                                .setLandscapePositionX(stickL.landscapePositionX)
+                                .setLandscapePositionY(stickL.landscapePositionY)
+                                .setPortraitPositionX(stickL.portraitPositionX)
+                                .setPortraitPositionY(stickL.portraitPositionY)
+                                .setFoldablePositionX(stickL.foldablePositionX)
+                                .setFoldablePositionY(stickL.foldablePositionY)
+                                .build()
+                            stickL.id -> it.toBuilder()
+                                .setLandscapePositionX(dpad.landscapePositionX)
+                                .setLandscapePositionY(dpad.landscapePositionY)
+                                .setPortraitPositionX(dpad.portraitPositionX)
+                                .setPortraitPositionY(dpad.portraitPositionY)
+                                .setFoldablePositionX(dpad.foldablePositionX)
+                                .setFoldablePositionY(dpad.foldablePositionY)
+                                .build()
+                            else -> it
+                        }
+                    }.toTypedArray()
+                    NativeConfig.setOverlayControlData(newData)
                 }
-                NativeConfig.setOverlayControlData(overlayControlData)
             }
         }
 
@@ -1202,14 +1236,23 @@ class InputOverlay(context: Context, attrs: AttributeSet?) :
 
     private fun defaultOverlayPositionByLayout(layout: OverlayLayout) {
         val overlayControlData = NativeConfig.getOverlayControlData()
-        for (data in overlayControlData) {
+        for (i in overlayControlData.indices) {
+            val data = overlayControlData[i]
             val defaultControlData = OverlayControl.from(data.id) ?: continue
             val position = defaultControlData.getDefaultPositionForLayout(layout)
+            val builder = data.toBuilder()
             when (layout) {
-                OverlayLayout.Landscape -> data.landscapePosition = position
-                OverlayLayout.Portrait -> data.portraitPosition = position
-                OverlayLayout.Foldable -> data.foldablePosition = position
+                OverlayLayout.Landscape -> builder
+                    .setLandscapePositionX(position.first)
+                    .setLandscapePositionY(position.second)
+                OverlayLayout.Portrait -> builder
+                    .setPortraitPositionX(position.first)
+                    .setPortraitPositionY(position.second)
+                OverlayLayout.Foldable -> builder
+                    .setFoldablePositionX(position.first)
+                    .setFoldablePositionY(position.second)
             }
+            overlayControlData[i] = builder.build()
         }
         NativeConfig.setOverlayControlData(overlayControlData)
     }

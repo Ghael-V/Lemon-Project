@@ -53,11 +53,16 @@ struct Memory::Impl {
     void SetCurrentPageTable(Kernel::KProcess& process) {
         current_page_table = &process.GetPageTable().GetImpl();
 
+#ifndef __ANDROID__
+        // Android uses libpreload's fixed identity mapping: the fastmem base
+        // is permanently zero and handled in the dynarmic config, so the
+        // arena pointer is not tracked per page table.
         if (process.IsApplication() && Settings::IsFastmemEnabled()) {
             current_page_table->fastmem_arena = system.DeviceMemory().buffer.VirtualBasePointer();
         } else {
             current_page_table->fastmem_arena = nullptr;
         }
+#endif
 
 #ifdef __ANDROID__
         heap_tracker.emplace(system.DeviceMemory().buffer);
@@ -77,9 +82,16 @@ struct Memory::Impl {
         MapPages(page_table, base / YUZU_PAGESIZE, size / YUZU_PAGESIZE, target,
                  Common::PageType::Memory);
 
+        // Android: the whole guest address space is reserved (libpreload fixed
+        // identity mapping), so fastmem mappings are maintained unconditionally;
+        // they are no-ops internally when fastmem initialization failed.
+#ifdef __ANDROID__
+        host_buffer->Map(GetInteger(base), GetInteger(target) - DramMemoryMap::Base, size, perms, separate_heap);
+#else
         if (current_page_table->fastmem_arena) {
             host_buffer->Map(GetInteger(base), GetInteger(target) - DramMemoryMap::Base, size, perms, separate_heap);
         }
+#endif
     }
 
     void UnmapRegion(Common::PageTable& page_table, Common::ProcessAddress base, u64 size,
@@ -89,9 +101,13 @@ struct Memory::Impl {
         MapPages(page_table, base / YUZU_PAGESIZE, size / YUZU_PAGESIZE, 0,
                  Common::PageType::Unmapped);
 
+#ifdef __ANDROID__
+        host_buffer->Unmap(GetInteger(base), size, separate_heap);
+#else
         if (current_page_table->fastmem_arena) {
             host_buffer->Unmap(GetInteger(base), size, separate_heap);
         }
+#endif
     }
 
     void ProtectRegion(Common::PageTable& page_table, VAddr vaddr, u64 size,
@@ -99,9 +115,12 @@ struct Memory::Impl {
         ASSERT_MSG((size & YUZU_PAGEMASK) == 0, "non-page aligned size: {:016X}", size);
         ASSERT_MSG((vaddr & YUZU_PAGEMASK) == 0, "non-page aligned base: {:016X}", vaddr);
 
+#ifndef __ANDROID__
+        // Android keeps the fixed identity mapping active unconditionally.
         if (!current_page_table->fastmem_arena) {
             return;
         }
+#endif
 
         u64 protect_bytes = 0, protect_begin = 0;
 
@@ -399,11 +418,17 @@ struct Memory::Impl {
             return;
         }
 
+#ifdef __ANDROID__
+        const auto perm{debug ? Common::MemoryPermission{}
+                              : Common::MemoryPermission::ReadWrite};
+        host_buffer->Protect(vaddr, size, perm);
+#else
         if (current_page_table->fastmem_arena) {
             const auto perm{debug ? Common::MemoryPermission{}
                                   : Common::MemoryPermission::ReadWrite};
             host_buffer->Protect(vaddr, size, perm);
         }
+#endif
 
         // Iterate over a contiguous CPU address space, marking/unmarking the region.
         // The region is at a granularity of CPU pages.
@@ -456,7 +481,10 @@ struct Memory::Impl {
             return;
         }
 
+        // Android keeps the fixed identity mapping active unconditionally.
+#ifndef __ANDROID__
         if (current_page_table->fastmem_arena) {
+#endif
             // Cached pages stay readable but not writable: a CPU write faults and invalidates the
             // GPU caches over the page. Pages holding images the GPU drew into are the exception,
             // they are unreadable too while cached (RasterizerProtectGpuWritten).
@@ -483,7 +511,9 @@ struct Memory::Impl {
                     }
                 }
             }
+#ifndef __ANDROID__
         }
+#endif
 
         // Iterate over a contiguous CPU address space, which corresponds to the specified GPU
         // address space, marking the region as un/cached. The region is marked un/cached at a

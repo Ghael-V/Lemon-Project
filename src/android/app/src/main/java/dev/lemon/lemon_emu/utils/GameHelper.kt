@@ -74,7 +74,7 @@ object GameHelper {
         val gameDirs = mutableListOf<GameDir>()
         val oldGamesDir = preferences.getString(KEY_OLD_GAME_PATH, "") ?: ""
         if (oldGamesDir.isNotEmpty()) {
-            gameDirs.add(GameDir(oldGamesDir, true))
+            gameDirs.add(GameDir.newBuilder().setPath(oldGamesDir).setDeepScan(true).build())
             preferences.edit() { remove(KEY_OLD_GAME_PATH) }
         }
         gameDirs.addAll(NativeConfig.getGameDirs())
@@ -96,7 +96,7 @@ object GameHelper {
         // and can report real progress. Files keep the order the old recursive walk visited them.
         val pending = mutableListOf<MinimalDocumentFile>()
         gameDirs.forEachIndexed { index: Int, gameDir: GameDir ->
-            val gameDirUri = gameDir.uriString.toUri()
+            val gameDirUri = gameDir.path.toUri()
             val isValid = FileUtil.isTreeUriValid(gameDirUri)
             if (isValid) {
                 val scanDepth = if (gameDir.deepScan) 3 else 1
@@ -323,7 +323,7 @@ object GameHelper {
                 return DocumentsContract.buildDocumentUriUsingTree(uri, parentDocumentId)
             }
             val library = NativeConfig.getGameDirs()
-                .map { it.uriString.toUri() }
+                .map { it.path.toUri() }
                 .firstOrNull { tree ->
                     tree.authority == uri.authority && DocumentsContract.isTreeUri(tree) &&
                         FileUtil.isTreeUriValid(tree) &&

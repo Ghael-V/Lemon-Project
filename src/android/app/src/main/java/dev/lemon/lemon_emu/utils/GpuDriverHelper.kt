@@ -7,12 +7,12 @@
 
 package dev.lemon.lemon_emu.utils
 
-import android.graphics.SurfaceTexture
 import android.net.Uri
 import android.os.Build
-import android.view.Surface
+import android.os.RemoteException
 import java.io.File
 import java.io.IOException
+import dev.lemon.lemon_emu.Backend
 import dev.lemon.lemon_emu.NativeLibrary
 import dev.lemon.lemon_emu.LemonApplication
 import dev.lemon.lemon_emu.features.settings.model.StringSetting
@@ -262,28 +262,43 @@ object GpuDriverHelper {
     }
 
     /** Custom drivers: Adreno (KGSL), plus Mali (mali_kbase) in Lemon Lite. */
-    external fun supportsCustomDriverLoading(): Boolean
+    fun supportsCustomDriverLoading(): Boolean {
+        try {
+            return Backend.stub.GpuDriverHelper_supportsCustomDriverLoading()
+        } catch (e: RemoteException) {
+            Backend.handleException(e)
+            return false
+        }
+    }
 
-    private external fun hasKgslDevice(): Boolean
-
-    external fun getSystemDriverInfo(
-        surface: Surface = Surface(SurfaceTexture(true)),
+    fun getSystemDriverInfo(
         hookLibPath: String = GpuDriverHelper.hookLibPath!!
-    ): Array<String>?
+    ): Array<String>? {
+        try {
+            return Backend.stub.GpuDriverHelper_getSystemDriverInfo(hookLibPath)
+        } catch (e: RemoteException) {
+            Backend.handleException(e)
+            return null
+        }
+    }
 
-    external fun getGpuModel(
-        surface: Surface = Surface(SurfaceTexture(true)),
-        hookLibPath: String
-    ): String?
+    fun getGpuModel(hookLibPath: String): String? {
+        try {
+            return Backend.stub.GpuDriverHelper_getGpuModel(hookLibPath)
+        } catch (e: RemoteException) {
+            Backend.handleException(e)
+            return null
+        }
+    }
 
     /** Adreno only (the Freedreno/Turnip options); custom drivers in general: supportsCustomDriverLoading(). */
     fun isAdrenoGpu(): Boolean {
         return try {
-            hasKgslDevice() && supportsCustomDriverLoading()
+            // Frontend stand-in for the removed native has_kgsl_device() probe.
+            File("/dev/kgsl-3d0").exists() && supportsCustomDriverLoading()
         } catch (e: Throwable) {
-            // Catches Throwable (not just Exception): a call before the native library is
-            // fully linked throws UnsatisfiedLinkError, which is an Error and was previously
-            // escaping this uncaught.
+            // Catches Throwable (not just Exception): a call before the backend is
+            // connected throws, which was previously escaping this uncaught.
             false
         }
     }

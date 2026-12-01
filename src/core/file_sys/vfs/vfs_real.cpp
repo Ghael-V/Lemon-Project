@@ -23,9 +23,7 @@
 #define stat _stat64
 #endif
 
-#ifdef __ANDROID__
-#include "common/fs/fs_android.h"
-#endif
+#include "common/os.h"
 
 namespace FileSys {
 

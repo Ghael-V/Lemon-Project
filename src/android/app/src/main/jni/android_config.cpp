@@ -135,17 +135,17 @@ void AndroidConfig::ReadOverlayValues() {
         AndroidSettings::OverlayControlData control_data;
         control_data.id = ReadStringSetting(std::string("id"));
         control_data.enabled = ReadBooleanSetting(std::string("enabled"));
-        control_data.landscape_position.first =
+        control_data.landscape_position_x =
             ReadDoubleSetting(std::string("landscape\\x_position"));
-        control_data.landscape_position.second =
+        control_data.landscape_position_y =
             ReadDoubleSetting(std::string("landscape\\y_position"));
-        control_data.portrait_position.first =
+        control_data.portrait_position_x =
             ReadDoubleSetting(std::string("portrait\\x_position"));
-        control_data.portrait_position.second =
+        control_data.portrait_position_y =
             ReadDoubleSetting(std::string("portrait\\y_position"));
-        control_data.foldable_position.first =
+        control_data.foldable_position_x =
             ReadDoubleSetting(std::string("foldable\\x_position"));
-        control_data.foldable_position.second =
+        control_data.foldable_position_y =
             ReadDoubleSetting(std::string("foldable\\y_position"));
         control_data.individual_scale = static_cast<float>(ReadDoubleSetting(std::string("individual_scale")));
         control_data.press_mode = static_cast<s32>(ReadIntegerSetting(std::string("press_mode")));
@@ -319,17 +319,17 @@ void AndroidConfig::ReadCustomOverlayValues() {
         AndroidSettings::OverlayControlData control_data;
         control_data.id = ReadStringSetting(std::string("id"));
         control_data.enabled = ReadBooleanSetting(std::string("enabled"));
-        control_data.landscape_position.first =
+        control_data.landscape_position_x =
             ReadDoubleSetting(std::string("landscape\\x_position"));
-        control_data.landscape_position.second =
+        control_data.landscape_position_y =
             ReadDoubleSetting(std::string("landscape\\y_position"));
-        control_data.portrait_position.first =
+        control_data.portrait_position_x =
             ReadDoubleSetting(std::string("portrait\\x_position"));
-        control_data.portrait_position.second =
+        control_data.portrait_position_y =
             ReadDoubleSetting(std::string("portrait\\y_position"));
-        control_data.foldable_position.first =
+        control_data.foldable_position_x =
             ReadDoubleSetting(std::string("foldable\\x_position"));
-        control_data.foldable_position.second =
+        control_data.foldable_position_y =
             ReadDoubleSetting(std::string("foldable\\y_position"));
         control_data.individual_scale =
             static_cast<float>(ReadDoubleSetting(std::string("individual_scale")));
@@ -358,17 +358,17 @@ void AndroidConfig::SaveCustomOverlayValues() {
             WriteStringSetting(std::string("id"), control_data.id);
             WriteBooleanSetting(std::string("enabled"), control_data.enabled);
             WriteDoubleSetting(std::string("landscape\\x_position"),
-                               control_data.landscape_position.first);
+                               control_data.landscape_position_x);
             WriteDoubleSetting(std::string("landscape\\y_position"),
-                               control_data.landscape_position.second);
+                               control_data.landscape_position_y);
             WriteDoubleSetting(std::string("portrait\\x_position"),
-                               control_data.portrait_position.first);
+                               control_data.portrait_position_x);
             WriteDoubleSetting(std::string("portrait\\y_position"),
-                               control_data.portrait_position.second);
+                               control_data.portrait_position_y);
             WriteDoubleSetting(std::string("foldable\\x_position"),
-                               control_data.foldable_position.first);
+                               control_data.foldable_position_x);
             WriteDoubleSetting(std::string("foldable\\y_position"),
-                               control_data.foldable_position.second);
+                               control_data.foldable_position_y);
             WriteDoubleSetting(std::string("individual_scale"),
                                static_cast<double>(control_data.individual_scale));
             WriteIntegerSetting(std::string("press_mode"), control_data.press_mode);
@@ -391,17 +391,17 @@ void AndroidConfig::SaveOverlayValues() {
         WriteStringSetting(std::string("id"), control_data.id);
         WriteBooleanSetting(std::string("enabled"), control_data.enabled);
         WriteDoubleSetting(std::string("landscape\\x_position"),
-                           control_data.landscape_position.first);
+                           control_data.landscape_position_x);
         WriteDoubleSetting(std::string("landscape\\y_position"),
-                           control_data.landscape_position.second);
+                           control_data.landscape_position_y);
         WriteDoubleSetting(std::string("portrait\\x_position"),
-                           control_data.portrait_position.first);
+                           control_data.portrait_position_x);
         WriteDoubleSetting(std::string("portrait\\y_position"),
-                           control_data.portrait_position.second);
+                           control_data.portrait_position_y);
         WriteDoubleSetting(std::string("foldable\\x_position"),
-                           control_data.foldable_position.first);
+                           control_data.foldable_position_x);
         WriteDoubleSetting(std::string("foldable\\y_position"),
-                           control_data.foldable_position.second);
+                           control_data.foldable_position_y);
         WriteDoubleSetting(std::string("individual_scale"), static_cast<double>(control_data.individual_scale));
         WriteIntegerSetting(std::string("press_mode"), control_data.press_mode);
     }

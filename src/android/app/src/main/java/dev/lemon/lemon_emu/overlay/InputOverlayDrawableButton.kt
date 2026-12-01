@@ -18,6 +18,7 @@ import dev.lemon.lemon_emu.features.settings.model.BooleanSetting
 import dev.lemon.lemon_emu.features.settings.model.IntSetting
 import dev.lemon.lemon_emu.overlay.model.OverlayControlData
 import dev.lemon.lemon_emu.overlay.model.OverlayPressMode
+import dev.lemon.lemon_emu.overlay.model.pressMode
 
 /**
  * Custom [BitmapDrawable] that is capable

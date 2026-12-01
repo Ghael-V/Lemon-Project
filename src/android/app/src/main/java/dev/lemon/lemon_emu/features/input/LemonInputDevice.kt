@@ -21,14 +21,15 @@ interface LemonInputDevice {
 
     fun vibrate(intensity: Float)
 
-    fun getAxes(): Array<Int> = arrayOf()
-    fun hasKeys(keys: IntArray): BooleanArray = BooleanArray(0)
+    fun getAxes(): IntArray = IntArray(0)
+
+    fun getKeys(): IntArray = IntArray(0)
 }
 
 class LemonPhysicalDevice(
     private val device: InputDevice,
     private val port: Int,
-    useSystemVibrator: Boolean
+    useSystemVibrator: Boolean = false
 ) : LemonInputDevice {
     private val vibrator = if (useSystemVibrator) {
         LemonVibrator.getSystemVibrator()
@@ -56,12 +57,39 @@ class LemonPhysicalDevice(
         vibrator.vibrate(intensity)
     }
 
-    override fun getAxes(): Array<Int> = device.motionRanges.map { it.axis }.toTypedArray()
-    override fun hasKeys(keys: IntArray): BooleanArray = device.hasKeys(*keys)
+    override fun getAxes(): IntArray = device.motionRanges.map { it.axis }.toIntArray()
+
+    override fun getKeys(): IntArray {
+        val availableKeys = mutableSetOf<Int>()
+        val keycodes = intArrayOf(
+            android.view.KeyEvent.KEYCODE_DPAD_UP,
+            android.view.KeyEvent.KEYCODE_DPAD_DOWN,
+            android.view.KeyEvent.KEYCODE_DPAD_LEFT,
+            android.view.KeyEvent.KEYCODE_DPAD_RIGHT,
+            android.view.KeyEvent.KEYCODE_BUTTON_A,
+            android.view.KeyEvent.KEYCODE_BUTTON_B,
+            android.view.KeyEvent.KEYCODE_BUTTON_X,
+            android.view.KeyEvent.KEYCODE_BUTTON_Y,
+            android.view.KeyEvent.KEYCODE_BUTTON_L1,
+            android.view.KeyEvent.KEYCODE_BUTTON_R1,
+            android.view.KeyEvent.KEYCODE_BUTTON_L2,
+            android.view.KeyEvent.KEYCODE_BUTTON_R2,
+            android.view.KeyEvent.KEYCODE_BUTTON_THUMBL,
+            android.view.KeyEvent.KEYCODE_BUTTON_THUMBR,
+            android.view.KeyEvent.KEYCODE_BUTTON_START,
+            android.view.KeyEvent.KEYCODE_BUTTON_SELECT
+        )
+        val hasKeys = device.hasKeys(*keycodes)
+        for (i in keycodes.indices) {
+            if (hasKeys[i]) {
+                availableKeys.add(keycodes[i])
+            }
+        }
+        return availableKeys.toIntArray()
+    }
 }
 
 class LemonInputOverlayDevice(
-    private val vibration: Boolean,
     private val port: Int
 ) : LemonInputDevice {
     private val vibrator = LemonVibrator.getSystemVibrator()
@@ -79,15 +107,10 @@ class LemonInputOverlayDevice(
     }
 
     override fun getSupportsVibration(): Boolean {
-        if (vibration) {
-            return vibrator.supportsVibration()
-        }
-        return false
+        return vibrator.supportsVibration()
     }
 
     override fun vibrate(intensity: Float) {
-        if (vibration) {
-            vibrator.vibrate(intensity)
-        }
+        vibrator.vibrate(intensity)
     }
 }

@@ -33,13 +33,14 @@ class FolderAdapter(val activity: FragmentActivity, val gamesViewModel: GamesVie
         AbstractViewHolder<GameDir>(binding) {
         override fun bind(model: GameDir) {
             binding.apply {
-                path.text = Uri.parse(model.uriString).path
+                path.text = Uri.parse(model.path).path
                 path.marquee()
 
                 // Set type indicator, shows below folder name, to see if DLC or Games
                 typeIndicator.text = when (model.type) {
                     DirectoryType.GAME -> activity.getString(R.string.games)
                     DirectoryType.EXTERNAL_CONTENT -> activity.getString(R.string.external_content)
+                    else -> activity.getString(R.string.games)
                 }
 
                 buttonEdit.setOnClickListener {

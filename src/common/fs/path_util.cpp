@@ -11,9 +11,7 @@
 
 #include "common/assert.h"
 #include "common/fs/fs.h"
-#ifdef __ANDROID__
-#include "common/fs/fs_android.h"
-#endif
+#include "common/os.h"
 #include "common/fs/fs_paths.h"
 #include "common/fs/path_util.h"
 #include "common/logging.h"

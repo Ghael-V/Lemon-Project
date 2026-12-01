@@ -56,6 +56,7 @@ import dev.lemon.lemon_emu.databinding.ActivityEmulationBinding
 import dev.lemon.lemon_emu.features.input.GamepadHotkeyTracker
 import dev.lemon.lemon_emu.features.input.GamepadHotkeys
 import dev.lemon.lemon_emu.features.input.NativeInput
+import dev.lemon.lemon_emu.features.input.model.*
 import dev.lemon.lemon_emu.features.settings.model.BooleanSetting
 import dev.lemon.lemon_emu.features.settings.model.IntSetting
 import dev.lemon.lemon_emu.features.settings.model.Settings
