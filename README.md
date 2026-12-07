@@ -155,6 +155,10 @@ Full release notes (including Nightly/Experimental prereleases) are on the
 As of v0.3, Nightly and Experimental have been merged into `main` and retired as separate channels — one
 consolidated build going forward instead of splitting fixes across three branches.
 
+- **v1.7.1** — **Lemon-Ade v0.0.10** bundled (seven Mesa fixes for Adreno 8xx in shader compilation and
+  rendering; users on the bundled v0.0.9 move to it). No crash when the driver manager closes while a driver
+  downloads, and a controller connect or disconnect reaches every applet resource (from Eden). Releases no
+  longer carry the Lite & Spoofed copy of Lemon Spoofed: Lite & Spoofed 1.4.1 and older update by hand once.
 - **v1.7.0** — **Lemon Online**: a game's local wireless play carried over the internet through rooms, so friends
   anywhere play as if in the same room (any game with a local wireless mode, Lemon and Iron Lemon in the same
   rooms). No account: a friend code per device, friends with presence, invites that open the game, public rooms
