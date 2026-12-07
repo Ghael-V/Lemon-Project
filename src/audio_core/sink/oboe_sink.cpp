@@ -29,12 +29,13 @@ public:
     }
 
     ~OboeSinkStream() override {
+        CloseStream();
         LOG_INFO(Audio_Sink, "Destroyed Oboe stream");
     }
 
     void Finalize() override {
         this->Stop();
-        m_stream.reset();
+        CloseStream();
     }
 
     void Start(bool resume = false) override {
@@ -68,7 +69,11 @@ public:
 
         const auto result = ConfigureBuilder(builder, direction)->openStream(temp_stream);
         if (result == oboe::Result::OK) {
-            return temp_stream->getChannelCount() >= 6 ? 6 : 2;
+            const s32 channels = temp_stream->getChannelCount() >= 6 ? 6 : 2;
+            // Oboe doesn't close a stream when the last reference goes: without this, every
+            // query left a player open in the audio server.
+            temp_stream->close();
+            return channels;
         }
 
         LOG_ERROR(Audio_Sink, "Failed to open {} stream. Using default channel count 2",
@@ -175,6 +180,16 @@ private:
                  stream_backend, device_channels, sample_rate, buffer_capacity);
 
         return true;
+    }
+
+    // Oboe streams stay open in the audio server until close() is called, even after the last
+    // reference is gone, and a stream left open still holds this object as its callback. Close it
+    // before letting go of it.
+    void CloseStream() {
+        if (m_stream) {
+            m_stream->close();
+            m_stream.reset();
+        }
     }
 
     std::shared_ptr<oboe::AudioStream> m_stream{};
