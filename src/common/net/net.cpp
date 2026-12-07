@@ -83,8 +83,8 @@ std::vector<Asset> Release::GetPlatformAssets() const {
     find_asset("Standard", {"chromeos.apk"});
 #elif defined(ARCHITECTURE_arm64)
 #ifdef LEMON_SPOOFED
-    // Lemon Spoofed. Releases also carry a copy named "...-lite-spoofed.apk" for Lite & Spoofed
-    // installs, which still look for that name; both end in "spoofed.apk".
+    // Lemon Spoofed. Lite & Spoofed installs up to 1.4.1 (same package) looked for
+    // "lite-spoofed.apk"; releases carried a copy under that name until 1.7.0.
     find_asset("Standard", {"spoofed.apk"});
 #elif defined(LEMON_LITE)
     // The last Lemon Lite: Lite's light settings are Lemon's Speed mode now, so its updates are
