@@ -141,7 +141,12 @@ fun IronLemonDialogCard(
             BasicText(title, style = IronLemonType.Heading)
             Spacer(Modifier.height(12.dp))
         }
-        content()
+        // The content gets what is left once the title and the buttons are measured, so on a
+        // landscape handheld a tall content (a slider, a text and a list) never squeezes the
+        // buttons: its scrolling parts (texts, choice lists) take the shorter height instead.
+        Column(Modifier.weight(1f, fill = false)) {
+            content()
+        }
         if (buttons != null) {
             Spacer(Modifier.height(24.dp))
             IronLemonButtonRow { buttons() }
