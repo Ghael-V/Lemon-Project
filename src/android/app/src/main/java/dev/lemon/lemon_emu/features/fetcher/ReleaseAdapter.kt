@@ -260,7 +260,7 @@ class ReleaseAdapter(
                                 if (GpuDriverHelper.copyDriverToInternalStorage(file.toUri())) {
                                     driverViewModel.onDriverAdded(Pair(driverPath, driverData))
 
-                                    progressDialog.dismiss()
+                                    progressDialog.dismissIfShown()
                                     // Update button to installed state
                                     this@apply.isEnabled = false
                                     this@apply.text = context.getString(R.string.installed_label, artifact.name)
@@ -282,7 +282,12 @@ class ReleaseAdapter(
                                     )
                                 }
                             } catch (e: Exception) {
-                                progressDialog.dismiss()
+                                progressDialog.dismissIfShown()
+                                // The screen may be gone (the user left it during the download):
+                                // a dialog can't be shown there any more.
+                                if (!context.isScreenAlive()) {
+                                    return@launch
+                                }
 
                                 MaterialAlertDialogBuilder(context)
                                     .setTitle(context.getString(R.string.driver_failed_title))
@@ -314,4 +319,26 @@ class ReleaseAdapter(
     }
 
     override fun getItemCount(): Int = releases.size
+}
+
+/** The activity behind this context is still there: not finishing, not destroyed. */
+private fun android.content.Context.isScreenAlive(): Boolean {
+    var context: android.content.Context? = this
+    while (context is android.content.ContextWrapper) {
+        if (context is android.app.Activity) {
+            return !context.isFinishing && !context.isDestroyed
+        }
+        context = context.baseContext
+    }
+    return true
+}
+
+/**
+ * Dismisses the dialog only while it is still attached to its window. A download outlives the
+ * screen that started it, and dismissing a dialog whose screen was closed throws.
+ */
+private fun android.app.Dialog.dismissIfShown() {
+    if (isShowing && window?.decorView?.isAttachedToWindow == true) {
+        dismiss()
+    }
 }
