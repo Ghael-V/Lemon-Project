@@ -1392,8 +1392,10 @@ class EmulationFragment : Fragment(), SurfaceHolder.Callback {
             return
         }
         binding.surfaceInputOverlay.refreshControls()
+        // While it is being edited the controller is shown even if a physical one hides it.
+        val shown = OnScreenControls.shouldShow() || binding.surfaceInputOverlay.alwaysShown
         binding.surfaceInputOverlay.setVisible(
-            OnScreenControls.shouldShow() && emulationViewModel.emulationStarted.value &&
+            shown && emulationViewModel.emulationStarted.value &&
                 emulationActivity?.isInPictureInPictureMode != true
         )
     }
@@ -2036,12 +2038,18 @@ class EmulationFragment : Fragment(), SurfaceHolder.Callback {
         beginOverlayEdit()
         binding.doneControlConfig.setVisible(true)
         Toast.makeText(requireContext(), R.string.overlay_press_mode_hint, Toast.LENGTH_LONG).show()
+        // With a physical controller connected the on-screen one is hidden: show it while editing,
+        // or there would be nothing to edit.
+        binding.surfaceInputOverlay.alwaysShown = true
+        refreshInputOverlayVisibility()
         binding.surfaceInputOverlay.setIsInEditMode(true)
     }
 
     private fun stopConfiguringControls() {
         binding.doneControlConfig.setVisible(false)
         binding.surfaceInputOverlay.setIsInEditMode(false)
+        binding.surfaceInputOverlay.alwaysShown = false
+        refreshInputOverlayVisibility()
         // Unlock the orientation if it was locked for editing
         if (IntSetting.RENDERER_SCREEN_LAYOUT.getInt() == EmulationOrientation.Unspecified.int) {
             emulationActivity?.let {
