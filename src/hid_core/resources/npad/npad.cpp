@@ -150,14 +150,16 @@ void NPad::ControllerUpdate(Core::HID::ControllerTriggerType type, std::size_t c
         switch (type) {
         case Core::HID::ControllerTriggerType::Connected:
         case Core::HID::ControllerTriggerType::Disconnected:
+            // This applet resource already agrees; the next ones (the game's, after the overlay
+            // applet's) may not, so go on with them instead of leaving the loop.
             if (is_connected == controller.is_connected) {
-                return;
+                continue;
             }
             UpdateControllerAt(data->aruid, npad_type, npad_id, is_connected);
             break;
         case Core::HID::ControllerTriggerType::Battery: {
             if (!controller.device->IsConnected()) {
-                return;
+                continue;
             }
             auto* shared_memory = controller.shared_memory;
             const auto& battery_level = controller.device->GetBattery();
