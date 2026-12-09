@@ -156,15 +156,13 @@ object InputHandler {
         val gameControllerDeviceIds = mutableMapOf<Int, LemonPhysicalDevice>()
         val deviceIds = InputDevice.getDeviceIds()
         var port = 0
-        val inputSettings = NativeConfig.getInputSettings(true)
         deviceIds.forEach { deviceId ->
             InputDevice.getDevice(deviceId)?.apply {
                 if (isPhysicalGameController(this)) {
                     if (!gameControllerDeviceIds.contains(controllerNumber)) {
                         gameControllerDeviceIds[controllerNumber] = LemonPhysicalDevice(
                             this,
-                            port,
-                            inputSettings[port].useSystemVibrator
+                            port
                         )
                     }
                     port++
@@ -181,7 +179,7 @@ object InputHandler {
         }
 
         // Register the input overlay on a dedicated port for all player 1 vibrations
-        NativeInput.registerController(LemonInputOverlayDevice(androidControllers.isEmpty(), 100))
+        NativeInput.registerController(LemonInputOverlayDevice(100))
         registeredControllers.clear()
         NativeInput.getInputDevices().forEach {
             registeredControllers.add(ParamPackage(it))

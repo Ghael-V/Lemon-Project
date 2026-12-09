@@ -125,7 +125,7 @@ class GameFoldersFragment : Fragment() {
         )
 
         val uriString = result.toString()
-        val folder = gamesViewModel.folders.value.firstOrNull { it.uriString == uriString }
+        val folder = gamesViewModel.folders.value.firstOrNull { it.path == uriString }
         if (folder != null) {
             Toast.makeText(
                 requireContext().applicationContext,
@@ -147,7 +147,7 @@ class GameFoldersFragment : Fragment() {
 
         val uriString = result.toString()
         val folder = gamesViewModel.folders.value.firstOrNull {
-            it.uriString == uriString && it.type == DirectoryType.EXTERNAL_CONTENT
+            it.path == uriString && it.type == DirectoryType.EXTERNAL_CONTENT
         }
         if (folder != null) {
             Toast.makeText(
@@ -158,7 +158,11 @@ class GameFoldersFragment : Fragment() {
             return
         }
 
-        val externalContentDir = GameDir(uriString, deepScan = false, DirectoryType.EXTERNAL_CONTENT)
+        val externalContentDir = GameDir.newBuilder()
+            .setPath(uriString)
+            .setDeepScan(false)
+            .setType(DirectoryType.EXTERNAL_CONTENT)
+            .build()
         gamesViewModel.addFolder(externalContentDir, savedFromGameFragment = false)
     }
 

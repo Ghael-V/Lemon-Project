@@ -3,10 +3,12 @@
 
 package dev.lemon.lemon_emu.features.settings.model
 
+import androidx.annotation.Keep
 import dev.lemon.lemon_emu.R
 import dev.lemon.lemon_emu.LemonApplication
 
 object Settings {
+    @Keep
     enum class MenuTag(val titleId: Int = 0) {
         SECTION_ROOT(R.string.preferences_settings),
         SECTION_SYSTEM(R.string.settings_console),

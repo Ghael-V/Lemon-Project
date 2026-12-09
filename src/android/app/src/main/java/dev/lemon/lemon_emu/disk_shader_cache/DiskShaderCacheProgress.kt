@@ -11,7 +11,6 @@ import dev.lemon.lemon_emu.activities.EmulationActivity
 import dev.lemon.lemon_emu.model.EmulationViewModel
 import dev.lemon.lemon_emu.utils.Log
 
-@Keep
 object DiskShaderCacheProgress {
     private lateinit var emulationViewModel: EmulationViewModel
 
@@ -22,7 +21,6 @@ object DiskShaderCacheProgress {
             )[EmulationViewModel::class.java]
     }
 
-    @JvmStatic
     fun loadProgress(stage: Int, progress: Int, max: Int) {
         val emulationActivity = NativeLibrary.sEmulationActivity.get()
         if (emulationActivity == null) {

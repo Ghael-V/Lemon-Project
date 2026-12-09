@@ -3,6 +3,8 @@
 
 package dev.lemon.lemon_emu.utils
 
+import android.os.RemoteException
+import dev.lemon.lemon_emu.Backend
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -20,51 +22,201 @@ object NativePostProcessing {
     const val UI_COLOR = 6
     const val UI_INPUT_BOX = 7
 
-    external fun getCatalogJson(): String
+    fun getCatalogJson(): String {
+        try {
+            return Backend.stub.NativePostProcessing_getCatalogJson()
+        } catch (e: RemoteException) {
+            Backend.handleException(e)
+            return "[]"
+        }
+    }
 
-    external fun getChainJson(): String
+    fun getChainJson(): String {
+        try {
+            return Backend.stub.NativePostProcessing_getChainJson()
+        } catch (e: RemoteException) {
+            Backend.handleException(e)
+            return "[]"
+        }
+    }
 
-    external fun append(file: String, technique: String)
+    fun append(file: String, technique: String) {
+        try {
+            Backend.stub.NativePostProcessing_append(file, technique)
+        } catch (e: RemoteException) {
+            Backend.handleException(e)
+        }
+    }
 
-    external fun replace(index: Int, file: String, technique: String)
+    fun replace(index: Int, file: String, technique: String) {
+        try {
+            Backend.stub.NativePostProcessing_replace(index, file, technique)
+        } catch (e: RemoteException) {
+            Backend.handleException(e)
+        }
+    }
 
-    external fun remove(index: Int)
+    fun remove(index: Int) {
+        try {
+            Backend.stub.NativePostProcessing_remove(index)
+        } catch (e: RemoteException) {
+            Backend.handleException(e)
+        }
+    }
 
-    external fun move(index: Int, delta: Int)
+    fun move(index: Int, delta: Int) {
+        try {
+            Backend.stub.NativePostProcessing_move(index, delta)
+        } catch (e: RemoteException) {
+            Backend.handleException(e)
+        }
+    }
 
-    external fun resetValues(index: Int)
+    fun resetValues(index: Int) {
+        try {
+            Backend.stub.NativePostProcessing_resetValues(index)
+        } catch (e: RemoteException) {
+            Backend.handleException(e)
+        }
+    }
 
-    external fun getValue(index: Int, uniform: String, component: Int): Float
+    fun getValue(index: Int, uniform: String, component: Int): Float {
+        try {
+            return Backend.stub.NativePostProcessing_getValue(index, uniform, component)
+        } catch (e: RemoteException) {
+            Backend.handleException(e)
+            return 0.0f
+        }
+    }
 
-    external fun hasValue(index: Int, uniform: String): Boolean
+    fun hasValue(index: Int, uniform: String): Boolean {
+        try {
+            return Backend.stub.NativePostProcessing_hasValue(index, uniform)
+        } catch (e: RemoteException) {
+            Backend.handleException(e)
+            return false
+        }
+    }
 
-    external fun setValue(index: Int, uniform: String, component: Int, value: Float)
+    fun setValue(index: Int, uniform: String, component: Int, value: Float) {
+        try {
+            Backend.stub.NativePostProcessing_setValue(index, uniform, component, value)
+        } catch (e: RemoteException) {
+            Backend.handleException(e)
+        }
+    }
 
-    external fun store()
+    fun store() {
+        try {
+            Backend.stub.NativePostProcessing_store()
+        } catch (e: RemoteException) {
+            Backend.handleException(e)
+        }
+    }
 
-    external fun reload()
+    fun reload() {
+        try {
+            Backend.stub.NativePostProcessing_reload()
+        } catch (e: RemoteException) {
+            Backend.handleException(e)
+        }
+    }
 
-    external fun clearChain()
+    fun clearChain() {
+        try {
+            Backend.stub.NativePostProcessing_clearChain()
+        } catch (e: RemoteException) {
+            Backend.handleException(e)
+        }
+    }
 
-    external fun getPresetsJson(): String
+    fun getPresetsJson(): String {
+        try {
+            return Backend.stub.NativePostProcessing_getPresetsJson()
+        } catch (e: RemoteException) {
+            Backend.handleException(e)
+            return "[]"
+        }
+    }
 
-    external fun getActivePreset(): String
+    fun getActivePreset(): String {
+        try {
+            return Backend.stub.NativePostProcessing_getActivePreset()
+        } catch (e: RemoteException) {
+            Backend.handleException(e)
+            return ""
+        }
+    }
 
-    external fun isPresetModified(): Boolean
+    fun isPresetModified(): Boolean {
+        try {
+            return Backend.stub.NativePostProcessing_isPresetModified()
+        } catch (e: RemoteException) {
+            Backend.handleException(e)
+            return false
+        }
+    }
 
-    external fun applyPreset(name: String): Boolean
+    fun applyPreset(name: String): Boolean {
+        try {
+            return Backend.stub.NativePostProcessing_applyPreset(name)
+        } catch (e: RemoteException) {
+            Backend.handleException(e)
+            return false
+        }
+    }
 
-    external fun savePreset(name: String, description: String): Boolean
+    fun savePreset(name: String, description: String): Boolean {
+        try {
+            return Backend.stub.NativePostProcessing_savePreset(name, description)
+        } catch (e: RemoteException) {
+            Backend.handleException(e)
+            return false
+        }
+    }
 
-    external fun deletePreset(name: String): Boolean
+    fun deletePreset(name: String): Boolean {
+        try {
+            return Backend.stub.NativePostProcessing_deletePreset(name)
+        } catch (e: RemoteException) {
+            Backend.handleException(e)
+            return false
+        }
+    }
 
-    external fun clearPreset()
+    fun clearPreset() {
+        try {
+            Backend.stub.NativePostProcessing_clearPreset()
+        } catch (e: RemoteException) {
+            Backend.handleException(e)
+        }
+    }
 
-    external fun isEnabled(): Boolean
+    fun isEnabled(): Boolean {
+        try {
+            return Backend.stub.NativePostProcessing_isEnabled()
+        } catch (e: RemoteException) {
+            Backend.handleException(e)
+            return false
+        }
+    }
 
-    external fun setEnabled(enabled: Boolean)
+    fun setEnabled(enabled: Boolean) {
+        try {
+            Backend.stub.NativePostProcessing_setEnabled(enabled)
+        } catch (e: RemoteException) {
+            Backend.handleException(e)
+        }
+    }
 
-    external fun getPresetDirectory(): String
+    fun getPresetDirectory(): String {
+        try {
+            return Backend.stub.NativePostProcessing_getPresetDirectory()
+        } catch (e: RemoteException) {
+            Backend.handleException(e)
+            return ""
+        }
+    }
 
     fun persist() {
         val perGame = NativeConfig.isPerGameConfigLoaded()
@@ -77,7 +229,14 @@ object NativePostProcessing {
     }
 
 
-    external fun getShaderDirectory(): String
+    fun getShaderDirectory(): String {
+        try {
+            return Backend.stub.NativePostProcessing_getShaderDirectory()
+        } catch (e: RemoteException) {
+            Backend.handleException(e)
+            return ""
+        }
+    }
 
     data class Uniform(
         val name: String,

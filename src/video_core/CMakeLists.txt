@@ -84,6 +84,8 @@ add_library(video_core STATIC
     host1x/nvdec.cpp
     host1x/nvdec.h
     host1x/nvdec_common.h
+    host1x/media_codec_decoder.cpp
+    host1x/media_codec_decoder.h
     host1x/syncpoint_manager.cpp
     host1x/syncpoint_manager.h
     host1x/vic.cpp
@@ -487,6 +489,11 @@ endif()
 
 if (ANDROID AND ARCHITECTURE_arm64)
     target_link_libraries(video_core PRIVATE adrenotools)
+endif()
+
+if (ANDROID)
+    # NDK MediaCodec (AMediaCodec) NVDEC backend, used by host1x/media_codec_decoder.*
+    target_link_libraries(video_core PRIVATE mediandk)
 endif()
 
 create_target_directory_groups(video_core)

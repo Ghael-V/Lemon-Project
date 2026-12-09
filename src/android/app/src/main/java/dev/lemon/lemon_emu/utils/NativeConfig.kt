@@ -6,6 +6,8 @@
 
 package dev.lemon.lemon_emu.utils
 
+import android.os.RemoteException
+import dev.lemon.lemon_emu.Backend
 import dev.lemon.lemon_emu.model.GameDir
 import dev.lemon.lemon_emu.overlay.model.OverlayControlData
 
@@ -16,25 +18,49 @@ object NativeConfig {
      * Loads global config.
      */
     @Synchronized
-    external fun initializeGlobalConfig()
+    fun initializeGlobalConfig() {
+        try {
+            Backend.stub.NativeConfig_initializeGlobalConfig()
+        } catch (e: RemoteException) {
+            Backend.handleException(e)
+        }
+    }
 
     /**
      * Destroys the stored global config object. This does not save the existing config.
      */
     @Synchronized
-    external fun unloadGlobalConfig()
+    fun unloadGlobalConfig() {
+        try {
+            Backend.stub.NativeConfig_unloadGlobalConfig()
+        } catch (e: RemoteException) {
+            Backend.handleException(e)
+        }
+    }
 
     /**
      * Reads values in the global config file and saves them.
      */
     @Synchronized
-    external fun reloadGlobalConfig()
+    fun reloadGlobalConfig() {
+        try {
+            Backend.stub.NativeConfig_reloadGlobalConfig()
+        } catch (e: RemoteException) {
+            Backend.handleException(e)
+        }
+    }
 
     /**
      * Saves global settings values in memory to disk.
      */
     @Synchronized
-    external fun saveGlobalConfig()
+    fun saveGlobalConfig() {
+        try {
+            Backend.stub.NativeConfig_saveGlobalConfig()
+        } catch (e: RemoteException) {
+            Backend.handleException(e)
+        }
+    }
 
     /**
      * Creates per-game config for the specified parameters. Must be unloaded once per-game config
@@ -45,112 +71,324 @@ object NativeConfig {
      * @param fileName Filename of the game, including its extension
      */
     @Synchronized
-    external fun initializePerGameConfig(programId: String, fileName: String)
+    fun initializePerGameConfig(programId: String, fileName: String) {
+        try {
+            Backend.stub.NativeConfig_initializePerGameConfig(programId, fileName)
+        } catch (e: RemoteException) {
+            Backend.handleException(e)
+        }
+    }
 
     @Synchronized
-    external fun isPerGameConfigLoaded(): Boolean
+    fun isPerGameConfigLoaded(): Boolean {
+        try {
+            return Backend.stub.NativeConfig_isPerGameConfigLoaded()
+        } catch (e: RemoteException) {
+            Backend.handleException(e)
+            return false
+        }
+    }
 
     /**
      * Saves per-game settings values in memory to disk.
      */
     @Synchronized
-    external fun savePerGameConfig()
+    fun savePerGameConfig() {
+        try {
+            Backend.stub.NativeConfig_savePerGameConfig()
+        } catch (e: RemoteException) {
+            Backend.handleException(e)
+        }
+    }
 
     /**
      * Destroys the stored per-game config object. This does not save the config.
      */
     @Synchronized
-    external fun unloadPerGameConfig()
+    fun unloadPerGameConfig() {
+        try {
+            Backend.stub.NativeConfig_unloadPerGameConfig()
+        } catch (e: RemoteException) {
+            Backend.handleException(e)
+        }
+    }
 
     @Synchronized
-    external fun getBoolean(key: String, needsGlobal: Boolean): Boolean
+    fun getBoolean(key: String, needsGlobal: Boolean): Boolean {
+        try {
+            return Backend.stub.NativeConfig_getBoolean(key, needsGlobal)
+        } catch (e: RemoteException) {
+            Backend.handleException(e)
+            return false
+        }
+    }
 
     @Synchronized
-    external fun setBoolean(key: String, value: Boolean)
+    fun setBoolean(key: String, value: Boolean) {
+        try {
+            Backend.stub.NativeConfig_setBoolean(key, value)
+        } catch (e: RemoteException) {
+            Backend.handleException(e)
+        }
+    }
 
     @Synchronized
-    external fun getByte(key: String, needsGlobal: Boolean): Byte
+    fun getByte(key: String, needsGlobal: Boolean): Byte {
+        try {
+            return Backend.stub.NativeConfig_getByte(key, needsGlobal)
+        } catch (e: RemoteException) {
+            Backend.handleException(e)
+            return -1
+        }
+    }
 
     @Synchronized
-    external fun setByte(key: String, value: Byte)
+    fun setByte(key: String, value: Byte) {
+        try {
+            Backend.stub.NativeConfig_setByte(key, value)
+        } catch (e: RemoteException) {
+            Backend.handleException(e)
+        }
+    }
 
     @Synchronized
-    external fun getShort(key: String, needsGlobal: Boolean): Short
+    fun getShort(key: String, needsGlobal: Boolean): Short {
+        try {
+            return Backend.stub.NativeConfig_getShort(key, needsGlobal).toShort()
+        } catch (e: RemoteException) {
+            Backend.handleException(e)
+            return -1
+        }
+    }
 
     @Synchronized
-    external fun setShort(key: String, value: Short)
+    fun setShort(key: String, value: Short) {
+        try {
+            Backend.stub.NativeConfig_setShort(key, value.toInt())
+        } catch (e: RemoteException) {
+            Backend.handleException(e)
+        }
+    }
+
+    // Lemon-specific unsigned short accessors. The IPC schema only carries signed 16-bit
+    // shorts; the low 16 bits are identical, so mask off the sign extension.
+    @Synchronized
+    fun getUnsignedShort(key: String, needsGlobal: Boolean): Int {
+        try {
+            return Backend.stub.NativeConfig_getShort(key, needsGlobal) and 0xFFFF
+        } catch (e: RemoteException) {
+            Backend.handleException(e)
+            return -1
+        }
+    }
 
     @Synchronized
-    external fun getUnsignedShort(key: String, needsGlobal: Boolean): Int
+    fun setUnsignedShort(key: String, value: Int) {
+        try {
+            Backend.stub.NativeConfig_setShort(key, value)
+        } catch (e: RemoteException) {
+            Backend.handleException(e)
+        }
+    }
 
     @Synchronized
-    external fun setUnsignedShort(key: String, value: Int)
+    fun getInt(key: String, needsGlobal: Boolean): Int {
+        try {
+            return Backend.stub.NativeConfig_getInt(key, needsGlobal)
+        } catch (e: RemoteException) {
+            Backend.handleException(e)
+            return -1
+        }
+    }
 
     @Synchronized
-    external fun getInt(key: String, needsGlobal: Boolean): Int
+    fun setInt(key: String, value: Int) {
+        try {
+            Backend.stub.NativeConfig_setInt(key, value)
+        } catch (e: RemoteException) {
+            Backend.handleException(e)
+        }
+    }
 
     @Synchronized
-    external fun setInt(key: String, value: Int)
+    fun getFloat(key: String, needsGlobal: Boolean): Float {
+        try {
+            return Backend.stub.NativeConfig_getFloat(key, needsGlobal)
+        } catch (e: RemoteException) {
+            Backend.handleException(e)
+            return -1.0f
+        }
+    }
 
     @Synchronized
-    external fun getFloat(key: String, needsGlobal: Boolean): Float
+    fun setFloat(key: String, value: Float) {
+        try {
+            Backend.stub.NativeConfig_setFloat(key, value)
+        } catch (e: RemoteException) {
+            Backend.handleException(e)
+        }
+    }
 
     @Synchronized
-    external fun setFloat(key: String, value: Float)
+    fun getLong(key: String, needsGlobal: Boolean): Long {
+        try {
+            return Backend.stub.NativeConfig_getLong(key, needsGlobal)
+        } catch (e: RemoteException) {
+            Backend.handleException(e)
+            return 0L
+        }
+    }
 
     @Synchronized
-    external fun getLong(key: String, needsGlobal: Boolean): Long
+    fun setLong(key: String, value: Long) {
+        try {
+            Backend.stub.NativeConfig_setLong(key, value)
+        } catch (e: RemoteException) {
+            Backend.handleException(e)
+        }
+    }
 
     @Synchronized
-    external fun setLong(key: String, value: Long)
+    fun getString(key: String, needsGlobal: Boolean): String {
+        try {
+            return Backend.stub.NativeConfig_getString(key, needsGlobal)
+        } catch (e: RemoteException) {
+            Backend.handleException(e)
+            return ""
+        }
+    }
 
     @Synchronized
-    external fun getString(key: String, needsGlobal: Boolean): String
+    fun setString(key: String, value: String) {
+        try {
+            Backend.stub.NativeConfig_setString(key, value)
+        } catch (e: RemoteException) {
+            Backend.handleException(e)
+        }
+    }
+
+    fun getIsRuntimeModifiable(key: String): Boolean {
+        try {
+            return Backend.stub.NativeConfig_getIsRuntimeModifiable(key)
+        } catch (e: RemoteException) {
+            Backend.handleException(e)
+            return false
+        }
+    }
+
+    fun getPairedSettingKey(key: String): String {
+        try {
+            return Backend.stub.NativeConfig_getPairedSettingKey(key)
+        } catch (e: RemoteException) {
+            Backend.handleException(e)
+            return ""
+        }
+    }
+
+    fun getIsSwitchable(key: String): Boolean {
+        try {
+            return Backend.stub.NativeConfig_getIsSwitchable(key)
+        } catch (e: RemoteException) {
+            Backend.handleException(e)
+            return false
+        }
+    }
 
     @Synchronized
-    external fun setString(key: String, value: String)
-
-    external fun getIsRuntimeModifiable(key: String): Boolean
-
-    external fun getPairedSettingKey(key: String): String
-
-    external fun getIsSwitchable(key: String): Boolean
-
-    @Synchronized
-    external fun usingGlobal(key: String): Boolean
+    fun usingGlobal(key: String): Boolean {
+        try {
+            return Backend.stub.NativeConfig_usingGlobal(key)
+        } catch (e: RemoteException) {
+            Backend.handleException(e)
+            return false
+        }
+    }
 
     @Synchronized
-    external fun setGlobal(key: String, global: Boolean)
+    fun setGlobal(key: String, global: Boolean) {
+        try {
+            Backend.stub.NativeConfig_setGlobal(key, global)
+        } catch (e: RemoteException) {
+            Backend.handleException(e)
+        }
+    }
 
-    external fun getIsSaveable(key: String): Boolean
+    fun getIsSaveable(key: String): Boolean {
+        try {
+            return Backend.stub.NativeConfig_getIsSaveable(key)
+        } catch (e: RemoteException) {
+            Backend.handleException(e)
+            return false
+        }
+    }
 
-    external fun getDefaultToString(key: String): String
+    fun getDefaultToString(key: String): String {
+        try {
+            return Backend.stub.NativeConfig_getDefaultToString(key)
+        } catch (e: RemoteException) {
+            Backend.handleException(e)
+            return ""
+        }
+    }
 
     /** The setting's value as config.ini stores it (enums as numbers), for any setting type. */
     @Synchronized
-    external fun getValueString(key: String, needsGlobal: Boolean): String
+    fun getValueString(key: String, needsGlobal: Boolean): String {
+        try {
+            return Backend.stub.NativeConfig_getValueString(key, needsGlobal)
+        } catch (e: RemoteException) {
+            Backend.handleException(e)
+            return ""
+        }
+    }
 
     /** Sets a setting of any type from the text config.ini would store. False if [key] is unknown. */
     @Synchronized
-    external fun setValueString(key: String, value: String): Boolean
+    fun setValueString(key: String, value: String): Boolean {
+        try {
+            return Backend.stub.NativeConfig_setValueString(key, value)
+        } catch (e: RemoteException) {
+            Backend.handleException(e)
+            return false
+        }
+    }
 
     /**
      * Gets every [GameDir] in AndroidSettings::values.game_dirs
      */
     @Synchronized
-    external fun getGameDirs(): Array<GameDir>
+    fun getGameDirs(): Array<GameDir> {
+        try {
+            return Backend.stub.NativeConfig_getGameDirs()
+        } catch (e: RemoteException) {
+            Backend.handleException(e)
+            return emptyArray()
+        }
+    }
 
     /**
      * Clears the AndroidSettings::values.game_dirs array and replaces them with the provided array
      */
     @Synchronized
-    external fun setGameDirs(dirs: Array<GameDir>)
+    fun setGameDirs(dirs: Array<GameDir>) {
+        try {
+            Backend.stub.NativeConfig_setGameDirs(dirs)
+        } catch (e: RemoteException) {
+            Backend.handleException(e)
+        }
+    }
 
     /**
      * Adds a single [GameDir] to the AndroidSettings::values.game_dirs array
      */
     @Synchronized
-    external fun addGameDir(dir: GameDir)
+    fun addGameDir(dir: GameDir) {
+        try {
+            Backend.stub.NativeConfig_addGameDir(dir)
+        } catch (e: RemoteException) {
+            Backend.handleException(e)
+        }
+    }
 
     /**
      * Gets an array of the addons that are disabled for a given game
@@ -159,7 +397,14 @@ object NativeConfig {
      * @return An array of disabled addons
      */
     @Synchronized
-    external fun getDisabledAddons(programId: String): Array<String>
+    fun getDisabledAddons(programId: String): Array<String> {
+        try {
+            return Backend.stub.NativeConfig_getDisabledAddons(programId)
+        } catch (e: RemoteException) {
+            Backend.handleException(e)
+            return emptyArray()
+        }
+    }
 
     /**
      * Clears the disabled addons array corresponding to [programId] and replaces them
@@ -169,7 +414,13 @@ object NativeConfig {
      * @param disabledAddons Replacement array of disabled addons
      */
     @Synchronized
-    external fun setDisabledAddons(programId: String, disabledAddons: Array<String>)
+    fun setDisabledAddons(programId: String, disabledAddons: Array<String>) {
+        try {
+            Backend.stub.NativeConfig_setDisabledAddons(programId, disabledAddons)
+        } catch (e: RemoteException) {
+            Backend.handleException(e)
+        }
+    }
 
     /**
      * Gets an array of [OverlayControlData] from settings
@@ -177,7 +428,14 @@ object NativeConfig {
      * @return An array of [OverlayControlData]
      */
     @Synchronized
-    external fun getOverlayControlData(): Array<OverlayControlData>
+    fun getOverlayControlData(): Array<OverlayControlData> {
+        try {
+            return Backend.stub.NativeConfig_getOverlayControlData()
+        } catch (e: RemoteException) {
+            Backend.handleException(e)
+            return emptyArray()
+        }
+    }
 
     /**
      * Clears the AndroidSettings::values.overlay_control_data array and replaces its values
@@ -186,65 +444,185 @@ object NativeConfig {
      * @param overlayControlData Replacement array of [OverlayControlData]
      */
     @Synchronized
-    external fun setOverlayControlData(overlayControlData: Array<OverlayControlData>)
+    fun setOverlayControlData(overlayControlData: Array<OverlayControlData>) {
+        try {
+            Backend.stub.NativeConfig_setOverlayControlData(overlayControlData)
+        } catch (e: RemoteException) {
+            Backend.handleException(e)
+        }
+    }
 
     /**
      * Gets the global layout of the touch controls, or the one a game saved for itself.
      * @param global True for the global layout, false for the game's own.
      */
-    external fun getOverlayControlDataFor(global: Boolean): Array<OverlayControlData>
+    fun getOverlayControlDataFor(global: Boolean): Array<OverlayControlData> {
+        try {
+            return Backend.stub.NativeConfig_getOverlayControlDataFor(global)
+        } catch (e: RemoteException) {
+            Backend.handleException(e)
+            return emptyArray()
+        }
+    }
 
     /** Replaces the global layout of the touch controls, or the game's own one. */
-    external fun setOverlayControlDataFor(
+    fun setOverlayControlDataFor(
         overlayControlData: Array<OverlayControlData>,
         global: Boolean
-    )
+    ) {
+        try {
+            Backend.stub.NativeConfig_setOverlayControlDataFor(overlayControlData, global)
+        } catch (e: RemoteException) {
+            Backend.handleException(e)
+        }
+    }
 
     /** Whether the touch controls currently use a layout saved for the running game. */
-    external fun isCustomOverlayActive(): Boolean
+    fun isCustomOverlayActive(): Boolean {
+        try {
+            return Backend.stub.NativeConfig_isCustomOverlayActive()
+        } catch (e: RemoteException) {
+            Backend.handleException(e)
+            return false
+        }
+    }
 
     /**
      * Makes the touch controls use the game's own layout (true) or the global one (false). Saving
      * the per-game config then stores, or clears, the game's layout.
      */
-    external fun setCustomOverlayActive(active: Boolean)
+    fun setCustomOverlayActive(active: Boolean) {
+        try {
+            Backend.stub.NativeConfig_setCustomOverlayActive(active)
+        } catch (e: RemoteException) {
+            Backend.handleException(e)
+        }
+    }
 
     @Synchronized
-    external fun getInputSettings(global: Boolean): Array<PlayerInput>
+    fun getInputSettings(global: Boolean): Array<PlayerInput> {
+        try {
+            return Backend.stub.NativeConfig_getInputSettings(global)
+        } catch (e: RemoteException) {
+            Backend.handleException(e)
+            return emptyArray()
+        }
+    }
 
     @Synchronized
-    external fun setInputSettings(value: Array<PlayerInput>, global: Boolean)
+    fun setInputSettings(value: Array<PlayerInput>, global: Boolean) {
+        try {
+            Backend.stub.NativeConfig_setInputSettings(value, global)
+        } catch (e: RemoteException) {
+            Backend.handleException(e)
+        }
+    }
 
     /**
      * Saves control values for a specific player
      * Must be used when per game config is loaded
      */
     @Synchronized
-    external fun saveControlPlayerValues()
+    fun saveControlPlayerValues() {
+        try {
+            Backend.stub.NativeConfig_saveControlPlayerValues()
+        } catch (e: RemoteException) {
+            Backend.handleException(e)
+        }
+    }
 
     /**
      * Directory paths getters and setters
      */
     @Synchronized
-    external fun getSaveDir(): String
+    fun getSaveDir(): String {
+        try {
+            return Backend.stub.NativeConfig_getSaveDir()
+        } catch (e: RemoteException) {
+            Backend.handleException(e)
+            return ""
+        }
+    }
+
     @Synchronized
-    external fun getDefaultSaveDir(): String
+    fun getDefaultSaveDir(): String {
+        try {
+            return Backend.stub.NativeConfig_getDefaultSaveDir()
+        } catch (e: RemoteException) {
+            Backend.handleException(e)
+            return ""
+        }
+    }
+
     @Synchronized
-    external fun setSaveDir(path: String)
+    fun setSaveDir(path: String) {
+        try {
+            Backend.stub.NativeConfig_setSaveDir(path)
+        } catch (e: RemoteException) {
+            Backend.handleException(e)
+        }
+    }
+
     @Synchronized
-    external fun getNandDir(): String
+    fun getNandDir(): String {
+        try {
+            return Backend.stub.NativeConfig_getNandDir()
+        } catch (e: RemoteException) {
+            Backend.handleException(e)
+            return ""
+        }
+    }
+
     @Synchronized
-    external fun setNandDir(path: String)
+    fun setNandDir(path: String) {
+        try {
+            Backend.stub.NativeConfig_setNandDir(path)
+        } catch (e: RemoteException) {
+            Backend.handleException(e)
+        }
+    }
+
     @Synchronized
-    external fun getSdmcDir(): String
+    fun getSdmcDir(): String {
+        try {
+            return Backend.stub.NativeConfig_getSdmcDir()
+        } catch (e: RemoteException) {
+            Backend.handleException(e)
+            return ""
+        }
+    }
+
     @Synchronized
-    external fun setSdmcDir(path: String)
+    fun setSdmcDir(path: String) {
+        try {
+            Backend.stub.NativeConfig_setSdmcDir(path)
+        } catch (e: RemoteException) {
+            Backend.handleException(e)
+        }
+    }
 
     /**
-     * External Content Provider
+     * Gets external content directories used for updates/DLC discovery
      */
     @Synchronized
-    external fun getExternalContentDirs(): Array<String>
+    fun getExternalContentDirs(): Array<String> {
+        try {
+            return Backend.stub.NativeConfig_getExternalContentDirs()
+        } catch (e: RemoteException) {
+            Backend.handleException(e)
+            return emptyArray()
+        }
+    }
+
+    /**
+     * Replaces the external content directories list
+     */
     @Synchronized
-    external fun setExternalContentDirs(dirs: Array<String>)
+    fun setExternalContentDirs(dirs: Array<String>) {
+        try {
+            Backend.stub.NativeConfig_setExternalContentDirs(dirs)
+        } catch (e: RemoteException) {
+            Backend.handleException(e)
+        }
+    }
 }
