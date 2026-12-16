@@ -145,8 +145,7 @@ private:
 
     // What the game reads about a friend's presence.
     struct FriendPresence {
-        u64 last_application_id;
-        u64 presence_group_id;
+        Common::UUID user; // a user id; whether the friend plays this game is the group flag
         s64 last_update_time;
         s32 status; // 0 offline, 1 online, 2 in online play
         u8 is_same_presence_group_application;
@@ -213,12 +212,8 @@ private:
         // A friend in this same game shows in online play and in its presence group: MK8D lists
         // those, then asks the game server where they play.
         entry.presence.status = f.online ? (f.same_game ? 2 : 1) : 0;
-        if (f.same_game) {
-            const u64 program_id = system.GetApplicationProcessProgramID();
-            entry.presence.last_application_id = program_id;
-            entry.presence.presence_group_id = program_id;
-            entry.presence.is_same_presence_group_application = 1;
-        }
+        entry.presence.user = owner;
+        entry.presence.is_same_presence_group_application = f.same_game ? 1 : 0;
         entry.presence.last_update_time = std::chrono::duration_cast<std::chrono::seconds>(
                                               std::chrono::system_clock::now().time_since_epoch())
                                               .count();
