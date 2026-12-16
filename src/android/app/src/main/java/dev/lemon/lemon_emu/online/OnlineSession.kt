@@ -7,6 +7,7 @@ import android.content.Context
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.util.Base64
 import android.widget.Toast
 import androidx.core.content.edit
 import dev.lemon.lemon_emu.BuildConfig
@@ -18,11 +19,14 @@ import kotlin.concurrent.thread
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import dev.lemon.lemon_emu.online.OnlineApi.Companion.toInvite
@@ -75,6 +79,8 @@ object OnlineSession {
     private const val DEFAULT_SERVER = "https://online-staging.lemon-emu.org/v1"
     private const val MAX_NICKNAME_BYTES = 24
     private const val MAX_IDENTITY_ATTEMPTS = 5
+    private const val PRESENCE_DATA_SIZE = 0xC0
+    private const val PRESENCE_DATA_POLL_MS = 1000L
 
     private val _room = MutableStateFlow<Room?>(null)
     val room: StateFlow<Room?> = _room
@@ -112,6 +118,10 @@ object OnlineSession {
     private var presence: OnlinePresence? = null
     private var playingTitleId: String? = null
     private var playingTitleName: String? = null
+
+    // What the running game publishes for its friends (base64), and the job that follows it.
+    private var ownPresenceData = ""
+    private var presenceDataWatch: Job? = null
     private val mainHandler = Handler(Looper.getMainLooper())
 
     /** In a room that doesn't allow cheats: the game's cheat menus stay closed. */
@@ -216,8 +226,15 @@ object OnlineSession {
             friends.map { it.state != "offline" }.toBooleanArray(),
             friends.map {
                 it.state == "playing" && title != null && it.titleId.equals(title, ignoreCase = true)
-            }.toBooleanArray()
+            }.toBooleanArray(),
+            friends.map { decodePresenceData(it.appData) }.toTypedArray()
         )
+    }
+
+    private fun decodePresenceData(data: String): ByteArray {
+        if (data.isEmpty()) return ByteArray(0)
+        return runCatching { Base64.decode(data, Base64.NO_WRAP) }.getOrNull()
+            ?.takeIf { it.size == PRESENCE_DATA_SIZE } ?: ByteArray(0)
     }
 
     /** The 12-digit friend code once Lemon Online is on. */
@@ -350,9 +367,30 @@ object OnlineSession {
     fun setPlaying(titleId: String?, titleName: String?) {
         playingTitleId = titleId
         playingTitleName = titleName
+        ownPresenceData = ""
+        presenceDataWatch?.cancel()
+        presenceDataWatch = if (titleId != null) watchPresenceData() else null
         // The app with a game running is the one friends should see.
         if (titleId != null) presence?.resume()
         sendPresence()
+    }
+
+    /**
+     * Follows what the running game publishes for its friends (MK8D: the room it hosts) and passes
+     * it on with our presence. The game sets it through its friend service, so it is polled.
+     */
+    private fun watchPresenceData() = scope.launch {
+        var seen = NativeLibrary.getLemonNexPresenceCount()
+        while (isActive) {
+            delay(PRESENCE_DATA_POLL_MS)
+            val count = NativeLibrary.getLemonNexPresenceCount()
+            if (count == seen) continue
+            seen = count
+            val data = NativeLibrary.getLemonNexPresenceData()
+            ownPresenceData = if (data.all { it == 0.toByte() }) "" else
+                Base64.encodeToString(data, Base64.NO_WRAP)
+            sendPresence()
+        }
     }
 
     private fun sendPresence() {
@@ -365,6 +403,7 @@ object OnlineSession {
                 .put("title_id", playingTitleId.orEmpty())
                 .put("title_name", playingTitleName.orEmpty())
                 .put("room_id", _room.value?.id ?: JSONObject.NULL)
+                .put("app_data", if (playing) ownPresenceData else "")
         )
     }
 
@@ -404,7 +443,8 @@ object OnlineSession {
                         titleName = event.optString("title_name"),
                         roomId = event.optString("room_id"),
                         titleId = event.optString("title_id"),
-                        nexPid = event.optLong("nex_pid").takeIf { pid -> pid != 0L } ?: it.nexPid
+                        nexPid = event.optLong("nex_pid").takeIf { pid -> pid != 0L } ?: it.nexPid,
+                        appData = event.optString("app_data")
                     )
                 })
             }

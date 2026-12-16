@@ -75,7 +75,7 @@ object LemonNex {
         if (account == null) {
             NativeLibrary.clearLemonNexSession()
             OnlineSession.nexFriendsWanted = false
-            NativeLibrary.setLemonNexFriends(LongArray(0), emptyArray(), BooleanArray(0), BooleanArray(0))
+            NativeLibrary.setLemonNexFriends(LongArray(0), emptyArray(), BooleanArray(0), BooleanArray(0), emptyArray())
             return
         }
         NativeLibrary.setLemonNexSession(

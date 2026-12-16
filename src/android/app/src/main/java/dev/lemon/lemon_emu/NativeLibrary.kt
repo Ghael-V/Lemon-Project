@@ -177,8 +177,16 @@ object NativeLibrary {
         pids: LongArray,
         nicknames: Array<String>,
         online: BooleanArray,
-        sameGame: BooleanArray
+        sameGame: BooleanArray,
+        /** Each friend's game presence data (192 bytes), or an empty array. */
+        presenceData: Array<ByteArray>
     )
+
+    /** Changes each time the running game publishes new presence data for its friends. */
+    external fun getLemonNexPresenceCount(): Long
+
+    /** The running game's latest presence data for its friends (192 bytes, zeros if none). */
+    external fun getLemonNexPresenceData(): ByteArray
 
     // Surface Handling
     external fun surfaceChanged(surf: Surface?)

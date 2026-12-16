@@ -2489,10 +2489,11 @@ void Java_dev_lemon_lemon_1emu_NativeLibrary_setLemonNexFriends(JNIEnv* env, job
                                                                 jlongArray pids,
                                                                 jobjectArray nicknames,
                                                                 jbooleanArray online,
-                                                                jbooleanArray same_game) {
+                                                                jbooleanArray same_game,
+                                                                jobjectArray presence_data) {
     const jsize count = env->GetArrayLength(pids);
     if (env->GetArrayLength(nicknames) != count || env->GetArrayLength(online) != count ||
-        env->GetArrayLength(same_game) != count) {
+        env->GetArrayLength(same_game) != count || env->GetArrayLength(presence_data) != count) {
         return;
     }
     std::vector<jlong> pid_values(count);
@@ -2505,15 +2506,39 @@ void Java_dev_lemon_lemon_1emu_NativeLibrary_setLemonNexFriends(JNIEnv* env, job
     friends.reserve(count);
     for (jsize i = 0; i < count; ++i) {
         auto* nickname = static_cast<jstring>(env->GetObjectArrayElement(nicknames, i));
-        friends.push_back({
+        Common::LemonNex::Friend entry{
             .pid = static_cast<u64>(pid_values[i]),
             .nickname = Common::Android::GetJString(env, nickname),
             .online = online_values[i] != JNI_FALSE,
             .same_game = same_game_values[i] != JNI_FALSE,
-        });
+        };
         env->DeleteLocalRef(nickname);
+        // A friend's presence data, when they publish some: anything but the exact size is dropped.
+        auto* data = static_cast<jbyteArray>(env->GetObjectArrayElement(presence_data, i));
+        if (data != nullptr && env->GetArrayLength(data) ==
+                                   static_cast<jsize>(entry.presence_data.size())) {
+            env->GetByteArrayRegion(data, 0, static_cast<jsize>(entry.presence_data.size()),
+                                    reinterpret_cast<jbyte*>(entry.presence_data.data()));
+        }
+        if (data != nullptr) {
+            env->DeleteLocalRef(data);
+        }
+        friends.push_back(std::move(entry));
     }
     Common::LemonNex::SetFriends(std::move(friends));
+}
+
+jlong Java_dev_lemon_lemon_1emu_NativeLibrary_getLemonNexPresenceCount(JNIEnv* env, jobject obj) {
+    return static_cast<jlong>(Common::LemonNex::GetOwnPresenceData().first);
+}
+
+jbyteArray Java_dev_lemon_lemon_1emu_NativeLibrary_getLemonNexPresenceData(JNIEnv* env,
+                                                                            jobject obj) {
+    const auto data = Common::LemonNex::GetOwnPresenceData().second;
+    jbyteArray out = env->NewByteArray(static_cast<jsize>(data.size()));
+    env->SetByteArrayRegion(out, 0, static_cast<jsize>(data.size()),
+                            reinterpret_cast<const jbyte*>(data.data()));
+    return out;
 }
 
 void Java_dev_lemon_lemon_1emu_NativeLibrary_playTimeManagerStart(JNIEnv* env, jobject obj) {

@@ -38,6 +38,8 @@ data class OnlineFriend(
     val titleId: String = "",
     /** Their Lemon NEX PID once they have played online: games see it as their account id. */
     val nexPid: Long = 0L,
+    /** What their game publishes for its friends (base64), e.g. MK8D's room; empty if nothing. */
+    val appData: String = "",
     /** Only for a block made from the lobby: no code, this reference lifts it. */
     val ref: String = ""
 )
@@ -146,6 +148,7 @@ class OnlineApi(private val baseUrl: String, private val auth: OnlineIdentity.Id
                     roomId = presence?.optString("room_id").orEmpty(),
                     titleId = presence?.optString("title_id").orEmpty(),
                     nexPid = item.optLong("nex_pid"),
+                    appData = presence?.optString("app_data").orEmpty(),
                     ref = item.optString("ref")
                 )
             }
