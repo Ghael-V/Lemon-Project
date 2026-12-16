@@ -503,8 +503,9 @@ object FileUtil {
                 DocumentsContract.getDocumentId(uri)
             }
             val childrenUri = DocumentsContract.buildChildDocumentsUriUsingTree(uri, docId)
-            resolver.query(childrenUri, columns, null, null, null)
-            true
+            // A folder on a storage volume that is not there (an SD card taken out) gives no
+            // cursor rather than an exception.
+            resolver.query(childrenUri, columns, null, null, null)?.use { true } ?: false
         } catch (_: Exception) {
             false
         }

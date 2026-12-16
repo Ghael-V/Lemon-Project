@@ -91,31 +91,21 @@ object GameHelper {
         val mountedContainerUris = mutableSetOf<String>()
         mountExternalContentDirectories(mountedContainerUris)
 
-        val badDirs = mutableListOf<Int>()
         // List every folder first (quick), so the scan below knows how many files it has to read
         // and can report real progress. Files keep the order the old recursive walk visited them.
+        // A folder that can't be read now (SD card out) is skipped but stays in the settings.
         val pending = mutableListOf<MinimalDocumentFile>()
         gameDirs.forEachIndexed { index: Int, gameDir: GameDir ->
             val gameDirUri = gameDir.uriString.toUri()
-            val isValid = FileUtil.isTreeUriValid(gameDirUri)
-            if (isValid) {
+            if (isFolderAvailable(gameDirUri, index)) {
                 val scanDepth = if (gameDir.deepScan) 3 else 1
 
                 collectFiles(FileUtil.listFiles(gameDirUri), scanDepth, pending)
-            } else {
-                badDirs.add(index)
             }
         }
         scanFiles(pending, games, gamesByProgramId, mountedContainerUris)
 
-        // Remove all game dirs with insufficient permissions from config
-        if (badDirs.isNotEmpty()) {
-            var offset = 0
-            badDirs.forEach {
-                gameDirs.removeAt(it - offset)
-                offset++
-            }
-        }
+        // Keeps the old single game path, moved into the list above.
         NativeConfig.setGameDirs(gameDirs.toTypedArray())
 
         // Cache list of games found on disk
@@ -138,6 +128,22 @@ object GameHelper {
 
         cachedGameList = games.toMutableList()
         return games.toList()
+    }
+
+    /**
+     * Whether a library folder can be listed now. One on an SD card that is not inserted, or
+     * whose access was lost, can't. It stays in the settings so it works again when the card is
+     * back; until then it is skipped. The log names the folder by its place in the list only.
+     */
+    private fun isFolderAvailable(uri: Uri, index: Int): Boolean {
+        if (FileUtil.isTreeUriValid(uri)) {
+            return true
+        }
+        Log.warning(
+            "[GameHelper] Game folder ${index + 1} can't be read (SD card out or access " +
+                "lost), skipped"
+        )
+        return false
     }
 
     fun restoreContentForGame(game: Game) {
