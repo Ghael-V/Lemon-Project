@@ -94,10 +94,12 @@ class GamesViewModel : ViewModel() {
                         PreferenceManager.getDefaultSharedPreferences(YuzuApplication.appContext)
                             .getStringSet(GameHelper.KEY_GAMES, emptySet())
                     if (storedGames!!.isNotEmpty()) {
-                        val deserializedGames = storedGames.mapNotNull {
-                            // We don't care about any errors related to parsing the game cache
-                            runCatching { Json.decodeFromString<Game>(it) }.getOrNull()
-                        }
+                        val deserializedGames = GameHelper.withoutUnavailableFolders(
+                            storedGames.mapNotNull {
+                                // We don't care about any errors related to parsing the game cache
+                                runCatching { Json.decodeFromString<Game>(it) }.getOrNull()
+                            }
+                        )
                         // The saved list shows at once; the folders are only listed, not read
                         // again (see GameHelper.refreshFromCache). Back from a game in the same
                         // process, even that was done a moment ago. A refresh by hand or a change

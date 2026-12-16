@@ -29,6 +29,11 @@ RomMetadata CacheRomMetadata(const std::string& path) {
     const auto file =
         Core::GetGameFileFromPath(EmulationSession::GetInstance().System().GetFilesystem(), path);
     auto loader = Loader::GetLoader(EmulationSession::GetInstance().System(), file, 0, 0);
+    if (!loader) {
+        // A file that can't be opened (its SD card is out, or it was deleted) has no name and no
+        // contents, so no loader. Empty metadata, not cached: it reads again once the file is back.
+        return {};
+    }
 
     RomMetadata entry;
     loader->ReadTitle(entry.title);
