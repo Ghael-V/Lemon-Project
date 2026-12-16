@@ -178,6 +178,14 @@ private fun LobbyContent(state: OnlineUiState, actions: OnlineActions) {
 
     FriendsSection(state, actions)
 
+    PartHeading(stringResource(R.string.online_games_title), stringResource(R.string.online_games_body))
+    Section(stringResource(R.string.online_games_supported)) {
+        ONLINE_GAMES.forEach { game ->
+            BasicText("• $game", style = IronLemonType.Body.copy(fontSize = 15.sp))
+        }
+    }
+
+    PartHeading(stringResource(R.string.online_lan_title), stringResource(R.string.online_lan_body))
     Section(stringResource(R.string.online_create_room)) {
         FieldLabel(stringResource(R.string.online_players))
         PlayerCountPicker(players) { players = it }
@@ -785,6 +793,21 @@ private fun Section(title: String, content: @Composable ColumnScope.() -> Unit) 
     ) {
         BasicText(title, style = IronLemonType.Button.copy(fontSize = 17.sp))
         content()
+    }
+}
+
+/** Games whose own online mode is played on our Lemon NEX servers. */
+private val ONLINE_GAMES = listOf("Mario Kart 8 Deluxe")
+
+/** Starts one of the two parts of Lemon Online: its name in large type, and what it is for. */
+@Composable
+private fun PartHeading(title: String, body: String) {
+    Column(
+        Modifier.fillMaxWidth().padding(top = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        BasicText(title, style = IronLemonType.Display.copy(fontSize = 24.sp))
+        BasicText(body, style = IronLemonType.Body.copy(fontSize = 15.sp))
     }
 }
 
