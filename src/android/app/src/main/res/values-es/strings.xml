@@ -1604,10 +1604,15 @@
 
     <!-- Lemon Online -->
     <string name="online_title">Lemon Online</string>
-    <string name="online_intro">Juega por internet con tus amigos a cualquier juego que tenga modo inalámbrico local. Crea una sala y comparte su código, o entra en una con un código: Lemon Online lleva el modo inalámbrico local del juego por internet, como si estuvierais en la misma habitación. Los juegos con modo en línea propio, como Mario Kart 8 Deluxe, lo juegan en los servidores de Lemon, sin configurar nada.</string>
+    <string name="online_intro">Lemon Online te conecta con tus amigos de dos formas: los juegos con modo en línea propio lo juegan en los servidores de Lemon, y cualquier juego con modo inalámbrico local llega a tus amigos estén donde estén con la Red Local Simulada. Tus amigos y tu nombre son los mismos para las dos.</string>
     <string name="online_nickname">Tu nombre en línea</string>
     <string name="online_change_name">Cambiar</string>
     <string name="online_name_from_profile">Amigos, salas y juegos en línea ven el nombre del perfil activo. Cámbialo o elige otro perfil en Perfiles.</string>
+    <string name="online_games_title">Juegos en línea</string>
+    <string name="online_games_body">Abre el juego y elige su propio modo en línea: no hay nada que configurar. Tus amigos de Lemon Online que jueguen al mismo juego aparecen en él.</string>
+    <string name="online_games_supported">Juegos compatibles</string>
+    <string name="online_lan_title">Red Local Simulada</string>
+    <string name="online_lan_body">Para cualquier juego con modo inalámbrico local: crea una sala y comparte su código, o entra en una. El juego cree que las demás consolas están a su lado.</string>
     <string name="online_create_room">Crear una sala</string>
     <string name="online_players">Jugadores</string>
     <string name="online_password_optional">Contraseña (opcional)</string>
