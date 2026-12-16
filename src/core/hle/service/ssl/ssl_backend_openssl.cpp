@@ -4,10 +4,12 @@
 // SPDX-FileCopyrightText: Copyright 2023 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include <array>
 #include <mutex>
 
 #include <openssl/bio.h>
 #include <openssl/err.h>
+#include <openssl/evp.h>
 #include <openssl/ssl.h>
 #include <openssl/x509.h>
 
@@ -224,6 +226,11 @@ public:
         SSL_set_verify_result(ssl, X509_V_OK);
         const int ret = SSL_do_handshake(ssl);
         if (!lemon_nex_host.empty()) {
+            if (ret == 1 && !LemonNexKeyTrusted()) {
+                LOG_ERROR(Service_SSL, "Lemon NEX: {} did not present our server's key",
+                          lemon_nex_host);
+                return ResultInternalError;
+            }
             if (ret == 1) {
                 LOG_INFO(Service_SSL, "Lemon NEX: TLS to {} established ({})", lemon_nex_host,
                          SSL_get_version(ssl));
@@ -234,7 +241,8 @@ public:
             }
         }
 
-        if (!skip_cert_verification) {
+        // A Lemon NEX connection was checked against our server's key above instead.
+        if (!skip_cert_verification && lemon_nex_host.empty()) {
             const long verify_result = SSL_get_verify_result(ssl);
             if (verify_result != X509_V_OK) {
                 LOG_ERROR(Service_SSL, "SSL cert verification failed for {} because: {}",
@@ -407,6 +415,30 @@ public:
         }
         static constexpr unsigned char http11[] = {8, 'h', 't', 't', 'p', '/', '1', '.', '1'};
         SSL_set_alpn_protos(ssl, http11, sizeof(http11));
+        // No public authority vouches for a server standing in for Nintendo's: the handshake
+        // completes unchecked and LemonNexKeyTrusted() then accepts only our server's key.
+        SSL_set_verify(ssl, SSL_VERIFY_NONE, nullptr);
+        SSL_set1_host(ssl, nullptr);
+    }
+
+    // Whether the peer presented one of our Lemon NEX servers' keys.
+    bool LemonNexKeyTrusted() const {
+        X509* cert = SSL_get0_peer_certificate(ssl);
+        EVP_PKEY* key = cert != nullptr ? X509_get0_pubkey(cert) : nullptr;
+        if (key == nullptr) {
+            return false;
+        }
+        unsigned char* der = nullptr;
+        const int len = i2d_PUBKEY(key, &der);
+        if (len <= 0) {
+            return false;
+        }
+        std::array<u8, 32> digest{};
+        unsigned int digest_len = 0;
+        const bool hashed = EVP_Digest(der, static_cast<size_t>(len), digest.data(), &digest_len,
+                                       EVP_sha256(), nullptr) == 1;
+        OPENSSL_free(der);
+        return hashed && digest_len == digest.size() && Common::LemonNex::IsServerKey(digest);
     }
 
     SSL* ssl = nullptr;

@@ -4,6 +4,7 @@
 #pragma once
 
 #include <optional>
+#include <span>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -47,15 +48,20 @@ std::optional<std::string> RedirectFor(std::string_view host);
 /// Fills in the environment of an NSD host name: '%' becomes "lp1", the retail environment.
 std::string ExpandNsdHost(std::string host);
 
-/// Remembers which host a redirected address stands for, so a TLS connection that only knows
-/// the address can still name the host (SNI).
 /// Set by the frontend: the friends who have a Lemon NEX PID. Replaces the previous list.
 void SetFriends(std::vector<Friend> friends);
 std::vector<Friend> GetFriends();
 
+/// Remembers which host a redirected address stands for, so a TLS connection that only knows
+/// the address can still name the host (SNI).
 void RememberRedirect(const std::string& address, std::string host);
 
 /// The host a redirected address stands for, or empty.
 std::string HostForAddress(const std::string& address);
+
+/// Whether a server key is one of our Lemon NEX servers'. Our servers stand in for Nintendo's
+/// hosts, so no public authority vouches for them: the client trusts exactly these keys instead.
+/// spki_sha256 is the SHA-256 of the key's DER SubjectPublicKeyInfo.
+bool IsServerKey(std::span<const u8, 32> spki_sha256);
 
 } // namespace Common::LemonNex
