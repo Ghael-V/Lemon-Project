@@ -416,6 +416,7 @@ struct System::Impl {
         Core::SaveState::UndoJournal::StopAll();
         kernel.CloseServices();
         kernel.ShutdownCores();
+        applet_manager.Reset();
         // Before the services: the cheat tick still runs on the timing thread here, and reads the
         // controllers through the service manager (it crashed in a freed mutex when a game with
         // cheats was stopped). Destroying the engine unschedules its tick and waits for a running

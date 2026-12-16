@@ -1,0 +1,28 @@
+// SPDX-FileCopyrightText: Copyright 2026 Lemon Project
+// SPDX-License-Identifier: GPL-2.0-or-later
+
+#version 460 core
+
+// Copies the three group counts of an indirect compute dispatch, each limited to what the
+// device accepts (maxComputeWorkGroupCount). Larger counts are undefined behaviour in Vulkan.
+
+layout (local_size_x = 1) in;
+
+layout (std430, set = 0, binding = 0) readonly buffer GuestArguments {
+    uint guest_words[];
+};
+
+layout (std430, set = 0, binding = 1) writeonly buffer HostArguments {
+    uint host_counts[3];
+};
+
+layout (push_constant) uniform PushConstants {
+    uvec3 max_counts;
+    uint first_word;
+};
+
+void main() {
+    for (uint i = 0; i < 3; ++i) {
+        host_counts[i] = min(guest_words[first_word + i], max_counts[i]);
+    }
+}

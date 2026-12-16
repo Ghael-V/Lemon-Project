@@ -50,6 +50,8 @@ constexpr u32 GS_SCRATCH_NUM_SLOTS = 1U << 22;
 /// Each draw starts its primitives this many slots after the previous one, so draws that run at
 /// the same time on the GPU don't claim the same slots.
 constexpr u32 GS_SCRATCH_DRAW_STRIDE = 1U << 18;
+/// Workgroups that can own a shared memory spill slot at the same time
+constexpr u32 SHARED_MEMORY_SPILL_SLOTS = 128;
 
 enum class TexturePixelFormat {
     A8B8G8R8_UNORM,
@@ -311,6 +313,9 @@ struct Info {
     bool uses_image_buffers{};
     bool uses_shared_increment{};
     bool uses_shared_decrement{};
+    /// Shared memory lives in a host storage buffer because it exceeds the device limit
+    bool uses_shared_memory_spill{};
+    u32 shared_memory_spill_size{};
     bool uses_global_increment{};
     bool uses_global_decrement{};
     bool uses_atomic_f32_add{};
