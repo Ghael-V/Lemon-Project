@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include <algorithm>
+#include <array>
 #include <atomic>
 #include <cctype>
 #include <map>
@@ -108,6 +109,25 @@ std::vector<Friend> GetFriends() {
 void RememberRedirect(const std::string& address, std::string host) {
     std::scoped_lock lock{g_mutex};
     g_hosts_by_address[address] = std::move(host);
+}
+
+bool IsServerKey(std::span<const u8, 32> spki_sha256) {
+    // SHA-256 of each Lemon NEX server key's DER SubjectPublicKeyInfo. A key missing here needs a
+    // client update, so the next key is listed before the server switches to it.
+    static constexpr std::array<std::array<u8, 32>, 2> keys{{
+        // Production key.
+        {0xc7, 0xdd, 0x6f, 0x9d, 0x86, 0xdd, 0x6d, 0xaf, 0xb8, 0x5d, 0x49, 0x4f, 0x64, 0x4c, 0xa9, 0xff,
+         0x00, 0xee, 0x32, 0xf0, 0x1d, 0x35, 0xe3, 0xd6, 0x13, 0xa6, 0x14, 0x45, 0xd1, 0x52, 0xa6, 0xc1},
+        // Backup key, kept offline: the server can change keys without a client update.
+        {0x85, 0x66, 0x7e, 0x5f, 0xab, 0xd5, 0x3e, 0xce, 0xe6, 0x82, 0x88, 0x0e, 0x38, 0x43, 0x89, 0x6a,
+         0x43, 0x1b, 0xd3, 0x6b, 0x1f, 0x1a, 0x3a, 0xa0, 0xe3, 0x26, 0xde, 0x98, 0xee, 0xbb, 0x9c, 0xad},
+    }};
+    for (const auto& key : keys) {
+        if (std::equal(key.begin(), key.end(), spki_sha256.begin())) {
+            return true;
+        }
+    }
+    return false;
 }
 
 std::string HostForAddress(const std::string& address) {

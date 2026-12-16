@@ -4,6 +4,7 @@
 #pragma once
 
 #include <optional>
+#include <span>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -57,5 +58,10 @@ void RememberRedirect(const std::string& address, std::string host);
 
 /// The host a redirected address stands for, or empty.
 std::string HostForAddress(const std::string& address);
+
+/// Whether a server key is one of our Lemon NEX servers'. They stand in for Nintendo's hosts, so
+/// no public authority vouches for them: the client trusts exactly these keys instead.
+/// spki_sha256 is the SHA-256 of the key's DER SubjectPublicKeyInfo.
+bool IsServerKey(std::span<const u8, 32> spki_sha256);
 
 } // namespace Common::LemonNex
