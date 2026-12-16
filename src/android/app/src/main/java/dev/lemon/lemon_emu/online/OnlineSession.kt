@@ -60,8 +60,15 @@ object OnlineSession {
         data class Info(val code: String, val detail: String = "") : Notice
     }
 
-    /** The two privacy switches; the service applies them to what friends see. */
-    data class Privacy(val appearOffline: Boolean = false, val hideGame: Boolean = false)
+    /**
+     * The privacy switches; the service applies them to what friends see, and [hideRanking] to the
+     * public Mario Kart 8 Deluxe leaderboard on lemon-emu.org.
+     */
+    data class Privacy(
+        val appearOffline: Boolean = false,
+        val hideGame: Boolean = false,
+        val hideRanking: Boolean = false
+    )
 
     private const val PREFS = "lemon_online"
     private const val PREF_SERVER = "server_url"
@@ -73,6 +80,7 @@ object OnlineSession {
     private const val PREF_REGISTERED_AT = "registered_server"
     private const val PREF_APPEAR_OFFLINE = "appear_offline"
     private const val PREF_HIDE_GAME = "hide_game"
+    private const val PREF_HIDE_RANKING = "hide_leaderboard"
     private const val PREF_OWN_PUBLIC_ROOM = "own_public_room"
 
     /** The live service (its name says staging, but it is the one players use). */
@@ -253,7 +261,8 @@ object OnlineSession {
         _enabled.value = prefs.getBoolean(PREF_ENABLED, false) && storedIdentity() != null
         _privacy.value = Privacy(
             prefs.getBoolean(PREF_APPEAR_OFFLINE, false),
-            prefs.getBoolean(PREF_HIDE_GAME, false)
+            prefs.getBoolean(PREF_HIDE_GAME, false),
+            prefs.getBoolean(PREF_HIDE_RANKING, false)
         )
         if (_enabled.value) openPresence()
         scope.launch {
@@ -573,7 +582,13 @@ object OnlineSession {
                 _friends.value = authed { it.friends() }
                 _invites.value = authed { it.invites() }
                 val me = authed { it.getMe() }
-                updatePrivacy(Privacy(me.optBoolean("appear_offline"), me.optBoolean("hide_game")))
+                updatePrivacy(
+                    Privacy(
+                        me.optBoolean("appear_offline"),
+                        me.optBoolean("hide_game"),
+                        me.optBoolean("hide_leaderboard")
+                    )
+                )
             } catch (e: OnlineException) {
                 Log.warning("[Online] friends not loaded: ${e.code} (${e.httpStatus})")
             }
@@ -603,12 +618,29 @@ object OnlineSession {
 
     fun setHideGame(value: Boolean) = changePrivacy(_privacy.value.copy(hideGame = value))
 
+    fun setHideRanking(value: Boolean) = changePrivacy(_privacy.value.copy(hideRanking = value))
+
+    /** Deletes our VR and last race day from the MK8D leaderboard; we stay hidden from it afterwards. */
+    fun deleteLeaderboardData() {
+        if (!_enabled.value) return
+        _notice.value = null
+        thread(name = "OnlineLeaderboard") {
+            try {
+                authed { it.deleteLeaderboardData() }
+                updatePrivacy(_privacy.value.copy(hideRanking = true))
+                _notice.value = Notice.Info("leaderboard_deleted")
+            } catch (e: OnlineException) {
+                _notice.value = Notice.Service(e.code)
+            }
+        }
+    }
+
     private fun changePrivacy(wanted: Privacy) {
         val before = _privacy.value
         updatePrivacy(wanted)
         thread(name = "OnlinePrivacy") {
             try {
-                authed { it.setPrivacy(wanted.appearOffline, wanted.hideGame) }
+                authed { it.setPrivacy(wanted.appearOffline, wanted.hideGame, wanted.hideRanking) }
             } catch (e: OnlineException) {
                 updatePrivacy(before)
                 _notice.value = Notice.Service(e.code)
@@ -621,6 +653,7 @@ object OnlineSession {
         prefs.edit {
             putBoolean(PREF_APPEAR_OFFLINE, value.appearOffline)
             putBoolean(PREF_HIDE_GAME, value.hideGame)
+            putBoolean(PREF_HIDE_RANKING, value.hideRanking)
         }
     }
 

@@ -77,6 +77,8 @@ class OnlineActions(
     val onUnblock: (code: String) -> Unit,
     val onAppearOffline: (Boolean) -> Unit,
     val onHideGame: (Boolean) -> Unit,
+    val onHideRanking: (Boolean) -> Unit,
+    val onDeleteRanking: () -> Unit,
     val onInvite: (code: String) -> Unit,
     val onAcceptInvite: (OnlineInvite) -> Unit,
     val onDeclineInvite: (OnlineInvite) -> Unit,
@@ -591,6 +593,12 @@ private fun PrivacySection(state: OnlineUiState, actions: OnlineActions) {
             state.privacy.hideGame,
             actions.onHideGame
         )
+        OnlineSwitchRow(
+            stringResource(R.string.online_hide_ranking),
+            stringResource(R.string.online_hide_ranking_hint),
+            state.privacy.hideRanking,
+            actions.onHideRanking
+        )
         if (state.friends.blocked.isNotEmpty()) {
             FieldLabel(stringResource(R.string.online_blocked))
             for (person in state.friends.blocked) {
@@ -707,7 +715,22 @@ private fun ConsentContent(state: OnlineUiState, actions: OnlineActions) {
 @Composable
 private fun DeleteDataSection(state: OnlineUiState, actions: OnlineActions) {
     var confirming by remember { mutableStateOf(false) }
+    var confirmingRanking by remember { mutableStateOf(false) }
     Section(stringResource(R.string.online_your_data)) {
+        if (!confirmingRanking) {
+            OnlineButtonRow {
+                LemonButton(text = stringResource(R.string.online_delete_ranking)) { confirmingRanking = true }
+            }
+        } else {
+            BasicText(stringResource(R.string.online_delete_ranking_confirm), style = LemonType.Body)
+            OnlineButtonRow {
+                LemonButton(text = stringResource(android.R.string.cancel)) { confirmingRanking = false }
+                LemonButton(text = stringResource(R.string.online_delete_data_yes), primary = true) {
+                    confirmingRanking = false
+                    actions.onDeleteRanking()
+                }
+            }
+        }
         if (!confirming) {
             OnlineButtonRow {
                 LemonButton(text = stringResource(R.string.online_delete_data)) { confirming = true }
@@ -868,6 +891,7 @@ private fun NoticeText(notice: OnlineSession.Notice) {
             "accepted", "already_friends" -> stringResource(R.string.online_friend_now_friends)
             "invited" -> stringResource(R.string.online_invite_sent)
             "reported" -> stringResource(R.string.online_reported)
+            "leaderboard_deleted" -> stringResource(R.string.online_ranking_deleted)
             "open_game" -> stringResource(R.string.online_invite_open_game, notice.detail)
             "game_missing" -> stringResource(R.string.online_invite_game_missing, notice.detail)
             else -> stringResource(R.string.online_friend_request_sent)
