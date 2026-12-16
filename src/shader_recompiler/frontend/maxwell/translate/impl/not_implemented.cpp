@@ -136,10 +136,6 @@ void TranslatorVisitor::IMUL_imm(u64) {
     ThrowNotImplemented(Opcode::IMUL_imm);
 }
 
-void TranslatorVisitor::IMUL32I(u64) {
-    ThrowNotImplemented(Opcode::IMUL32I);
-}
-
 void TranslatorVisitor::JCAL(u64) {
     ThrowNotImplemented(Opcode::JCAL);
 }
