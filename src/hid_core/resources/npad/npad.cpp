@@ -149,6 +149,12 @@ void NPad::ControllerUpdate(Kernel::KernelCore& kernel, Core::HID::ControllerTri
         ControllerUpdate(kernel, Core::HID::ControllerTriggerType::Battery, controller_idx);
         return;
     }
+    // NPad registers its controller callbacks when it is built, but gets its applet resource
+    // later (SetNpadExternals, after waiting for set:sys). Input arriving in between, such as a
+    // motion sensor event, has nothing to update yet; reading the resource crashed.
+    if (applet_resource_holder.applet_resource == nullptr) {
+        return;
+    }
 
     for (std::size_t aruid_index = 0; aruid_index < AruidIndexMax; aruid_index++) {
         if (controller_idx >= controller_data[aruid_index].size()) {
