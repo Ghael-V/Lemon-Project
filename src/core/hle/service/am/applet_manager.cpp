@@ -245,12 +245,12 @@ void AppletManager::RequestExit() {
     }
 }
 
-bool AppletManager::CloseApplicationToHomeMenu() {
+bool AppletManager::ReturnToHomeMenu() {
     std::scoped_lock lk{m_lock};
     if (!m_window_system) {
         return false;
     }
-    return m_window_system->CloseApplicationToHomeMenu();
+    return m_window_system->ReturnToHomeMenu();
 }
 
 void AppletManager::OperationModeChanged() {

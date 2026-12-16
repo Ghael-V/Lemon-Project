@@ -48,7 +48,7 @@ public:
 public:
     void OnOperationModeChanged();
     void OnExitRequested();
-    bool CloseApplicationToHomeMenu();
+    bool ReturnToHomeMenu();
     void OnHomeButtonPressed(ButtonPressDuration type);
     void OnCaptureButtonPressed(ButtonPressDuration type) {}
     void OnPowerButtonPressed(ButtonPressDuration type) {}
