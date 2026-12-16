@@ -77,7 +77,7 @@ if (WIN32 OR APPLE)
     # But you can force builds for those platforms to use OpenSSL if you have
     # your own copy of it.
     # Android uses the OpenSSL that vcpkg builds (the "android" manifest feature): online play
-    # on Nextendo Network needs a working ISslConnection.
+    # on Lemon NEX needs a working ISslConnection.
     set(DEFAULT_ENABLE_OPENSSL OFF)
 endif()
 option(ENABLE_OPENSSL "Enable OpenSSL backend for ISslConnection" ${DEFAULT_ENABLE_OPENSSL})

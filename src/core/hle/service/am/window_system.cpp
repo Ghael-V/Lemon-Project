@@ -136,6 +136,26 @@ void WindowSystem::OnExitRequested() {
     }
 }
 
+bool WindowSystem::ReturnToHomeMenu() {
+    std::scoped_lock lk{m_lock};
+    // Needs a game with the Home menu behind it, and the Home menu not already in front.
+    if (!m_home_menu || !m_application || m_foreground_requested_applet == m_home_menu) {
+        return false;
+    }
+
+    // Do what a HOME press does and let the Home menu take over: it brings itself forward, the
+    // game waits behind it and is closed from there. Ending the game from here would make the
+    // Home menu treat it as a crash, since it never asked for it to close.
+    LOG_INFO(Service_AM, "Exit: back to the Home menu");
+    {
+        std::scoped_lock home_lock{m_home_menu->lock};
+        m_home_menu->lifecycle_manager.PushUnorderedMessage(
+            AppletMessage::DetectShortPressingHomeButton);
+    }
+    m_event_observer->RequestUpdate();
+    return true;
+}
+
 void WindowSystem::OnHomeButtonPressed(ButtonPressDuration type) {
     std::scoped_lock lk{m_lock};
 

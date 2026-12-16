@@ -51,6 +51,7 @@ import dev.ironlemon.ironlemon_emulator.features.settings.model.IntSetting
 import dev.ironlemon.ironlemon_emulator.features.settings.model.Settings
 import dev.ironlemon.ironlemon_emulator.model.EmulationViewModel
 import dev.ironlemon.ironlemon_emulator.model.Game
+import dev.ironlemon.ironlemon_emulator.online.OnlineSession
 import dev.ironlemon.ironlemon_emulator.utils.InputHandler
 import dev.ironlemon.ironlemon_emulator.utils.Log
 import dev.ironlemon.ironlemon_emulator.utils.MemoryUtil
@@ -83,6 +84,9 @@ class EmulationActivity : AppCompatActivity(), SensorEventListener, InputManager
         ThemeHelper.setTheme(this)
 
         super.onCreate(savedInstanceState)
+        // A game opened straight from a shortcut or a frontend never passes through the library:
+        // friends still have to see us online and playing.
+        OnlineSession.start()
 
         InputHandler.updateControllerData()
         val players = NativeConfig.getInputSettings(true)

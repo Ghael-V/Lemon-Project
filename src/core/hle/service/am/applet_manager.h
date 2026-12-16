@@ -48,6 +48,11 @@ public:
     /// emulation stopped before the application started. Must run while the kernel still exists.
     void ReleasePendingProcess();
 
+    /// Brings the Home menu (qlaunch) forward, as a HOME press, when the game was started from it
+    /// and it is not already in front; the game stays behind it to be closed there. Returns
+    /// false, and does nothing, otherwise.
+    bool ReturnToHomeMenu();
+
 public:
     void SetWindowSystem(WindowSystem* window_system);
 

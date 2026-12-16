@@ -1,11 +1,13 @@
 // SPDX-FileCopyrightText: Copyright 2023 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include <array>
 #include <filesystem>
 #include <mutex>
 
 #include <openssl/bio.h>
 #include <openssl/err.h>
+#include <openssl/evp.h>
 #include <openssl/ssl.h>
 #include <openssl/pem.h>
 #include <openssl/x509.h>
@@ -14,7 +16,7 @@
 #include "common/hex_util.h"
 #include "common/string_util.h"
 
-#include "core/hle/service/sockets/sfdnsres.h"
+#include "common/lemon_nex.h"
 #include "core/hle/service/ssl/ssl_backend.h"
 #include "core/internal_network/network.h"
 #include "core/internal_network/sockets.h"
@@ -82,10 +84,14 @@ public:
     Result SetHostName(const std::string& hostname_in) override {
         std::string hostname = hostname_in;
         // Some titles hand over the address they resolved instead of the name. When that address
-        // stands in for a Nintendo host (Nextendo Network), present the real name as the SNI.
-        if (const std::string redirected = RedirectedHostOfPeer();
-            !redirected.empty() && (hostname.empty() || hostname == PeerAddress())) {
-            hostname = redirected;
+        // is our Lemon NEX server standing in for a Nintendo host, present the real name as the SNI.
+        if (Common::LemonNex::IsEnabled()) {
+            const std::string address = PeerAddress();
+            const std::string ours =
+                address.empty() ? std::string{} : Common::LemonNex::HostForAddress(address);
+            if (!ours.empty() && (hostname.empty() || hostname == address)) {
+                hostname = ours;
+            }
         }
         if (hostname.empty()) {
             return ResultSuccess;
@@ -100,10 +106,6 @@ public:
             return CheckOpenSSLErrors();
         }
         return ResultSuccess;
-    }
-
-    void SetAlpnProtocols(std::span<const u8> wire) override {
-        requested_alpn.assign(wire.begin(), wire.end());
     }
 
     s32 Pending() override {
@@ -121,29 +123,38 @@ public:
     }
 
     Result DoHandshake() override {
-        if (nextendo_host.empty()) {
-            if (const std::string redirected = RedirectedHostOfPeer(); !redirected.empty()) {
-                nextendo_host = redirected;
-                PrepareNextendoHandshake(redirected);
+        if (Common::LemonNex::IsEnabled()) {
+            if (lemon_nex_host.empty()) {
+                const std::string address = PeerAddress();
+                if (!address.empty()) {
+                    lemon_nex_host = Common::LemonNex::HostForAddress(address);
+                }
+                if (!lemon_nex_host.empty()) {
+                    PrepareLemonNexHandshake();
+                }
             }
-        }
-
-        // Nextendo's servers stand in for Nintendo's hosts with their own certificates, so only
-        // these redirected connections skip the check; every other host is verified as the game
-        // asked.
-        if (!nextendo_host.empty() && !skip_cert_verification) {
-            skip_cert_verification = true;
-            SSL_set_verify(ssl, SSL_VERIFY_NONE, nullptr);
-            SSL_set1_host(ssl, nullptr);
         }
 
         SSL_set_verify_result(ssl, X509_V_OK);
         const int ret = SSL_do_handshake(ssl);
-        if (!nextendo_host.empty()) {
-            LogNextendoHandshake(ret);
+        if (!lemon_nex_host.empty()) {
+            if (ret == 1 && !PeerHasLemonNexKey()) {
+                LOG_ERROR(Service_SSL, "Lemon NEX: {} did not present our server's key",
+                          lemon_nex_host);
+                return ResultInternalError;
+            }
+            if (ret == 1) {
+                LOG_INFO(Service_SSL, "Lemon NEX: TLS to {} established ({})", lemon_nex_host,
+                         SSL_get_version(ssl));
+            } else if (const int err = SSL_get_error(ssl, ret);
+                       err != SSL_ERROR_WANT_READ && err != SSL_ERROR_WANT_WRITE) {
+                LOG_WARNING(Service_SSL, "Lemon NEX: TLS handshake with {} failed (SSL error {})",
+                            lemon_nex_host, err);
+            }
         }
         const long verify_result = SSL_get_verify_result(ssl);
-        if (!skip_cert_verification && verify_result != X509_V_OK) {
+        // A Lemon NEX connection is checked against our server's key above instead.
+        if (!skip_cert_verification && lemon_nex_host.empty() && verify_result != X509_V_OK) {
             LOG_ERROR(Service_SSL, "SSL cert verification failed for {} because: {}",
                       PeerAddress(), X509_verify_cert_error_string(verify_result));
             return CheckOpenSSLErrors();
@@ -161,32 +172,12 @@ public:
 
     Result Read(size_t* out_size, std::span<u8> data) override {
         const int ret = SSL_read_ex(ssl, data.data(), data.size(), out_size);
-        const Result res = HandleReturn("SSL_read_ex", out_size, ret);
-        if (res == ResultSuccess) {
-            if (!nextendo_host.empty() && bytes_read == 0 && *out_size > 0) {
-                // The status line of an HTTP answer says why a server turned the game away.
-                LOG_INFO(Service_SSL, "Nextendo: {} answered '{}'", nextendo_host,
-                         FirstLine(data.first(*out_size)));
-            }
-            bytes_read += *out_size;
-        }
-        return res;
+        return HandleReturn("SSL_read_ex", out_size, ret);
     }
 
     Result Write(size_t* out_size, std::span<const u8> data) override {
         const int ret = SSL_write_ex(ssl, data.data(), data.size(), out_size);
-        const Result res = HandleReturn("SSL_write_ex", out_size, ret);
-        if (res == ResultSuccess) {
-            if (!nextendo_host.empty() && bytes_written == 0 && *out_size > 0) {
-                // Method and path only: headers and the query string can carry tokens.
-                const std::string line = FirstLine(data.first(*out_size));
-                const std::string request =
-                    line.substr(0, line.find_first_of("? ", line.find(' ') + 1));
-                LOG_INFO(Service_SSL, "Nextendo: {} asked '{}'", nextendo_host, request);
-            }
-            bytes_written += *out_size;
-        }
-        return res;
+        return HandleReturn("SSL_write_ex", out_size, ret);
     }
 
     Result HandleReturn(const char* what, size_t* actual, int ret) {
@@ -238,42 +229,8 @@ public:
     }
 
     ~SSLConnectionBackendOpenSSL() {
-        if (!nextendo_host.empty()) {
-            LOG_INFO(Service_SSL, "Nextendo: TLS to {} closed, sent {} bytes, received {}{}",
-                     nextendo_host, bytes_written, bytes_read,
-                     got_read_eof ? ", server hung up" : "");
-        }
         // this is null-tolerant:
         SSL_free(ssl);
-    }
-
-    // First line of what went over the wire, printable ASCII only, at most 96 characters.
-    static std::string FirstLine(std::span<const u8> bytes) {
-        std::string line;
-        for (const u8 c : bytes) {
-            if (c == '\r' || c == '\n' || line.size() == 96) {
-                break;
-            }
-            line.push_back(c >= 0x20 && c < 0x7f ? static_cast<char>(c) : '.');
-        }
-        return line;
-    }
-
-    void LogNextendoHandshake(int ret) {
-        if (ret == 1) {
-            const unsigned char* alpn = nullptr;
-            unsigned int alpn_len = 0;
-            SSL_get0_alpn_selected(ssl, &alpn, &alpn_len);
-            LOG_INFO(Service_SSL, "Nextendo: TLS to {} established ({}, ALPN '{}')",
-                     nextendo_host, SSL_get_version(ssl),
-                     std::string_view{reinterpret_cast<const char*>(alpn), alpn_len});
-            return;
-        }
-        const int err = SSL_get_error(ssl, ret);
-        if (err != SSL_ERROR_WANT_READ && err != SSL_ERROR_WANT_WRITE) {
-            LOG_WARNING(Service_SSL, "Nextendo: TLS handshake with {} failed (SSL error {})",
-                        nextendo_host, err);
-        }
     }
 
     static void KeyLogCallback(const SSL* ssl, const char* line) {
@@ -358,56 +315,44 @@ public:
                                               : std::string{};
     }
 
-    std::string RedirectedHostOfPeer() const {
-        const std::string address = PeerAddress();
-        return address.empty() ? std::string{} : Service::Sockets::GetRedirectedHostForIp(address);
+    // Lemon NEX: the server's name as the SNI if the game set none, and HTTP/1.1 only, since
+    // NEX runs over a WebSocket upgrade.
+    void PrepareLemonNexHandshake() {
+        if (SSL_get_servername(ssl, TLSEXT_NAMETYPE_host_name) == nullptr) {
+            SSL_set_tlsext_host_name(ssl, lemon_nex_host.c_str());
+        }
+        static constexpr unsigned char http11[] = {8, 'h', 't', 't', 'p', '/', '1', '.', '1'};
+        SSL_set_alpn_protos(ssl, http11, sizeof(http11));
+        // Our server stands in for a Nintendo host, so no public authority vouches for it: let the
+        // handshake through and accept the result only if PeerHasLemonNexKey().
+        SSL_set_verify(ssl, SSL_VERIFY_NONE, nullptr);
+        SSL_set1_host(ssl, nullptr);
     }
 
-    // Nextendo Network connection: make sure the SNI names the Nintendo host, and offer
-    // HTTP/1.1 only - NEX runs over a WebSocket upgrade that HTTP/2 would break. NPLN titles
-    // (gRPC) need the HTTP/2 they asked for. After citron-nextendo (Copyright 2026 citron
-    // Emulator Project).
-    void PrepareNextendoHandshake(const std::string& redirected_host) {
-        const char* sni = SSL_get_servername(ssl, TLSEXT_NAMETYPE_host_name);
-        if (sni == nullptr) {
-            SSL_set_tlsext_host_name(ssl, redirected_host.c_str());
-            sni = redirected_host.c_str();
+    bool PeerHasLemonNexKey() const {
+        X509* cert = SSL_get0_peer_certificate(ssl);
+        EVP_PKEY* key = cert != nullptr ? X509_get0_pubkey(cert) : nullptr;
+        if (key == nullptr) {
+            return false;
         }
-        const std::string host = Common::ToLower(std::string{sni});
-        const bool npln = host.find("npln") != std::string::npos ||
-                          host.find("gs.nintendo.net") != std::string::npos;
-
-        std::vector<u8> wire;
-        if (npln) {
-            for (size_t pos = 0; pos < requested_alpn.size();) {
-                const u8 len = requested_alpn[pos];
-                if (len == 0 || pos + 1 + len > requested_alpn.size()) {
-                    break;
-                }
-                const std::string_view proto{
-                    reinterpret_cast<const char*>(requested_alpn.data() + pos + 1), len};
-                if (proto == "h2" || proto == "http/1.1") {
-                    wire.insert(wire.end(), requested_alpn.begin() + pos,
-                                requested_alpn.begin() + pos + 1 + len);
-                }
-                pos += 1 + len;
-            }
+        unsigned char* der = nullptr;
+        const int der_len = i2d_PUBKEY(key, &der);
+        if (der_len <= 0) {
+            return false;
         }
-        if (wire.empty()) {
-            static constexpr std::string_view http11{"\x08http/1.1"};
-            wire.assign(http11.begin(), http11.end());
-        }
-        SSL_set_alpn_protos(ssl, wire.data(), static_cast<unsigned int>(wire.size()));
+        std::array<u8, 32> hash{};
+        unsigned int hash_len = 0;
+        const int ok = EVP_Digest(der, static_cast<size_t>(der_len), hash.data(), &hash_len,
+                                  EVP_sha256(), nullptr);
+        OPENSSL_free(der);
+        return ok == 1 && hash_len == hash.size() && Common::LemonNex::IsServerKey(hash);
     }
 
     SSL* ssl = nullptr;
     BIO* bio = nullptr;
     bool got_read_eof = false;
     bool skip_cert_verification = false;
-    std::vector<u8> requested_alpn;
-    std::string nextendo_host; ///< Set when this connection goes to a Nextendo server.
-    size_t bytes_read = 0;
-    size_t bytes_written = 0;
+    std::string lemon_nex_host; ///< Set when this connection goes to our Lemon NEX server.
 
     std::shared_ptr<Network::SocketBase> socket;
 };

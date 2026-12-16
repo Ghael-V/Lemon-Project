@@ -34,6 +34,12 @@ data class OnlineFriend(
     val state: String = "offline",
     val titleName: String = "",
     val roomId: String = "",
+    /** The game they play (16 hex digits), when they show it. */
+    val titleId: String = "",
+    /** Their Lemon NEX PID once they have played online: games see it as their account id. */
+    val nexPid: Long = 0L,
+    /** What their game shares with friends (base64), e.g. MK8D's room; empty if nothing. */
+    val appData: String = "",
     /** Only for a block made from the lobby: no code, this reference lifts it. */
     val ref: String = ""
 )
@@ -70,6 +76,9 @@ data class OnlineInvite(
     val titleId: String = ""
 )
 
+/** Lemon NEX account: [expiresAt] in Unix seconds. */
+class NexToken(val pid: Long, val token: String, val expiresAt: Long)
+
 /**
  * An error the service answered with ({"error":{"code":...}}), or "network" when it couldn't be reached.
  * [roomId] is the room the error is about when the service names one (409 too_many_public_rooms: our own).
@@ -105,6 +114,15 @@ class OnlineApi(private val baseUrl: String, private val auth: OnlineIdentity.Id
         send("PATCH", "/me", JSONObject().put("nickname", nickname))
     }
 
+    /**
+     * This player's account on Lemon NEX, the games' own online modes: the PID and a token that
+     * lasts a day. Both are credentials: never log them.
+     */
+    fun nexToken(): NexToken {
+        val json = send("POST", "/nex/token", JSONObject())
+        return NexToken(json.getLong("pid"), json.getString("token"), json.getLong("expires_at"))
+    }
+
     /** The privacy switches as the service has them: appear_offline and hide_game. */
     fun getMe(): JSONObject = send("GET", "/me", null)
 
@@ -128,6 +146,9 @@ class OnlineApi(private val baseUrl: String, private val auth: OnlineIdentity.Id
                     state = presence?.optString("state")?.ifEmpty { null } ?: "offline",
                     titleName = presence?.optString("title_name").orEmpty(),
                     roomId = presence?.optString("room_id").orEmpty(),
+                    titleId = presence?.optString("title_id").orEmpty(),
+                    nexPid = item.optLong("nex_pid"),
+                    appData = presence?.optString("app_data").orEmpty(),
                     ref = item.optString("ref")
                 )
             }

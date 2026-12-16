@@ -1,7 +1,14 @@
 // SPDX-FileCopyrightText: Copyright 2018 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include <algorithm>
+#include <array>
+#include <chrono>
+#include <cstring>
 #include <queue>
+#include <vector>
+#include "common/common_funcs.h"
+#include "common/lemon_nex.h"
 #include "common/logging/log.h"
 #include "common/uuid.h"
 #include "core/core.h"
@@ -23,9 +30,9 @@ public:
         static const FunctionInfo functions[] = {
             {0, &IFriendService::GetCompletionEvent, "GetCompletionEvent"},
             {1, nullptr, "Cancel"},
-            {10100, &IFriendService::GetFriendList, "GetFriendListIds"},
+            {10100, &IFriendService::GetFriendListIds, "GetFriendListIds"},
             {10101, &IFriendService::GetFriendList, "GetFriendList"},
-            {10102, nullptr, "UpdateFriendInfo"},
+            {10102, &IFriendService::UpdateFriendInfo, "UpdateFriendInfo"},
             {10110, nullptr, "GetFriendProfileImage"},
             {10120, &IFriendService::CheckFriendListAvailability, "CheckFriendListAvailability"},
             {10121, nullptr, "EnsureFriendListAvailable"},
@@ -136,6 +143,87 @@ private:
     };
     static_assert(sizeof(SizedFriendFilter) == 0x10, "SizedFriendFilter is an invalid size");
 
+    // What the game reads about a friend's presence.
+    struct FriendPresence {
+        Common::UUID user; // a user id; whether the friend plays this game is the group flag
+        s64 last_update_time;
+        s32 status; // 0 offline, 1 online, 2 in online play
+        u8 is_same_presence_group_application;
+        INSERT_PADDING_BYTES(3);
+        std::array<u8, 0xC0> app_field;
+    };
+    static_assert(sizeof(FriendPresence) == 0xE0, "FriendPresence is an invalid size");
+
+    // A friend list entry.
+    struct FriendImpl {
+        Common::UUID owner; // the local user whose list this is
+        u64 network_service_account_id;
+        std::array<char, 0x21> nickname;
+        INSERT_PADDING_BYTES(7);
+        FriendPresence presence;
+        u8 is_favorite;
+        u8 is_new;
+        INSERT_PADDING_BYTES(6);
+        u8 is_valid;
+        INSERT_PADDING_BYTES(0xD7);
+    };
+    static_assert(sizeof(FriendImpl) == 0x200, "FriendImpl is an invalid size");
+
+    struct ListArgs {
+        u32 offset;
+        Common::UUID uuid;
+        SizedFriendFilter filter;
+    };
+
+    // The list commands' raw data is ordered by alignment: the 4-byte offset first, then after
+    // 4 bytes of padding the user, the filter and the PID placeholder, all 8-byte aligned.
+    static ListArgs PopListArgs(IPC::RequestParser& rp) {
+        ListArgs args{};
+        args.offset = rp.Pop<u32>();
+        rp.Skip(1, false);
+        args.uuid = rp.PopRaw<Common::UUID>();
+        args.filter = rp.PopRaw<SizedFriendFilter>();
+        return args;
+    }
+
+    // The Lemon Online friends with a Lemon NEX PID that the game's filter lets through. There
+    // are no favourites, and the "played" filters can't be checked, so those pass.
+    static std::vector<Common::LemonNex::Friend> FilteredFriends(const SizedFriendFilter& filter) {
+        auto friends = Common::LemonNex::GetFriends();
+        std::erase_if(friends, [&filter](const Common::LemonNex::Friend& f) {
+            if (filter.presence == PresenceFilter::OnlinePlay) {
+                if (!f.online || !f.same_game) {
+                    return true;
+                }
+            } else if (filter.presence != PresenceFilter::None && !f.online) {
+                return true;
+            }
+            return filter.is_favorite != 0 || (filter.same_app != 0 && !f.same_game);
+        });
+        return friends;
+    }
+
+    FriendImpl MakeFriendImpl(const Common::UUID& owner, const Common::LemonNex::Friend& f) const {
+        FriendImpl entry{};
+        entry.owner = owner;
+        entry.network_service_account_id = f.pid;
+        const size_t length = std::min<size_t>(f.nickname.size(), entry.nickname.size() - 1);
+        std::memcpy(entry.nickname.data(), f.nickname.data(), length);
+        // A friend in this same game shows in online play and in its presence group: MK8D lists
+        // those, then asks the game server where they play.
+        entry.presence.status = f.online ? (f.same_game ? 2 : 1) : 0;
+        entry.presence.user = owner;
+        entry.presence.is_same_presence_group_application = f.same_game ? 1 : 0;
+        if (f.same_game) {
+            entry.presence.app_field = f.presence_data; // MK8D joins a friend's room from here
+        }
+        entry.presence.last_update_time = std::chrono::duration_cast<std::chrono::seconds>(
+                                              std::chrono::system_clock::now().time_since_epoch())
+                                              .count();
+        entry.is_valid = 1;
+        return entry;
+    }
+
     void GetCompletionEvent(HLERequestContext& ctx) {
         LOG_DEBUG(Service_Friend, "called");
 
@@ -144,20 +232,70 @@ private:
         rb.PushCopyObjects(completion_event->GetReadableEvent());
     }
 
-    void GetFriendList(HLERequestContext& ctx) {
+    void GetFriendListIds(HLERequestContext& ctx) {
         IPC::RequestParser rp{ctx};
-        const auto friend_offset = rp.Pop<u32>();
-        const auto uuid = rp.PopRaw<Common::UUID>();
-        [[maybe_unused]] const auto filter = rp.PopRaw<SizedFriendFilter>();
-        const auto pid = rp.Pop<u64>();
-        LOG_WARNING(Service_Friend, "(STUBBED) called, offset={}, uuid=0x{}, pid={}", friend_offset,
-                    uuid.RawString(), pid);
+        const auto args = PopListArgs(rp);
+        const auto friends = FilteredFriends(args.filter);
+        std::vector<u64> ids;
+        for (size_t i = args.offset; i < friends.size(); ++i) {
+            ids.push_back(friends[i].pid);
+        }
+        ids.resize(std::min(ids.size(), ctx.GetWriteBufferNumElements<u64>()));
+        LOG_DEBUG(Service_Friend, "called, offset={}, uuid=0x{}, count={}", args.offset,
+                  args.uuid.RawString(), ids.size());
+        if (!ids.empty()) {
+            ctx.WriteBuffer(ids);
+        }
 
         IPC::ResponseBuilder rb{ctx, 3};
         rb.Push(ResultSuccess);
+        rb.Push(static_cast<u32>(ids.size()));
+    }
 
-        rb.Push<u32>(0); // Friend count
-        // TODO(ogniK): Return a buffer of u64s which are the "NetworkServiceAccountId"
+    void GetFriendList(HLERequestContext& ctx) {
+        IPC::RequestParser rp{ctx};
+        const auto args = PopListArgs(rp);
+        const auto friends = FilteredFriends(args.filter);
+        std::vector<FriendImpl> entries;
+        for (size_t i = args.offset; i < friends.size(); ++i) {
+            entries.push_back(MakeFriendImpl(args.uuid, friends[i]));
+        }
+        entries.resize(std::min(entries.size(), ctx.GetWriteBufferNumElements<FriendImpl>()));
+        LOG_DEBUG(Service_Friend, "called, offset={}, uuid=0x{}, presence={}, same_app={}, count={}",
+                  args.offset, args.uuid.RawString(), static_cast<u32>(args.filter.presence),
+                  args.filter.same_app, entries.size());
+        if (!entries.empty()) {
+            ctx.WriteBuffer(entries);
+        }
+
+        IPC::ResponseBuilder rb{ctx, 3};
+        rb.Push(ResultSuccess);
+        rb.Push(static_cast<u32>(entries.size()));
+    }
+
+    void UpdateFriendInfo(HLERequestContext& ctx) {
+        IPC::RequestParser rp{ctx};
+        const auto uuid = rp.PopRaw<Common::UUID>();
+        const auto requested = ctx.ReadBuffer();
+        std::vector<u64> ids(requested.size() / sizeof(u64));
+        std::memcpy(ids.data(), requested.data(), ids.size() * sizeof(u64));
+
+        // An entry for each id, in the order asked; an id that isn't a friend stays invalid.
+        const auto friends = Common::LemonNex::GetFriends();
+        std::vector<FriendImpl> entries;
+        for (const u64 id : ids) {
+            const auto it = std::find_if(friends.begin(), friends.end(),
+                                         [id](const Common::LemonNex::Friend& f) { return f.pid == id; });
+            entries.push_back(it != friends.end() ? MakeFriendImpl(uuid, *it) : FriendImpl{});
+        }
+        entries.resize(std::min(entries.size(), ctx.GetWriteBufferNumElements<FriendImpl>()));
+        LOG_DEBUG(Service_Friend, "called, uuid=0x{}, asked={}", uuid.RawString(), ids.size());
+        if (!entries.empty()) {
+            ctx.WriteBuffer(entries);
+        }
+
+        IPC::ResponseBuilder rb{ctx, 2};
+        rb.Push(ResultSuccess);
     }
 
     void CheckFriendListAvailability(HLERequestContext& ctx) {
@@ -213,8 +351,18 @@ private:
     }
 
     void UpdateUserPresence(HLERequestContext& ctx) {
-        // Stub used by Retro City Rampage
-        LOG_WARNING(Service_Friend, "(STUBBED) called");
+        // The game's presence for its friends comes in a buffer laid out like a friend's. Its
+        // application field goes to them through Lemon Online: MK8D puts the room it hosts
+        // there (mode, gathering id, joinable), and a friend's MK8D joins from it.
+        const auto buffer = ctx.ReadBuffer();
+        FriendPresence presence{};
+        if (buffer.size() >= sizeof(presence)) {
+            std::memcpy(&presence, buffer.data(), sizeof(presence));
+            Common::LemonNex::SetOwnPresenceData(presence.app_field);
+            LOG_DEBUG(Service_Friend, "called, status={}", presence.status);
+        } else {
+            LOG_WARNING(Service_Friend, "presence buffer too small ({} bytes)", buffer.size());
+        }
         IPC::ResponseBuilder rb{ctx, 2};
         rb.Push(ResultSuccess);
     }
@@ -222,6 +370,7 @@ private:
     void GetPlayHistoryRegistrationKey(HLERequestContext& ctx) {
         IPC::RequestParser rp{ctx};
         const auto local_play = rp.Pop<bool>();
+        rp.Skip(1, false); // the user starts at the next 8-byte offset
         const auto uuid = rp.PopRaw<Common::UUID>();
 
         LOG_WARNING(Service_Friend, "(STUBBED) called, local_play={}, uuid=0x{}", local_play,
@@ -232,11 +381,14 @@ private:
     }
 
     void GetFriendCount(HLERequestContext& ctx) {
-        LOG_DEBUG(Service_Friend, "(STUBBED) called");
+        IPC::RequestParser rp{ctx};
+        const auto args = PopListArgs(rp);
+        const auto count = FilteredFriends(args.filter).size();
+        LOG_DEBUG(Service_Friend, "called, count={}", count);
 
         IPC::ResponseBuilder rb{ctx, 3};
         rb.Push(ResultSuccess);
-        rb.Push(0);
+        rb.Push(static_cast<u32>(count));
     }
 
     void GetNewlyFriendCount(HLERequestContext& ctx) {

@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include <algorithm>
+#include <cstring>
+#include <optional>
 #include <chrono>
 #include <random>
 #include <unordered_map>
@@ -38,7 +40,7 @@
 #include "common/logging/backend.h"
 #include "common/logging/log.h"
 #include "common/microprofile.h"
-#include "common/nextendo_session.h"
+#include "common/lemon_nex.h"
 #include "common/scm_rev.h"
 #include "common/scope_exit.h"
 #include "common/settings.h"
@@ -1519,6 +1521,16 @@ void Java_dev_ironlemon_ironlemon_1emulator_NativeLibrary_stopEmulation(JNIEnv* 
     EmulationSession::GetInstance().HaltEmulation();
 }
 
+jboolean Java_dev_ironlemon_ironlemon_1emulator_NativeLibrary_returnToHomeMenu(JNIEnv* env,
+                                                                                  jclass clazz) {
+    auto& session = EmulationSession::GetInstance();
+    if (!session.IsRunning()) {
+        return false;
+    }
+    auto& applets = session.System().GetAppletManager();
+    return static_cast<jboolean>(applets.ReturnToHomeMenu());
+}
+
 jboolean Java_dev_ironlemon_ironlemon_1emulator_NativeLibrary_isRunning(JNIEnv* env, jclass clazz) {
     return static_cast<jboolean>(EmulationSession::GetInstance().IsRunning());
 }
@@ -2047,19 +2059,109 @@ jstring Java_dev_ironlemon_ironlemon_1emulator_NativeLibrary_getNczDecodeInfo(JN
                                                '\t' + std::to_string(progress->total));
 }
 
-void Java_dev_ironlemon_ironlemon_1emulator_NativeLibrary_setNextendoSession(JNIEnv* env, jobject obj,
-                                                                           jlong pid, jstring username,
-                                                                           jstring nex_token) {
-    Common::Nextendo::SetSession({
+void Java_dev_ironlemon_ironlemon_1emulator_NativeLibrary_setLemonNexSession(JNIEnv* env, jobject obj, jlong pid,
+                                    jstring username, jstring token) {
+    Common::LemonNex::SetSession({
         .pid = static_cast<u64>(pid),
         .username = Common::Android::GetJString(env, username),
-        .nex_token = Common::Android::GetJString(env, nex_token),
+        .token = Common::Android::GetJString(env, token),
     });
 }
 
-void Java_dev_ironlemon_ironlemon_1emulator_NativeLibrary_clearNextendoSession(JNIEnv* env,
-                                                                             jobject obj) {
-    Common::Nextendo::ClearSession();
+void Java_dev_ironlemon_ironlemon_1emulator_NativeLibrary_clearLemonNexSession(JNIEnv* env, jobject obj) {
+    Common::LemonNex::ClearSession();
+}
+
+void Java_dev_ironlemon_ironlemon_1emulator_NativeLibrary_setLemonNexFriends(
+    JNIEnv* env, jobject obj, jlongArray pids, jobjectArray nicknames, jbooleanArray online,
+    jbooleanArray same_game, jobjectArray presence_data) {
+    const jsize count = env->GetArrayLength(pids);
+    if (env->GetArrayLength(nicknames) != count || env->GetArrayLength(online) != count ||
+        env->GetArrayLength(same_game) != count || env->GetArrayLength(presence_data) != count) {
+        return;
+    }
+    std::vector<jlong> pid_values(count);
+    std::vector<jboolean> online_values(count);
+    std::vector<jboolean> same_game_values(count);
+    env->GetLongArrayRegion(pids, 0, count, pid_values.data());
+    env->GetBooleanArrayRegion(online, 0, count, online_values.data());
+    env->GetBooleanArrayRegion(same_game, 0, count, same_game_values.data());
+    std::vector<Common::LemonNex::Friend> friends;
+    friends.reserve(count);
+    for (jsize i = 0; i < count; ++i) {
+        auto* nickname = static_cast<jstring>(env->GetObjectArrayElement(nicknames, i));
+        Common::LemonNex::Friend f{
+            .pid = static_cast<u64>(pid_values[i]),
+            .nickname = Common::Android::GetJString(env, nickname),
+            .online = online_values[i] != JNI_FALSE,
+            .same_game = same_game_values[i] != JNI_FALSE,
+        };
+        env->DeleteLocalRef(nickname);
+        // Their game's presence data: taken only at its exact size, else they share none.
+        if (auto* bytes = static_cast<jbyteArray>(env->GetObjectArrayElement(presence_data, i))) {
+            constexpr auto size = static_cast<jsize>(std::tuple_size_v<Common::LemonNex::PresenceData>);
+            if (env->GetArrayLength(bytes) == size) {
+                env->GetByteArrayRegion(bytes, 0, size,
+                                        reinterpret_cast<jbyte*>(f.presence_data.data()));
+            }
+            env->DeleteLocalRef(bytes);
+        }
+        friends.push_back(std::move(f));
+    }
+    Common::LemonNex::SetFriends(std::move(friends));
+}
+
+jlong Java_dev_ironlemon_ironlemon_1emulator_NativeLibrary_getLemonNexPresenceCount(JNIEnv* env,
+                                                                                    jobject obj) {
+    return static_cast<jlong>(Common::LemonNex::GetOwnPresenceData().first);
+}
+
+jbyteArray Java_dev_ironlemon_ironlemon_1emulator_NativeLibrary_getLemonNexPresenceData(
+    JNIEnv* env, jobject obj) {
+    const auto [updates, data] = Common::LemonNex::GetOwnPresenceData();
+    const auto size = static_cast<jsize>(data.size());
+    jbyteArray bytes = env->NewByteArray(size);
+    env->SetByteArrayRegion(bytes, 0, size, reinterpret_cast<const jbyte*>(data.data()));
+    return bytes;
+}
+
+// The console profile the games run with (Settings: current_user): its name is the player's
+// name online too.
+static std::optional<Common::UUID> ActiveProfile(Service::Account::ProfileManager& manager) {
+    return manager.GetUser(static_cast<std::size_t>(Settings::values.current_user.GetValue()));
+}
+
+jstring Java_dev_ironlemon_ironlemon_1emulator_NativeLibrary_getActiveProfileName(JNIEnv* env,
+                                                                                jobject obj) {
+    auto& manager = EmulationSession::GetInstance().System().GetProfileManager();
+    Service::Account::ProfileBase profile{};
+    const auto uuid = ActiveProfile(manager);
+    if (!uuid || !manager.GetProfileBase(*uuid, profile)) {
+        return nullptr;
+    }
+    return Common::Android::ToJString(
+        env, Common::StringFromFixedZeroTerminatedBuffer(
+                 reinterpret_cast<const char*>(profile.username.data()), profile.username.size()));
+}
+
+jboolean Java_dev_ironlemon_ironlemon_1emulator_NativeLibrary_setActiveProfileName(JNIEnv* env,
+                                                                                 jobject obj,
+                                                                                 jstring jname) {
+    const std::string name = Common::Android::GetJString(env, jname);
+    auto& manager = EmulationSession::GetInstance().System().GetProfileManager();
+    Service::Account::ProfileBase profile{};
+    const auto uuid = ActiveProfile(manager);
+    if (name.empty() || !uuid || !manager.GetProfileBase(*uuid, profile)) {
+        return false;
+    }
+    // The frontend cuts the name to the console's 32 bytes on a character boundary.
+    profile.username.fill(0);
+    std::memcpy(profile.username.data(), name.data(), std::min(name.size(), profile.username.size()));
+    if (!manager.SetProfileBase(*uuid, profile)) {
+        return false;
+    }
+    manager.WriteUserSaveFile();
+    return true;
 }
 
 } // extern "C"

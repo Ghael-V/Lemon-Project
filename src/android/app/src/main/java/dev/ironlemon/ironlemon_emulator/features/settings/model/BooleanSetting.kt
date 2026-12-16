@@ -28,7 +28,7 @@ enum class BooleanSetting(override val key: String) : AbstractBooleanSetting {
     SHOW_PERFORMANCE_OVERLAY("show_performance_overlay"),
     SHOW_INPUT_OVERLAY("show_input_overlay"),
     TOUCHSCREEN("touchscreen"),
-    ENABLE_NEXTENDO("enable_nextendo"),
+    LEMON_NEX_ENABLED("lemon_nex_enabled"),
     HOTKEY_CONFIRM_EXIT("hotkey_confirm_exit"),
     BOOT_INTO_QLAUNCH("boot_into_qlaunch"),
     FRAME_GENERATION("frame_generation"),

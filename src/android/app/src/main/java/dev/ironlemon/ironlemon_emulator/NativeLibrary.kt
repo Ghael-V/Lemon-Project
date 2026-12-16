@@ -133,12 +133,34 @@ object NativeLibrary {
     external fun run(path: String?, programIndex: Int, frontendInitiated: Boolean)
 
     /**
-     * Hands the signed-in Nextendo Network account to the emulated account service. Kept in
-     * memory only; the PID and the token are credentials and must never be logged.
+     * Hands the Lemon NEX session to the emulated account service. Kept in memory only; the PID
+     * and the token identify the player and must never be logged.
      */
-    external fun setNextendoSession(pid: Long, username: String, nexToken: String)
+    external fun setLemonNexSession(pid: Long, username: String, token: String)
 
-    external fun clearNextendoSession()
+    external fun clearLemonNexSession()
+
+    /** The friends the games' friend service lists: same length arrays, one entry per friend. */
+    external fun setLemonNexFriends(
+        pids: LongArray,
+        nicknames: Array<String>,
+        online: BooleanArray,
+        sameGame: BooleanArray,
+        /** Each friend's game presence data (192 bytes), or an empty array. */
+        presenceData: Array<ByteArray>
+    )
+
+    /** Moves on each time the running game updates the presence data it shares with friends. */
+    external fun getLemonNexPresenceCount(): Long
+
+    /** The running game's presence data for its friends (192 bytes, zeros when none). */
+    external fun getLemonNexPresenceData(): ByteArray
+
+    /** The name of the console profile games run with; null while it can't be read. */
+    external fun getActiveProfileName(): String?
+
+    /** Renames that profile (at most 32 bytes of UTF-8) and saves it. */
+    external fun setActiveProfileName(name: String): Boolean
 
     // Surface Handling
     external fun surfaceChanged(surf: Surface?)
@@ -280,6 +302,13 @@ object NativeLibrary {
      * Stops emulation.
      */
     external fun stopEmulation()
+
+    /**
+     * When the running game was started from the Home menu (qlaunch) and the Home menu is not in
+     * front, brings it forward as a HOME press does and returns true; the game is then closed
+     * from the Home menu. Returns false, changing nothing, in any other case.
+     */
+    external fun returnToHomeMenu(): Boolean
 
     /**
      * Returns true if emulation is running (or is paused).
