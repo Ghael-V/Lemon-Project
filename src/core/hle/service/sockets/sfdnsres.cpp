@@ -4,7 +4,11 @@
 // SPDX-FileCopyrightText: Copyright 2018 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include <algorithm>
+#include <cstring>
 #include <mutex>
+#include <span>
+#include <string>
 #include <string_view>
 #include <unordered_map>
 #include <utility>
@@ -34,13 +38,13 @@ SFDNSRES::SFDNSRES(Core::System& system_) : ServiceFramework{system_, "sfdnsres"
         {4, nullptr, "GetHostStringErrorRequest"},
         {5, &SFDNSRES::GetGaiStringErrorRequest, "GetGaiStringErrorRequest"},
         {6, &SFDNSRES::GetAddrInfoRequest, "GetAddrInfoRequest"},
-        {7, nullptr, "GetNameInfoRequest"},
+        {7, &SFDNSRES::GetNameInfoRequest, "GetNameInfoRequest"},
         {8, &SFDNSRES::RequestCancelHandleRequest, "RequestCancelHandleRequest"},
         {9, &SFDNSRES::CancelRequest, "CancelRequest"},
         {10, &SFDNSRES::GetHostByNameRequestWithOptions, "GetHostByNameRequestWithOptions"},
         {11, nullptr, "GetHostByAddrRequestWithOptions"},
         {12, &SFDNSRES::GetAddrInfoRequestWithOptions, "GetAddrInfoRequestWithOptions"},
-        {13, nullptr, "GetNameInfoRequestWithOptions"},
+        {13, &SFDNSRES::GetNameInfoRequestWithOptions, "GetNameInfoRequestWithOptions"},
         {14, &SFDNSRES::ResolverSetOptionRequest, "ResolverSetOptionRequest"},
         {15, nullptr, "ResolverGetOptionRequest"},
     };
@@ -463,6 +467,83 @@ void SFDNSRES::GetAddrInfoRequestWithOptions(HLERequestContext& ctx) {
         .gai_error = emu_gai_err,
         .netdb_error = GetAddrInfoErrorToNetDbError(emu_gai_err),
         .bsd_errno = GetAddrInfoErrorToErrno(emu_gai_err),
+    });
+}
+
+// getnameinfo() for an IPv4 address. The answer is always numeric (dotted address and port
+// number): no reverse DNS lookup is made, which getnameinfo() allows as its fallback. Games use
+// it to print the server they talk to; leaving it unanswered made them abort with 2010-0212.
+static GetAddrInfoError GetNameInfoRequestImpl(HLERequestContext& ctx) {
+    struct InputParameters {
+        u32 flags;
+        u32 cancel_handle;
+        u64 process_id;
+    };
+    static_assert(sizeof(InputParameters) == 0x10);
+
+    IPC::RequestParser rp{ctx};
+    const auto parameters = rp.PopRaw<InputParameters>();
+
+    SockAddrIn addr{};
+    if (ctx.CanReadBuffer(0)) {
+        const std::span<const u8> buffer = ctx.ReadBuffer(0);
+        std::memcpy(&addr, buffer.data(), std::min(buffer.size(), sizeof(addr)));
+    }
+    LOG_DEBUG(Service, "called, flags={:#x}, family={}", parameters.flags, addr.family);
+
+    constexpr u8 FAMILY_INET = 2;
+    if (addr.family != FAMILY_INET) {
+        return GetAddrInfoError::FAMILY;
+    }
+
+    const auto write_string = [&ctx](const std::string& str, std::size_t index) {
+        if (!ctx.CanWriteBuffer(index)) {
+            return;
+        }
+        const std::size_t size = ctx.GetWriteBufferSize(index);
+        std::vector<u8> data(size);
+        std::memcpy(data.data(), str.data(), std::min(str.size(), size > 0 ? size - 1 : 0));
+        ctx.WriteBuffer(data, index);
+    };
+    write_string(fmt::format("{}.{}.{}.{}", addr.ip[0], addr.ip[1], addr.ip[2], addr.ip[3]), 0);
+    write_string(std::to_string(Common::swap16(addr.portno)), 1);
+    return GetAddrInfoError::SUCCESS;
+}
+
+void SFDNSRES::GetNameInfoRequest(HLERequestContext& ctx) {
+    const GetAddrInfoError gai_error = GetNameInfoRequestImpl(ctx);
+
+    struct OutputParameters {
+        Errno bsd_errno;
+        GetAddrInfoError gai_error;
+    };
+    static_assert(sizeof(OutputParameters) == 0x8);
+
+    IPC::ResponseBuilder rb{ctx, 4};
+    rb.Push(ResultSuccess);
+    rb.PushRaw(OutputParameters{
+        .bsd_errno = GetAddrInfoErrorToErrno(gai_error),
+        .gai_error = gai_error,
+    });
+}
+
+void SFDNSRES::GetNameInfoRequestWithOptions(HLERequestContext& ctx) {
+    // Additional options are ignored
+    const GetAddrInfoError gai_error = GetNameInfoRequestImpl(ctx);
+
+    struct OutputParameters {
+        GetAddrInfoError gai_error;
+        NetDbError netdb_error;
+        Errno bsd_errno;
+    };
+    static_assert(sizeof(OutputParameters) == 0xc);
+
+    IPC::ResponseBuilder rb{ctx, 5};
+    rb.Push(ResultSuccess);
+    rb.PushRaw(OutputParameters{
+        .gai_error = gai_error,
+        .netdb_error = GetAddrInfoErrorToNetDbError(gai_error),
+        .bsd_errno = GetAddrInfoErrorToErrno(gai_error),
     });
 }
 
