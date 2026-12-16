@@ -213,6 +213,27 @@ private:
     std::array<vk::Pipeline, 8> format_pipelines;
 };
 
+/// Limits the group counts of an indirect compute dispatch to the device's maximum on the GPU,
+/// where they are produced: the guest may ask for more than the host accepts.
+class DispatchClampPass final : public ComputePass {
+public:
+    explicit DispatchClampPass(const Device& device_, Scheduler& scheduler_,
+                               DescriptorPool& descriptor_pool_,
+                               ComputePassDescriptorQueue& compute_pass_descriptor_queue_,
+                               const MemoryAllocator& memory_allocator);
+    ~DispatchClampPass();
+
+    /// Records the clamp of the 12 bytes of group counts at src_offset. Returns the buffer and
+    /// offset to give vkCmdDispatchIndirect. Must be recorded before the dispatch's pipeline is
+    /// bound, as it binds its own compute pipeline.
+    std::pair<VkBuffer, VkDeviceSize> Clamp(VkBuffer src_buffer, VkDeviceSize src_offset);
+
+private:
+    Scheduler& scheduler;
+    ComputePassDescriptorQueue& compute_pass_descriptor_queue;
+    vk::Buffer clamped_counts;
+};
+
 class MSAACopyPass final : public ComputePass {
 public:
     explicit MSAACopyPass(const Device& device_, Scheduler& scheduler_,

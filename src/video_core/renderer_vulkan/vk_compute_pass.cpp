@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: Copyright 2019 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include <algorithm>
 #include <array>
 #include <cstring>
 #include <memory>
@@ -26,6 +27,7 @@
 #include "video_core/host_shaders/vulkan_bcn_astc_encode_comp_spv.h"
 #include "video_core/host_shaders/vulkan_bcn_decode_comp_spv.h"
 #include "video_core/host_shaders/vulkan_bcn_eac_encode_comp_spv.h"
+#include "video_core/host_shaders/vulkan_dispatch_clamp_comp_spv.h"
 #include "video_core/host_shaders/vulkan_uint8_comp_spv.h"
 #include "video_core/renderer_vulkan/vk_compute_pass.h"
 #include "video_core/renderer_vulkan/vk_descriptor_pool.h"
@@ -963,6 +965,87 @@ void ASTCDecoderPass::Assemble(Image& image, const StagingBufferRef& map,
                                VK_PIPELINE_STAGE_ALL_COMMANDS_BIT, 0, image_barrier);
     });
     scheduler.Finish();
+}
+
+namespace {
+struct DispatchClampPushConstants {
+    std::array<u32, 3> max_counts;
+    u32 first_word;
+};
+static_assert(sizeof(DispatchClampPushConstants) == 16);
+} // Anonymous namespace
+
+DispatchClampPass::DispatchClampPass(const Device& device_, Scheduler& scheduler_,
+                                     DescriptorPool& descriptor_pool_,
+                                     ComputePassDescriptorQueue& compute_pass_descriptor_queue_,
+                                     const MemoryAllocator& memory_allocator)
+    : ComputePass(device_, descriptor_pool_, INPUT_OUTPUT_DESCRIPTOR_SET_BINDINGS,
+                  INPUT_OUTPUT_DESCRIPTOR_UPDATE_TEMPLATE, INPUT_OUTPUT_BANK_INFO,
+                  COMPUTE_PUSH_CONSTANT_RANGE<sizeof(DispatchClampPushConstants)>,
+                  VULKAN_DISPATCH_CLAMP_COMP_SPV),
+      scheduler{scheduler_}, compute_pass_descriptor_queue{compute_pass_descriptor_queue_} {
+    clamped_counts = memory_allocator.CreateBuffer(
+        VkBufferCreateInfo{
+            .sType = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO,
+            .pNext = nullptr,
+            .flags = 0,
+            .size = sizeof(u32) * 4,
+            .usage = VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | VK_BUFFER_USAGE_INDIRECT_BUFFER_BIT,
+            .sharingMode = VK_SHARING_MODE_EXCLUSIVE,
+            .queueFamilyIndexCount = 0,
+            .pQueueFamilyIndices = nullptr,
+        },
+        MemoryUsage::DeviceLocal);
+}
+
+DispatchClampPass::~DispatchClampPass() = default;
+
+std::pair<VkBuffer, VkDeviceSize> DispatchClampPass::Clamp(VkBuffer src_buffer,
+                                                           VkDeviceSize src_offset) {
+    // Storage buffer bindings have to start at an aligned offset: bind from the aligned offset
+    // below and tell the shader at which word the counts begin.
+    const VkDeviceSize alignment = std::max<VkDeviceSize>(device.GetStorageBufferAlignment(), 4);
+    const VkDeviceSize bind_offset = src_offset - (src_offset % alignment);
+    const VkDeviceSize skipped = src_offset - bind_offset;
+    const DispatchClampPushConstants push_constants{
+        .max_counts = device.GetMaxComputeWorkGroupCount(),
+        .first_word = static_cast<u32>(skipped / sizeof(u32)),
+    };
+
+    compute_pass_descriptor_queue.Acquire();
+    compute_pass_descriptor_queue.AddBuffer(src_buffer, bind_offset, skipped + sizeof(u32) * 3);
+    compute_pass_descriptor_queue.AddBuffer(*clamped_counts, 0, sizeof(u32) * 3);
+    const void* const descriptor_data{compute_pass_descriptor_queue.UpdateData()};
+
+    scheduler.RequestOutsideRenderPassOperationContext();
+    scheduler.Record([this, descriptor_data, push_constants](vk::CommandBuffer cmdbuf) {
+        // Whatever wrote the guest's counts is visible to the shader, and the previous indirect
+        // dispatch is done reading the output before it is overwritten.
+        static constexpr VkMemoryBarrier READ_BARRIER{
+            .sType = VK_STRUCTURE_TYPE_MEMORY_BARRIER,
+            .pNext = nullptr,
+            .srcAccessMask = VK_ACCESS_MEMORY_WRITE_BIT,
+            .dstAccessMask = VK_ACCESS_SHADER_READ_BIT | VK_ACCESS_SHADER_WRITE_BIT,
+        };
+        static constexpr VkMemoryBarrier WRITE_BARRIER{
+            .sType = VK_STRUCTURE_TYPE_MEMORY_BARRIER,
+            .pNext = nullptr,
+            .srcAccessMask = VK_ACCESS_SHADER_WRITE_BIT,
+            .dstAccessMask = VK_ACCESS_INDIRECT_COMMAND_READ_BIT,
+        };
+        const VkDescriptorSet set = descriptor_allocator.Commit();
+        device.GetLogical().UpdateDescriptorSet(set, *descriptor_template, descriptor_data);
+        cmdbuf.PipelineBarrier(VK_PIPELINE_STAGE_ALL_COMMANDS_BIT,
+                               VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT, 0, READ_BARRIER);
+        cmdbuf.BindPipeline(VK_PIPELINE_BIND_POINT_COMPUTE, *pipeline);
+        cmdbuf.BindDescriptorSets(VK_PIPELINE_BIND_POINT_COMPUTE, *layout, 0, set, {});
+        cmdbuf.PushConstants(*layout, VK_SHADER_STAGE_COMPUTE_BIT, 0, sizeof(push_constants),
+                             &push_constants);
+        cmdbuf.Dispatch(1, 1, 1);
+        cmdbuf.PipelineBarrier(VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT,
+                               VK_PIPELINE_STAGE_DRAW_INDIRECT_BIT, 0, WRITE_BARRIER);
+    });
+    return {*clamped_counts, 0};
 }
 
 MSAACopyPass::MSAACopyPass(const Device& device_, Scheduler& scheduler_,
