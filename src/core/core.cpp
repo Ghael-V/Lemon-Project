@@ -448,6 +448,9 @@ struct System::Impl {
         // the application process, for one). That needs the cores, so stop them afterwards.
         kernel.WaitForServiceFunctions(std::chrono::seconds{5});
         kernel.ShutdownCores();
+        // If emulation stopped between Load and Run, the application process is still waiting in
+        // the applet manager, which outlives the kernel. Free it now, while the kernel is here.
+        applet_manager.ReleasePendingProcess();
         // The cheat tick runs on the timing thread and asks the service manager for the
         // controllers: end it while the services still exist. Destroying the engine unschedules
         // the tick and waits for one that is running.
