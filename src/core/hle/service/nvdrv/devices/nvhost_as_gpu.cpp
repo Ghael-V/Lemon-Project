@@ -581,10 +581,15 @@ void nvhost_as_gpu::UnmapLocked(u64 offset) {
 
     if (!mapping->fixed) {
         auto& allocator{mapping->big_page ? *vm.big_page_allocator : *vm.small_page_allocator};
-        u32 page_size_bits{mapping->big_page ? vm.big_page_size_bits : VM::PAGE_SIZE_BITS};
+        const u32 page_size{mapping->big_page ? vm.big_page_size : VM::YUZU_PAGESIZE};
+        const u32 page_size_bits{mapping->big_page ? vm.big_page_size_bits
+                                                   : VM::PAGE_SIZE_BITS};
 
+        // MapBufferEx reserved the size rounded up to whole pages: give all of them back, or a
+        // size that isn't a page multiple loses its last page of address space every time.
         allocator.Free(static_cast<u32>(mapping->offset >> page_size_bits),
-                       static_cast<u32>(mapping->size >> page_size_bits));
+                       static_cast<u32>(Common::AlignUp(mapping->size, page_size) >>
+                                        page_size_bits));
     }
 
     // Sparse mappings shouldn't be fully unmapped, just returned to their sparse state
@@ -619,7 +624,8 @@ bool nvhost_as_gpu::RemapForRestoreLocked(const std::shared_ptr<Mapping>& mappin
         const u32 page_size{mapping->big_page ? vm.big_page_size : VM::YUZU_PAGESIZE};
         const u32 page_size_bits{mapping->big_page ? vm.big_page_size_bits : VM::PAGE_SIZE_BITS};
         allocator.AllocateFixed(static_cast<u32>(mapping->offset >> page_size_bits),
-                                static_cast<u32>(mapping->size >> page_size_bits));
+                                static_cast<u32>(Common::AlignUp(mapping->size, page_size) >>
+                                                 page_size_bits));
         gmmu->Map(mapping->offset, device_address, Common::AlignUp(mapping->size, page_size),
                   static_cast<Tegra::PTEKind>(mapping->kind), mapping->big_page);
     }
