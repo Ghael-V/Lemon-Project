@@ -218,11 +218,16 @@ AppLoader_DeconstructedRomDirectory::LoadResult AppLoader_DeconstructedRomDirect
     }
 
     // Enable direct memory mapping in case of NCE.
+    // The memory outlives the program, so a previous NCE program may have left it direct
+    // mapped: without NCE every mapping would then fail (mmap EINVAL) and leak.
     const u64 fastmem_base = [&]() -> size_t {
+        auto& buffer = system.DeviceMemory().buffer;
         if (is_application && Settings::IsNceEnabled()) {
-            auto& buffer = system.DeviceMemory().buffer;
             buffer.EnableDirectMappedAddress();
             return reinterpret_cast<u64>(buffer.VirtualBasePointer());
+        }
+        if (is_application) {
+            buffer.DisableDirectMappedAddress();
         }
         return 0;
     }();
