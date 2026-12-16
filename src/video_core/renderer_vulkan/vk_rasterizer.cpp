@@ -1010,6 +1010,11 @@ void RasterizerVulkan::ReleaseFences(bool force) {
     fence_manager.WaitPendingFences(force);
 }
 
+void RasterizerVulkan::OnCommandListEnd() {
+    // A guest may end the command list and poll counter reports that had no fence after them.
+    query_cache.FenceUnfencedReports();
+}
+
 void RasterizerVulkan::FlushAndInvalidateRegion(DAddr addr, u64 size,
                                                 VideoCommon::CacheType which) {
     if (Settings::IsGPULevelExtreme()) {

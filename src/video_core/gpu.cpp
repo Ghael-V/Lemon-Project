@@ -126,6 +126,7 @@ struct GPU::Impl {
 
     /// Signal the ending of command list.
     void OnCommandListEnd() {
+        rasterizer->OnCommandListEnd();
         rasterizer->ReleaseFences(false);
         Settings::UpdateGPUAccuracy();
     }
