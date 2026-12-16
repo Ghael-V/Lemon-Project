@@ -1472,18 +1472,23 @@ void TextureCache<P>::TickAsyncDecode() {
     auto i = async_decodes.begin();
     while (i != async_decodes.end()) {
         auto* async_decode = i->get();
-        std::unique_lock lock{async_decode->mutex};
-        if (!async_decode->complete) {
-            ++i;
-            continue;
+        {
+            std::unique_lock lock{async_decode->mutex};
+            if (!async_decode->complete) {
+                ++i;
+                continue;
+            }
+            if (!async_decode->cancelled) {
+                Image& image = slot_images[async_decode->image_id];
+                auto staging = runtime.UploadStagingBuffer(MapSizeBytes(image));
+                std::memcpy(staging.mapped_span.data(), async_decode->decoded_data.data(),
+                            async_decode->decoded_data.size());
+                image.UploadMemory(staging, async_decode->copies);
+                image.flags &= ~ImageFlagBits::IsDecoding;
+                has_uploads = true;
+            }
         }
-        Image& image = slot_images[async_decode->image_id];
-        auto staging = runtime.UploadStagingBuffer(MapSizeBytes(image));
-        std::memcpy(staging.mapped_span.data(), async_decode->decoded_data.data(),
-                    async_decode->decoded_data.size());
-        image.UploadMemory(staging, async_decode->copies);
-        image.flags &= ~ImageFlagBits::IsDecoding;
-        has_uploads = true;
+        // The context owns the mutex: only free it once the lock above is released.
         i = async_decodes.erase(i);
     }
     if (has_uploads) {
@@ -2345,6 +2350,14 @@ void TextureCache<P>::DeleteImage(ImageId image_id, bool immediate_delete) {
                 download.deleted = true;
                 download.deleted_size_bytes = image.unswizzled_size_bytes;
             }
+        }
+    }
+    // A CPU decode still running for it must not upload into the slot once it completes: the slot
+    // is freed here and may hold a new image by then. The worker still writes into the context, so
+    // it stays queued until complete and TickAsyncDecode drops it.
+    for (const auto& async_decode : async_decodes) {
+        if (async_decode->image_id == image_id) {
+            async_decode->cancelled = true;
         }
     }
     if (image.HasScaled()) {

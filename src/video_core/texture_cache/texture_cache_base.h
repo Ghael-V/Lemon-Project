@@ -61,6 +61,9 @@ struct AsyncDecodeContext {
     boost::container::small_vector<BufferImageCopy, 16> copies;
     std::mutex mutex;
     std::atomic_bool complete;
+    /// Set (on the GPU thread) when the image was deleted before the decode finished: the
+    /// result is thrown away, as image_id may name a freed slot or a different image by then.
+    bool cancelled{};
 };
 
 using TextureCacheGPUMap = std::unordered_map<u64, std::vector<ImageId>, Common::IdentityHash<u64>>;
