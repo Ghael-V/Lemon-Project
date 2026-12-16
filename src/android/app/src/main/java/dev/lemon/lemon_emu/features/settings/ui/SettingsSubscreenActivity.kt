@@ -58,14 +58,15 @@ class SettingsSubscreenActivity : AppCompatActivity() {
 
         val navHostFragment =
             supportFragmentManager.findFragmentById(R.id.fragment_container) as NavHostFragment
-        if (savedInstanceState == null) {
-            val navController = navHostFragment.navController
-            val navGraph = navController.navInflater.inflate(
-                R.navigation.settings_subscreen_navigation
-            )
-            navGraph.setStartDestination(resolveStartDestination())
-            navController.setGraph(navGraph, createStartDestinationArgs())
-        }
+        // Set the graph on every start: it was set from code, so the NavController does not
+        // keep it across a recreated activity, and without it every navigate() throws
+        // "No current destination found". The restored back stack is kept.
+        val navController = navHostFragment.navController
+        val navGraph = navController.navInflater.inflate(
+            R.navigation.settings_subscreen_navigation
+        )
+        navGraph.setStartDestination(resolveStartDestination())
+        navController.setGraph(navGraph, createStartDestinationArgs())
 
         WindowCompat.setDecorFitsSystemWindows(window, false)
 

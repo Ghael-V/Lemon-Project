@@ -1232,6 +1232,31 @@ void Module::Interface::StoreSaveDataThumbnailSystem(HLERequestContext& ctx) {
     StoreSaveDataThumbnail(ctx, uuid, tid);
 }
 
+void Module::Interface::LoadSaveDataThumbnailSystem(HLERequestContext& ctx) {
+    IPC::RequestParser rp{ctx};
+    const auto uuid = rp.PopRaw<Common::UUID>();
+    const auto tid = rp.Pop<u64_le>();
+
+    LOG_DEBUG(Service_ACC, "called, uuid=0x{}, tid={:016X}", uuid.RawString(), tid);
+
+    if (tid == 0 || uuid.IsInvalid()) {
+        IPC::ResponseBuilder rb{ctx, 2};
+        rb.Push(tid == 0 ? Account::ResultInvalidApplication : Account::ResultInvalidUserId);
+        return;
+    }
+
+    // Thumbnails are not kept (StoreSaveDataThumbnail accepts and drops them), so hand back a
+    // blank one. Leaving the call unanswered made games abort with 2010-0212.
+    const std::size_t size = std::min<std::size_t>(ctx.GetWriteBufferSize(), THUMBNAIL_SIZE);
+    if (size > 0) {
+        ctx.WriteBuffer(std::vector<u8>(size));
+    }
+
+    IPC::ResponseBuilder rb{ctx, 3};
+    rb.Push(ResultSuccess);
+    rb.Push(static_cast<u32>(size));
+}
+
 void Module::Interface::GetPinCodeLength(HLERequestContext& ctx) {
     LOG_WARNING(Service_ACC, "(STUBBED) called");
 
@@ -1366,7 +1391,7 @@ public:
             {106, nullptr, "GetProfileSyncNotifier"},
             {110, &ACC_SU::StoreSaveDataThumbnailSystem, "StoreSaveDataThumbnail"},
             {111, nullptr, "ClearSaveDataThumbnail"},
-            {112, nullptr, "LoadSaveDataThumbnail"},
+            {112, &ACC_SU::LoadSaveDataThumbnailSystem, "LoadSaveDataThumbnail"},
             {113, nullptr, "GetSaveDataThumbnailExistence"},
             {120, nullptr, "ListOpenUsersInApplication"},
             {130, nullptr, "ActivateOpenContextRetention"},

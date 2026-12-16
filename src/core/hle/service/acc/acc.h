@@ -48,6 +48,7 @@ public:
         void StoreSaveDataThumbnailApplication(HLERequestContext& ctx);
         void GetBaasAccountManagerForSystemService(HLERequestContext& ctx);
         void StoreSaveDataThumbnailSystem(HLERequestContext& ctx);
+        void LoadSaveDataThumbnailSystem(HLERequestContext& ctx);
         void GetPinCodeLength(HLERequestContext& ctx);
 
     private:
