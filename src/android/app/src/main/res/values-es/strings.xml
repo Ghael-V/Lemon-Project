@@ -1085,6 +1085,11 @@
     <string name="online_appear_offline_hint">Tus amigos te ven desconectado.</string>
     <string name="online_hide_game">Ocultar a qué juego</string>
     <string name="online_hide_game_hint">Tus amigos te ven en línea, pero no el juego.</string>
+    <string name="online_hide_ranking">Ocultarme del ranking de MK8D</string>
+    <string name="online_hide_ranking_hint">El ranking público de Mario Kart 8 Deluxe en lemon-emu.org muestra tu nombre, tu VR y el día de tu última carrera online. Oculto, no apareces y tu VR no se guarda.</string>
+    <string name="online_delete_ranking">Borrar mis datos del ranking</string>
+    <string name="online_delete_ranking_confirm">Se borran tu VR y el día de tu última carrera del ranking de Mario Kart 8 Deluxe, y quedas oculto en él. Tus amigos y tu cuenta se mantienen.</string>
+    <string name="online_ranking_deleted">Tus datos del ranking se han borrado</string>
     <string name="online_blocked">Bloqueados</string>
     <string name="online_blocked_from_lobby">Bloqueado desde el lobby (sin mostrar su código)</string>
     <string name="online_unblock">Desbloquear</string>

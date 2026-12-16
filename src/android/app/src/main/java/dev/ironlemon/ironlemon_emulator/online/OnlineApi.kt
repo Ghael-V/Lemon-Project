@@ -126,10 +126,11 @@ class OnlineApi(private val baseUrl: String, private val auth: OnlineIdentity.Id
     /** The privacy switches as the service has them: appear_offline and hide_game. */
     fun getMe(): JSONObject = send("GET", "/me", null)
 
-    fun setPrivacy(appearOffline: Boolean? = null, hideGame: Boolean? = null) {
+    fun setPrivacy(appearOffline: Boolean? = null, hideGame: Boolean? = null, hideRanking: Boolean? = null) {
         val body = JSONObject()
         appearOffline?.let { body.put("appear_offline", it) }
         hideGame?.let { body.put("hide_game", it) }
+        hideRanking?.let { body.put("hide_leaderboard", it) }
         send("PATCH", "/me", body)
     }
 
@@ -253,6 +254,11 @@ class OnlineApi(private val baseUrl: String, private val auth: OnlineIdentity.Id
         send("POST", "/rooms/$roomId/ticket", JSONObject()).toTicket()
 
     /** Erases the identity, its friends and blocks, and closes the rooms it created. */
+    /** Drops our VR from the public MK8D leaderboard; the service keeps us hidden from it afterwards. */
+    fun deleteLeaderboardData() {
+        send("DELETE", "/me/leaderboard", null)
+    }
+
     fun deleteMe() {
         send("DELETE", "/me", null)
     }
