@@ -12,6 +12,7 @@
 #include "shader_recompiler/frontend/ir/basic_block.h"
 #include "shader_recompiler/frontend/ir/ir_emitter.h"
 #include "shader_recompiler/frontend/ir/post_order.h"
+#include "shader_recompiler/frontend/maxwell/decode.h"
 #include "shader_recompiler/frontend/maxwell/structured_control_flow.h"
 #include "shader_recompiler/frontend/maxwell/translate/translate.h"
 #include "shader_recompiler/frontend/maxwell/translate_program.h"
@@ -273,6 +274,66 @@ void LowerGeometryPassthrough(const IR::Program& program, const HostTranslateInf
     }
 }
 
+bool ReadsDirectCbeWriteAddress(Environment& env, Flow::CFG& cfg) {
+    constexpr u64 SR_DIRECTCBEWRITEADDRESSLOW{21};
+    for (const Flow::Function& function : cfg.Functions()) {
+        for (const Flow::Block& block : function.blocks) {
+            for (Location pc = block.begin; pc != block.end; ++pc) {
+                const u64 insn{env.ReadInstruction(pc.Offset())};
+                const u64 special_register{(insn >> 20) & 0xff};
+                if (Decode(insn) == Opcode::S2R &&
+                    special_register == SR_DIRECTCBEWRITEADDRESSLOW) {
+                    return true;
+                }
+            }
+        }
+    }
+    return false;
+}
+
+std::vector<IR::Attribute> MappedAttributes(const ProgramHeader& sph, bool output) {
+    const u8 systemb{output ? sph.vtg.omap_systemb.raw : sph.vtg.imap_systemb.raw};
+    std::vector<IR::Attribute> attributes;
+    for (size_t element = 0; element < 4; ++element) {
+        if (((systemb >> (4 + element)) & 1) != 0) {
+            attributes.push_back(IR::Attribute::PositionX + element);
+        }
+    }
+    for (size_t index = 0; index < IR::NUM_GENERICS; ++index) {
+        const std::array<bool, 4> mask{output ? sph.vtg.OutputGeneric(index)
+                                              : sph.vtg.InputGeneric(index)};
+        for (size_t element = 0; element < 4; ++element) {
+            if (mask[element]) {
+                attributes.push_back(IR::Attribute::Generic0X + index * 4 + element);
+            }
+        }
+    }
+    return attributes;
+}
+
+// Some tessellation control shaders read SR_DIRECTCBEWRITEADDRESS and store their per-vertex
+// outputs with STG straight into the CBE, the on-chip buffer the evaluation shader reads. Only
+// the tessellation levels go through attributes. The host has no CBE, so assume such a shader
+// passes its control points on unchanged: each invocation copies its input vertex to its output,
+// linking the n-th enabled input component of the header's imap to the n-th one of the omap.
+void LowerDirectCbeWrites(const IR::Program& program, const ProgramHeader& sph) {
+    const std::vector<IR::Attribute> inputs{MappedAttributes(sph, false)};
+    const std::vector<IR::Attribute> outputs{MappedAttributes(sph, true)};
+    const size_t count{std::min(inputs.size(), outputs.size())};
+    for (IR::Block* const block : program.blocks) {
+        for (IR::Inst& inst : block->Instructions()) {
+            if (inst.GetOpcode() != IR::Opcode::Epilogue) {
+                continue;
+            }
+            IR::IREmitter ir{*block, IR::Block::InstructionList::s_iterator_to(inst)};
+            const IR::U32 vertex{ir.InvocationId()};
+            for (size_t i = 0; i < count; ++i) {
+                ir.SetAttribute(outputs[i], ir.GetAttribute(inputs[i], vertex), ir.Imm32(0));
+            }
+        }
+    }
+}
+
 } // Anonymous namespace
 
 IR::Program TranslateProgram(ObjectPool<IR::Inst>& inst_pool, ObjectPool<IR::Block>& block_pool,
@@ -287,6 +348,9 @@ IR::Program TranslateProgram(ObjectPool<IR::Inst>& inst_pool, ObjectPool<IR::Blo
     case Stage::TessellationControl: {
         const ProgramHeader& sph{env.SPH()};
         program.invocations = sph.common2.threads_per_input_primitive;
+        if (ReadsDirectCbeWriteAddress(env, cfg)) {
+            LowerDirectCbeWrites(program, sph);
+        }
         break;
     }
     case Stage::Geometry: {
