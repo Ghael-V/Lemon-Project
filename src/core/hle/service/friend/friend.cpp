@@ -174,8 +174,7 @@ private:
 
     // A friend's presence as nn::friends hands it to the game.
     struct FriendPresence {
-        u64 last_application_id;
-        u64 presence_group_id;
+        Common::UUID uid; // a user id, not the friend's game: the game is told by the group flag
         s64 last_update_time;
         s32 status; // 0 offline, 1 online, 2 in online play
         u8 is_same_presence_group_application;
@@ -250,10 +249,8 @@ private:
         // A friend in the same game counts as in online play: MK8D lists only friends whose
         // presence is in its own presence group, then asks the game server where they play.
         out.presence.status = !f.online ? 0 : f.same_game ? 2 : 1;
+        out.presence.uid = owner;
         if (f.same_game) {
-            const u64 program_id = system.GetApplicationProcessProgramID();
-            out.presence.last_application_id = program_id;
-            out.presence.presence_group_id = program_id;
             out.presence.is_same_presence_group_application = 1;
         }
         out.presence.last_update_time =
