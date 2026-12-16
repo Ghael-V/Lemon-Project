@@ -365,11 +365,14 @@ object OnlineSession {
 
     /** Called when a game starts (with its title) and when it stops (nulls). */
     fun setPlaying(titleId: String?, titleName: String?) {
+        // Resuming the same game keeps what it shares with friends; another game starts afresh.
+        if (titleId != playingTitleId || titleId == null) {
+            ownPresenceData = ""
+            presenceDataWatch?.cancel()
+            presenceDataWatch = if (titleId != null) watchPresenceData() else null
+        }
         playingTitleId = titleId
         playingTitleName = titleName
-        ownPresenceData = ""
-        presenceDataWatch?.cancel()
-        presenceDataWatch = if (titleId != null) watchPresenceData() else null
         // The app with a game running is the one friends should see.
         if (titleId != null) presence?.resume()
         sendPresence()
