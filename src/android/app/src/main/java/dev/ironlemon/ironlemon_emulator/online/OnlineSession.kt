@@ -10,6 +10,7 @@ import android.os.Looper
 import android.widget.Toast
 import androidx.core.content.edit
 import dev.ironlemon.ironlemon_emulator.BuildConfig
+import dev.ironlemon.ironlemon_emulator.NativeLibrary
 import dev.ironlemon.ironlemon_emulator.R
 import dev.ironlemon.ironlemon_emulator.YuzuApplication
 import dev.ironlemon.ironlemon_emulator.utils.Log
@@ -73,6 +74,7 @@ object OnlineSession {
     /** The live service (its name says staging, but it is the one players use). */
     private const val DEFAULT_SERVER = "https://online-staging.lemon-emu.org/v1"
     private const val MAX_NICKNAME_BYTES = 24
+    private const val MAX_PROFILE_NAME_BYTES = 32
     private const val MAX_IDENTITY_ATTEMPTS = 5
 
     private val _room = MutableStateFlow<Room?>(null)
@@ -120,6 +122,9 @@ object OnlineSession {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val nicknameChanges = MutableStateFlow<String?>(null)
 
+    /** Changes each time [syncNickname] finds a new profile name. */
+    val nicknameUpdates: StateFlow<String?> = nicknameChanges
+
     // How we got in, kept only in memory so a refused ticket can be replaced once.
     private var joinCode: String? = null
     private var joinPassword: String? = null
@@ -138,12 +143,73 @@ object OnlineSession {
         }
         set(value) = prefs.edit { putString(PREF_SERVER, value.trim()) }
 
-    var nickname: String
-        get() = prefs.getString(PREF_NICKNAME, null) ?: Build.MODEL.orEmpty().ifBlank { "Player" }
-        set(value) {
-            prefs.edit { putString(PREF_NICKNAME, value) }
-            nicknameChanges.value = value
+    /**
+     * The name friends and rooms see: the console profile's, the one games show, so there is one
+     * name to keep. The last one the service got is the fallback while it can't be read.
+     */
+    val nickname: String
+        get() = profileName() ?: prefs.getString(PREF_NICKNAME, null)
+            ?: Build.MODEL.orEmpty().ifBlank { "Player" }
+
+    private fun profileName(): String? = runCatching {
+        NativeLibrary.getActiveProfileName()
+    }.getOrNull()?.trim()?.ifEmpty { null }
+
+    /** Renames the console profile (at most 32 bytes, as the console keeps it) and tells the service. */
+    fun renameProfile(name: String) {
+        val clean = cutToBytes(name.filter { !it.isISOControl() }.trim(), MAX_PROFILE_NAME_BYTES)
+        if (clean.isEmpty()) return
+        if (runCatching { NativeLibrary.setActiveProfileName(clean) }.getOrDefault(false)) {
+            syncNickname()
         }
+    }
+
+    private fun cutToBytes(text: String, max: Int): String {
+        val out = StringBuilder()
+        var bytes = 0
+        var i = 0
+        while (i < text.length) {
+            val cp = text.codePointAt(i)
+            val size = String(Character.toChars(cp)).toByteArray(Charsets.UTF_8).size
+            if (bytes + size > max) break
+            out.appendCodePoint(cp)
+            bytes += size
+            i += Character.charCount(cp)
+        }
+        return out.toString()
+    }
+
+    /**
+     * Tells the service when the profile's name is not the one it has: on start, and after the
+     * profile is renamed.
+     */
+    fun syncNickname() {
+        val name = profileName() ?: return
+        if (name == prefs.getString(PREF_NICKNAME, null)) return
+        prefs.edit { putString(PREF_NICKNAME, name) }
+        nicknameChanges.value = name
+    }
+
+    /** The Lemon NEX account, kept in memory only: the token is a credential. */
+    @Volatile
+    private var nexAccount: NexToken? = null
+
+    /**
+     * The Lemon NEX account for a game about to boot, or null when Lemon Online is off or the
+     * service can't give one. Blocking: call it off the UI thread. A token with under an hour
+     * left is replaced, as the protocol asks.
+     */
+    fun nexSession(): NexToken? {
+        // From the prefs: a game opened from a shortcut runs before anything starts this session.
+        if (!prefs.getBoolean(PREF_ENABLED, false) || storedIdentity() == null) return null
+        nexAccount?.let { if (it.expiresAt - System.currentTimeMillis() / 1000 > 3600) return it }
+        return try {
+            authed { it.nexToken() }.also { nexAccount = it }
+        } catch (e: OnlineException) {
+            Log.warning("[Online] no Lemon NEX account: ${e.code} (${e.httpStatus})")
+            null
+        }
+    }
 
     /** The 12-digit friend code once Lemon Online is on. */
     val friendCode: String?
@@ -194,6 +260,7 @@ object OnlineSession {
                 }
             }
         }
+        syncNickname()
     }
 
     fun clearNotice() {
@@ -201,9 +268,9 @@ object OnlineSession {
     }
 
     /** The consent screen's button: work out the identity and register it with the service. */
-    fun enable(name: String) {
+    fun enable() {
         if (_busy.value) return
-        prefs.edit { putString(PREF_NICKNAME, name) }
+        prefs.edit { putString(PREF_NICKNAME, nickname) }
         _busy.value = true
         _notice.value = null
         thread(name = "OnlineEnable") {
@@ -254,6 +321,7 @@ object OnlineSession {
         presence?.close()
         presence = null
         _friends.value = FriendLists()
+        nexAccount = null
         // The attempt number stays: the codes before it belong to other devices.
         prefs.edit {
             remove(PREF_ENABLED)

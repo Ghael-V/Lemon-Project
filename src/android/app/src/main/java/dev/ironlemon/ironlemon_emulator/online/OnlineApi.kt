@@ -70,6 +70,9 @@ data class OnlineInvite(
     val titleId: String = ""
 )
 
+/** Lemon NEX account: [expiresAt] in Unix seconds. */
+class NexToken(val pid: Long, val token: String, val expiresAt: Long)
+
 /**
  * An error the service answered with ({"error":{"code":...}}), or "network" when it couldn't be reached.
  * [roomId] is the room the error is about when the service names one (409 too_many_public_rooms: our own).
@@ -103,6 +106,15 @@ class OnlineApi(private val baseUrl: String, private val auth: OnlineIdentity.Id
 
     fun updateNickname(nickname: String) {
         send("PATCH", "/me", JSONObject().put("nickname", nickname))
+    }
+
+    /**
+     * This player's account on Lemon NEX, the games' own online modes: the PID and a token that
+     * lasts a day. Both are credentials: never log them.
+     */
+    fun nexToken(): NexToken {
+        val json = send("POST", "/nex/token", JSONObject())
+        return NexToken(json.getLong("pid"), json.getString("token"), json.getLong("expires_at"))
     }
 
     /** The privacy switches as the service has them: appear_offline and hide_game. */

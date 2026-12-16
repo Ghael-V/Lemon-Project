@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include <algorithm>
+#include <cstring>
+#include <optional>
 #include <chrono>
 #include <random>
 #include <unordered_map>
@@ -2058,6 +2060,45 @@ void Java_dev_ironlemon_ironlemon_1emulator_NativeLibrary_setLemonNexSession(JNI
 
 void Java_dev_ironlemon_ironlemon_1emulator_NativeLibrary_clearLemonNexSession(JNIEnv* env, jobject obj) {
     Common::LemonNex::ClearSession();
+}
+
+// The console profile the games run with (Settings: current_user): its name is the player's
+// name online too.
+static std::optional<Common::UUID> ActiveProfile(Service::Account::ProfileManager& manager) {
+    return manager.GetUser(static_cast<std::size_t>(Settings::values.current_user.GetValue()));
+}
+
+jstring Java_dev_ironlemon_ironlemon_1emulator_NativeLibrary_getActiveProfileName(JNIEnv* env,
+                                                                                jobject obj) {
+    auto& manager = EmulationSession::GetInstance().System().GetProfileManager();
+    Service::Account::ProfileBase profile{};
+    const auto uuid = ActiveProfile(manager);
+    if (!uuid || !manager.GetProfileBase(*uuid, profile)) {
+        return nullptr;
+    }
+    return Common::Android::ToJString(
+        env, Common::StringFromFixedZeroTerminatedBuffer(
+                 reinterpret_cast<const char*>(profile.username.data()), profile.username.size()));
+}
+
+jboolean Java_dev_ironlemon_ironlemon_1emulator_NativeLibrary_setActiveProfileName(JNIEnv* env,
+                                                                                 jobject obj,
+                                                                                 jstring jname) {
+    const std::string name = Common::Android::GetJString(env, jname);
+    auto& manager = EmulationSession::GetInstance().System().GetProfileManager();
+    Service::Account::ProfileBase profile{};
+    const auto uuid = ActiveProfile(manager);
+    if (name.empty() || !uuid || !manager.GetProfileBase(*uuid, profile)) {
+        return false;
+    }
+    // The frontend cuts the name to the console's 32 bytes on a character boundary.
+    profile.username.fill(0);
+    std::memcpy(profile.username.data(), name.data(), std::min(name.size(), profile.username.size()));
+    if (!manager.SetProfileBase(*uuid, profile)) {
+        return false;
+    }
+    manager.WriteUserSaveFile();
+    return true;
 }
 
 } // extern "C"

@@ -22,7 +22,7 @@ struct Session {
     std::string token; ///< Our NEX session token, carried in the id token's "lnex" claim.
 };
 
-/// True when the user turned Lemon NEX on.
+/// True while the frontend has handed over a session: the game then plays online on our servers.
 bool IsEnabled();
 
 /// Set by the frontend before a game boots; a session without a PID or a token is dropped.

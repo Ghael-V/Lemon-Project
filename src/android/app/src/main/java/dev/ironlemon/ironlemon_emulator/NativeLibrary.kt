@@ -140,6 +140,12 @@ object NativeLibrary {
 
     external fun clearLemonNexSession()
 
+    /** The name of the console profile games run with; null while it can't be read. */
+    external fun getActiveProfileName(): String?
+
+    /** Renames that profile (at most 32 bytes of UTF-8) and saves it. */
+    external fun setActiveProfileName(name: String): Boolean
+
     // Surface Handling
     external fun surfaceChanged(surf: Surface?)
 

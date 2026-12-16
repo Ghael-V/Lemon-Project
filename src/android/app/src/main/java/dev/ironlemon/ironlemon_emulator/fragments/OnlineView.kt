@@ -52,9 +52,9 @@ internal fun Fragment.onlineView(inGame: Boolean = false, onBack: () -> Unit): C
             onJoin = { code, password -> OnlineSession.join(code, password.ifEmpty { null }) },
             onLeave = { OnlineSession.leave() },
             onCopyCode = { copyRoomCode(it) },
-            onNickname = { OnlineSession.nickname = it },
+            onRenameProfile = { OnlineSession.renameProfile(it) },
             onServer = { OnlineSession.serverUrl = it },
-            onEnable = { OnlineSession.enable(it) },
+            onEnable = { OnlineSession.enable() },
             onDeleteData = { OnlineSession.deleteData() },
             onPrivacyPolicy = {
                 startActivity(
@@ -91,6 +91,8 @@ internal fun Fragment.onlineView(inGame: Boolean = false, onBack: () -> Unit): C
             val privacy by OnlineSession.privacy.collectAsState()
             val invites by OnlineSession.invites.collectAsState()
             val lobby by OnlineSession.lobby.collectAsState()
+            // Read so a rename shows up here.
+            val nicknameUpdate by OnlineSession.nicknameUpdates.collectAsState()
             ModernOnlineScreen(
                 OnlineUiState(
                     room = room,
@@ -98,7 +100,7 @@ internal fun Fragment.onlineView(inGame: Boolean = false, onBack: () -> Unit): C
                     members = members,
                     busy = busy,
                     notice = notice,
-                    nickname = OnlineSession.nickname,
+                    nickname = nicknameUpdate.let { OnlineSession.nickname },
                     server = OnlineSession.serverUrl,
                     enabled = enabled,
                     friendCode = OnlineSession.friendCode,

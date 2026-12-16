@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include <algorithm>
+#include <atomic>
 #include <cctype>
 #include <map>
 #include <mutex>
@@ -13,8 +14,13 @@ namespace Common::LemonNex {
 
 namespace {
 
+// Where Lemon NEX lives. The settings can point a developer build somewhere else.
+constexpr const char* DefaultServerIp = "51.210.86.231";
+constexpr const char* DefaultNatIp = "159.173.142.58";
+
 std::mutex g_mutex;
 std::optional<Session> g_session;
+std::atomic_bool g_active{false};
 std::map<std::string, std::string> g_hosts_by_address;
 
 std::string Lowercase(std::string_view text) {
@@ -33,31 +39,31 @@ bool UnderNintendoNet(std::string_view host) {
            host[host.size() - domain.size() - 1] == '.';
 }
 
-std::optional<std::string> NonEmpty(std::string value) {
-    if (value.empty()) {
-        return std::nullopt;
-    }
-    return value;
+std::string OrDefault(std::string value, const char* fallback) {
+    return value.empty() ? std::string{fallback} : value;
 }
 
 } // Anonymous namespace
 
 bool IsEnabled() {
-    return Settings::values.lemon_nex_enabled.GetValue();
+    return g_active.load(std::memory_order_relaxed);
 }
 
 void SetSession(Session session) {
     std::scoped_lock lock{g_mutex};
     if (session.pid == 0 || session.token.empty()) {
         g_session.reset();
+        g_active = false;
         return;
     }
     g_session = std::move(session);
+    g_active = true;
 }
 
 void ClearSession() {
     std::scoped_lock lock{g_mutex};
     g_session.reset();
+    g_active = false;
 }
 
 std::optional<Session> GetSession() {
@@ -75,9 +81,9 @@ std::optional<std::string> RedirectFor(std::string_view host_in) {
     }
     // The game's NAT check needs a second responder on another address.
     if (host.starts_with("nncs2-")) {
-        return NonEmpty(Settings::values.lemon_nex_nat_ip.GetValue());
+        return OrDefault(Settings::values.lemon_nex_nat_ip.GetValue(), DefaultNatIp);
     }
-    return NonEmpty(Settings::values.lemon_nex_server_ip.GetValue());
+    return OrDefault(Settings::values.lemon_nex_server_ip.GetValue(), DefaultServerIp);
 }
 
 std::string ExpandNsdHost(std::string host) {
