@@ -37,7 +37,10 @@ void TranslatorVisitor::ISBERD(u64 insn) {
         throw NotImplementedException("SKEW");
     }
     if (isberd.o != 0) {
-        throw NotImplementedException("O");
+        // With .O the result is the entry index itself, which later attribute loads take as
+        // their vertex. There is nothing to read from memory.
+        X(isberd.dest_reg, X(isberd.src_reg));
+        return;
     }
     if (isberd.mode != Mode::Default) {
         throw NotImplementedException("Mode {}", isberd.mode.Value());

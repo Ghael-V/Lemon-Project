@@ -157,6 +157,11 @@ enum class SpecialRegister : u64 {
         return ir.SubgroupGeMask();
     case SpecialRegister::SR_Y_DIRECTION:
         return ir.BitCast<IR::U32>(ir.YDirection());
+    case SpecialRegister::SR_DIRECTCBEWRITEADDRESSLOW:
+    case SpecialRegister::SR_DIRECTCBEWRITEADDRESSHIGH:
+        // There is no CBE on the host. Tessellation control shaders that read this address are
+        // turned into a passthrough in TranslateProgram, so their stores through it are unused.
+        return ir.Imm32(0);
     case SpecialRegister::SR_AFFINITY:
         LOG_WARNING(Shader, "(STUBBED) SR_AFFINITY");
         return ir.Imm32(0); // This is the default value hardware returns.
