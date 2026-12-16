@@ -1619,9 +1619,9 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
     <string name="online_hide_game">Hide what I play</string>
     <string name="online_hide_game_hint">Your friends see you online, but not the game.</string>
     <string name="online_hide_ranking">Hide me from the MK8D leaderboard</string>
-    <string name="online_hide_ranking_hint">The public Mario Kart 8 Deluxe leaderboard on lemon-emu.org shows your name, your VR and the day of your last online race. Hidden, you are not listed and your VR is not kept.</string>
+    <string name="online_hide_ranking_hint">The public Mario Kart 8 Deluxe leaderboard on lemon-emu.org shows your name, your VR and the last day your game reported it (when you search for a worldwide race). Hidden, you are not listed and your VR is not kept.</string>
     <string name="online_delete_ranking">Delete my leaderboard data</string>
-    <string name="online_delete_ranking_confirm">This deletes your VR and the day of your last race from the Mario Kart 8 Deluxe leaderboard, and keeps you hidden from it. Your friends and your account stay.</string>
+    <string name="online_delete_ranking_confirm">This deletes your VR and the day it was reported from the Mario Kart 8 Deluxe leaderboard, and keeps you hidden from it. Your friends and your account stay.</string>
     <string name="online_ranking_deleted">Your leaderboard data is deleted</string>
     <string name="online_blocked">Blocked</string>
     <string name="online_blocked_from_lobby">Blocked from the lobby (their code is not shown)</string>
