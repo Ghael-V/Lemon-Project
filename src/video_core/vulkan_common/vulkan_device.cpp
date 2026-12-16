@@ -717,6 +717,16 @@ Device::Device(VkInstance instance_, vk::PhysicalDevice physical_, VkSurfaceKHR 
     if (is_turnip) {
         LOG_WARNING(Render_Vulkan, "Turnip requires higher-than-reported binding limits");
         properties.properties.limits.maxVertexInputBindings = 32;
+
+        // Some Turnip builds report 64 KiB of compute shared memory, more than Adreno backs.
+        // Shaders that ask for more than 32 KiB keep it in a storage buffer instead.
+        constexpr u32 adreno_shared_memory = 32_KiB;
+        auto& max_shared_memory = properties.properties.limits.maxComputeSharedMemorySize;
+        if (max_shared_memory > adreno_shared_memory) {
+            LOG_WARNING(Render_Vulkan, "Turnip reports {} bytes of shared memory, using {}",
+                        max_shared_memory, adreno_shared_memory);
+            max_shared_memory = adreno_shared_memory;
+        }
     }
 
     if (!extensions.extended_dynamic_state && extensions.extended_dynamic_state2) {
