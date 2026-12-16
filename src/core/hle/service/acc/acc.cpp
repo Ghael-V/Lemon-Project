@@ -10,7 +10,6 @@
 #include "common/fs/path_util.h"
 #include "common/logging/log.h"
 #include "common/lemon_nex.h"
-#include "common/nextendo_session.h"
 #include "common/polyfill_ranges.h"
 #include "common/stb.h"
 #include "common/string_util.h"
@@ -29,7 +28,6 @@
 #include "core/hle/service/acc/async_context.h"
 #include "core/hle/service/acc/errors.h"
 #include "core/hle/service/acc/lemon_nex_id_token.h"
-#include "core/hle/service/acc/nextendo_id_token.h"
 #include "core/hle/service/acc/profile_manager.h"
 #include "core/hle/service/cmif_serialization.h"
 #include "core/hle/service/glue/glue_manager.h"
@@ -555,8 +553,6 @@ public:
         std::vector<u8> token;
         if (Common::LemonNex::IsEnabled()) {
             token = LemonNex::GetIdToken();
-        } else if (Common::Nextendo::IsEnabled()) {
-            token = Nextendo::GetIdToken(system);
         }
         LOG_DEBUG(Service_ACC, "called, token_size={}", token.size());
         if (!token.empty()) {
@@ -676,18 +672,15 @@ private:
         rb.Push(false); // TODO: Check when this is supposed to return true and when not
     }
 
-    // With Nextendo Network on, the games log in with the account's PID. Never log it: the
-    // servers treat it as part of the identity.
+    // With Lemon NEX on, the games log in with the session's PID. Never log it: the servers
+    // treat it as part of the identity.
     u64 NetworkServiceAccountId() const {
         if (Common::LemonNex::IsEnabled()) {
-            // Lemon NEX: the session's PID, under the same rule.
             if (const auto id = LemonNex::GetNetworkServiceAccountId()) {
                 return *id;
             }
-            return profile_manager->GetLastOpenedUser().Hash();
         }
-        return Common::Nextendo::IsEnabled() ? Nextendo::GetNetworkServiceAccountId()
-                                             : profile_manager->GetLastOpenedUser().Hash();
+        return profile_manager->GetLastOpenedUser().Hash();
     }
 
     void GetAccountId(HLERequestContext& ctx) {
@@ -707,7 +700,7 @@ private:
     }
 
     void LoadIdTokenCache(HLERequestContext& ctx) {
-        if (Common::LemonNex::IsEnabled() || Common::Nextendo::IsEnabled()) {
+        if (Common::LemonNex::IsEnabled()) {
             ensure_token_id->LoadIdTokenCache(ctx);
             return;
         }
@@ -722,7 +715,7 @@ private:
 
         const u64 account_id = NetworkServiceAccountId();
         std::vector<u8> nas_user_base_for_application(0x68);
-        if (Common::LemonNex::IsEnabled() || Common::Nextendo::IsEnabled()) {
+        if (Common::LemonNex::IsEnabled()) {
             std::memcpy(nas_user_base_for_application.data(), &account_id, sizeof(account_id));
         }
         ctx.WriteBuffer(nas_user_base_for_application, 0);

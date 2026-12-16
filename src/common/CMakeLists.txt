@@ -96,8 +96,6 @@ add_library(common STATIC
     multi_level_page_table.h
     lemon_nex.cpp
     lemon_nex.h
-    nextendo_session.cpp
-    nextendo_session.h
     nvidia_flags.cpp
     nvidia_flags.h
     overflow.h

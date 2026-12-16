@@ -65,7 +65,6 @@ import dev.ironlemon.ironlemon_emulator.ui.modern.showIronLemonDialog
 import java.text.NumberFormat
 import dev.ironlemon.ironlemon_emulator.overlay.model.OverlayControlData
 import dev.ironlemon.ironlemon_emulator.lemonnex.LemonNex
-import dev.ironlemon.ironlemon_emulator.nextendo.NextendoAccount
 import dev.ironlemon.ironlemon_emulator.ui.modern.IronLemonPopupMenu
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.platform.ComposeView
@@ -2278,7 +2277,6 @@ class EmulationFragment : Fragment(), SurfaceHolder.Callback {
             emulationThread.join()
             emulationThread = Thread({
                 Log.debug("[EmulationFragment] Starting emulation thread.")
-                NextendoAccount.prepareForBoot()
                 LemonNex.prepareForBoot()
                 NativeLibrary.run(gamePath, programIndex, false)
             }, "NativeEmulation")
@@ -2334,7 +2332,6 @@ class EmulationFragment : Fragment(), SurfaceHolder.Callback {
                 State.STOPPED -> {
                     emulationThread = Thread({
                         Log.debug("[EmulationFragment] Starting emulation thread.")
-                        NextendoAccount.prepareForBoot()
                         LemonNex.prepareForBoot()
                         BundledDriver.onEmulationStarting()
                         NativeLibrary.run(gamePath, programIndex, true)

@@ -397,8 +397,6 @@ add_library(core STATIC
     hle/service/acc/errors.h
     hle/service/acc/lemon_nex_id_token.cpp
     hle/service/acc/lemon_nex_id_token.h
-    hle/service/acc/nextendo_id_token.cpp
-    hle/service/acc/nextendo_id_token.h
     hle/service/acc/profile_manager.cpp
     hle/service/acc/profile_manager.h
     hle/service/am/am.cpp

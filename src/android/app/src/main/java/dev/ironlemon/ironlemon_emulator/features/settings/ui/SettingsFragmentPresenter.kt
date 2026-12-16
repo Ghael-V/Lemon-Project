@@ -30,7 +30,6 @@ import dev.ironlemon.ironlemon_emulator.features.settings.model.ShortSetting
 import dev.ironlemon.ironlemon_emulator.features.settings.model.StringSetting
 import dev.ironlemon.ironlemon_emulator.features.settings.model.view.*
 import dev.ironlemon.ironlemon_emulator.lemonnex.LemonNex
-import dev.ironlemon.ironlemon_emulator.nextendo.NextendoAccount
 import dev.ironlemon.ironlemon_emulator.utils.InputHandler
 import dev.ironlemon.ironlemon_emulator.utils.NativeConfig
 
@@ -43,7 +42,7 @@ class SettingsFragmentPresenter(
 
     private val context get() = YuzuApplication.appContext
 
-    /** The screen's activity, for settings that open another app (Nextendo sign-in). */
+    /** The screen's activity, for settings that open another app. */
     var activity: android.app.Activity? = null
 
     // Extension for altering settings list based on each setting's properties
@@ -127,7 +126,6 @@ class SettingsFragmentPresenter(
             MenuTag.SECTION_INPUT_PLAYER_EIGHT -> addInputPlayer(sl, 7)
             MenuTag.SECTION_THEME -> addThemeSettings(sl)
             MenuTag.SECTION_DEBUG -> addDebugSettings(sl)
-            MenuTag.SECTION_NEXTENDO -> addNextendoSettings(sl)
             MenuTag.SECTION_LEMON_NEX -> addLemonNexSettings(sl)
         }
         return sl
@@ -167,16 +165,6 @@ class SettingsFragmentPresenter(
                     menuKey = MenuTag.SECTION_DEBUG
                 )
             )
-            if (!NativeConfig.isPerGameConfigLoaded()) {
-                add(
-                    SubmenuSetting(
-                        titleId = R.string.nextendo_network,
-                        descriptionId = R.string.nextendo_network_description,
-                        iconId = R.drawable.ic_multiplayer,
-                        menuKey = MenuTag.SECTION_NEXTENDO
-                    )
-                )
-            }
             if (!NativeConfig.isPerGameConfigLoaded() && LemonNex.devToolsBuild) {
                 add(
                     SubmenuSetting(
@@ -516,63 +504,6 @@ class SettingsFragmentPresenter(
                 descriptionId = R.string.lemon_nex_nat_ip_description
             )
         )
-    }
-
-    private fun addNextendoSettings(sl: ArrayList<SettingsItem>) {
-        sl.apply {
-            add(BooleanSetting.ENABLE_NEXTENDO.key)
-            val username = NextendoAccount.username()
-            when {
-                !NextendoAccount.isAvailable -> add(
-                    RunnableSetting(
-                        titleId = R.string.nextendo_sign_in,
-                        descriptionId = R.string.nextendo_unavailable,
-                        isRunnable = false
-                    ) {}
-                )
-
-                username == null -> add(
-                    RunnableSetting(
-                        titleId = R.string.nextendo_sign_in,
-                        descriptionId = R.string.nextendo_sign_in_description,
-                        isRunnable = activity != null,
-                        iconId = R.drawable.ic_account
-                    ) {
-                        val currentActivity = activity ?: return@RunnableSetting
-                        NextendoAccount.signIn(currentActivity) { error ->
-                            currentActivity.runOnUiThread {
-                                if (error != null) {
-                                    Toast.makeText(
-                                        currentActivity,
-                                        currentActivity.getString(
-                                            R.string.nextendo_sign_in_failed,
-                                            error
-                                        ),
-                                        Toast.LENGTH_LONG
-                                    ).show()
-                                }
-                                loadSettingsList(true)
-                            }
-                        }
-                    }
-                )
-
-                else -> add(
-                    RunnableSetting(
-                        titleId = R.string.nextendo_sign_out,
-                        descriptionString = context.getString(
-                            R.string.nextendo_signed_in_as,
-                            username
-                        ),
-                        isRunnable = !NativeLibrary.isRunning(),
-                        iconId = R.drawable.ic_account
-                    ) {
-                        NextendoAccount.signOut()
-                        loadSettingsList(true)
-                    }
-                )
-            }
-        }
     }
 
     private fun addInputPlayer(sl: ArrayList<SettingsItem>, playerIndex: Int) {
