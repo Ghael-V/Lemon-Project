@@ -265,12 +265,14 @@ static bool LoadNroImpl(Core::System& system, Kernel::KProcess& process,
 #endif
 
     // Enable direct memory mapping in case of NCE.
+    // See deconstructed_rom_directory.cpp: the mode is chosen again for every program.
     const u64 fastmem_base = [&]() -> size_t {
+        auto& buffer = system.DeviceMemory().buffer;
         if (Settings::IsNceEnabled()) {
-            auto& buffer = system.DeviceMemory().buffer;
             buffer.EnableDirectMappedAddress();
             return reinterpret_cast<u64>(buffer.VirtualBasePointer());
         }
+        buffer.DisableDirectMappedAddress();
         return 0;
     }();
 

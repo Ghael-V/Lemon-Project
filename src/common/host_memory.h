@@ -53,6 +53,10 @@ public:
 
     void EnableDirectMappedAddress();
 
+    /// Back to the placeholder mapping after a natively executed (NCE) program. The mode is
+    /// chosen per program load, so a program run without NCE after one run with it maps again.
+    void DisableDirectMappedAddress();
+
     void ClearBackingRegion(size_t physical_offset, size_t length, u32 fill_value);
 
     /**
@@ -93,6 +97,7 @@ public:
 private:
     size_t backing_size{};
     size_t virtual_size{};
+    bool direct_mapped{false};
 
 #if !(defined(__OPENORBIS__) || defined(__managarm__))
     // Low level handler for the platform dependent memory routines
