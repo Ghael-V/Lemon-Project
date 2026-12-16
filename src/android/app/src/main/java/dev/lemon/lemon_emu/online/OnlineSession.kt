@@ -220,10 +220,6 @@ object OnlineSession {
         )
     }
 
-    /** The title of the game running, as [setPlaying] got it. */
-    val playingTitle: String?
-        get() = playingTitleId
-
     /** The 12-digit friend code once Lemon Online is on. */
     val friendCode: String?
         get() = if (_enabled.value) prefs.getString(PREF_CODE, null) else null

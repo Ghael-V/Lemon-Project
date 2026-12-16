@@ -172,6 +172,7 @@ echo "-- building..."
     -Pnightly="$NIGHTLY" \
     -Pexperimental="$EXPERIMENTAL" \
     -PfastDev="${FAST:-false}" \
+    -PdevTools="${DEV_TOOLS:-false}" \
     --info
 
 if [ -n "${ANDROID_KEYSTORE_B64}" ]; then

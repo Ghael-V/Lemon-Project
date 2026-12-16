@@ -80,6 +80,14 @@ android {
         versionCode = autoVersion
         // The last Lemon Lite sets it to true.
         buildConfigField("boolean", "LITE", "false")
+        // Developer-only tools (the Lemon NEX dev session and server fields) in a local build:
+        // -PdevTools=true, or DEV_TOOLS=true for .ci/android/build.sh. Never set by CI, so no
+        // published build has them.
+        buildConfigField(
+            "boolean",
+            "DEV_TOOLS",
+            (providers.gradleProperty("devTools").orNull?.toBooleanStrictOrNull() ?: false).toString()
+        )
 
         // Where the AI game config asks for suggestions (the Lemon server; it holds the AI key).
         // A test build can point it at a local mock with -PaiConfigUrl=http://...; only then is
