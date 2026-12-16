@@ -186,6 +186,40 @@ object OnlineSession {
         }
     }
 
+    /** True while the running game plays on Lemon NEX: only then does it get the friends. */
+    @Volatile
+    var nexFriendsWanted = false
+
+    /**
+     * Blocking: fetches the friends before a game that plays online boots, then publishes them.
+     */
+    fun loadNexFriends() {
+        nexFriendsWanted = true
+        try {
+            _friends.value = authed { it.friends() }
+        } catch (e: OnlineException) {
+            Log.warning("[Online] friends not loaded for the game: ${e.code} (${e.httpStatus})")
+        }
+        publishNexFriends()
+    }
+
+    /**
+     * Hands the friends with a Lemon NEX PID to the games' friend service, marking those who play
+     * the game running here. Called at boot and whenever the friends or their presence change.
+     */
+    fun publishNexFriends() {
+        val title = playingTitleId
+        val friends = _friends.value.friends.filter { it.nexPid != 0L }
+        NativeLibrary.setLemonNexFriends(
+            friends.map { it.nexPid }.toLongArray(),
+            friends.map { safeNickname(it.nickname) }.toTypedArray(),
+            friends.map { it.state != "offline" }.toBooleanArray(),
+            friends.map {
+                it.state == "playing" && title != null && it.titleId.equals(title, ignoreCase = true)
+            }.toBooleanArray()
+        )
+    }
+
     /** The title of the game running, as [setPlaying] got it. */
     val playingTitle: String?
         get() = playingTitleId
@@ -211,6 +245,10 @@ object OnlineSession {
         if (_enabled.value) openPresence()
         scope.launch {
             OnlineRoom.errors.collect { onConnectionError(it) }
+        }
+        // A running game sees its friends' presence change live.
+        scope.launch {
+            _friends.collect { if (nexFriendsWanted) publishNexFriends() }
         }
         // Cheats follow the room: off while in one that doesn't allow them, back when leaving it.
         scope.launch {
@@ -368,7 +406,9 @@ object OnlineSession {
                         nickname = event.optString("nickname").ifEmpty { it.nickname },
                         state = event.optString("state", "offline"),
                         titleName = event.optString("title_name"),
-                        roomId = event.optString("room_id")
+                        roomId = event.optString("room_id"),
+                        titleId = event.optString("title_id"),
+                        nexPid = event.optLong("nex_pid").takeIf { pid -> pid != 0L } ?: it.nexPid
                     )
                 })
             }

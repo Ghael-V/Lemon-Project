@@ -172,6 +172,14 @@ object NativeLibrary {
 
     external fun clearLemonNexSession()
 
+    /** The friends the games' friend service lists: same length arrays, one entry per friend. */
+    external fun setLemonNexFriends(
+        pids: LongArray,
+        nicknames: Array<String>,
+        online: BooleanArray,
+        sameGame: BooleanArray
+    )
+
     // Surface Handling
     external fun surfaceChanged(surf: Surface?)
 
