@@ -238,6 +238,17 @@ void AppletManager::CreateAndInsertByFrontendAppletParameters(
     m_cv.notify_all();
 }
 
+void AppletManager::ReleasePendingProcess() {
+    std::unique_ptr<Process> unclaimed;
+    {
+        std::scoped_lock lk{m_lock};
+        unclaimed = std::move(m_pending_process);
+        m_pending_parameters = {};
+    }
+    // Destroyed here, outside the lock: this terminates and closes its kernel process.
+    unclaimed.reset();
+}
+
 void AppletManager::RequestExit() {
     std::scoped_lock lk{m_lock};
     if (m_window_system) {

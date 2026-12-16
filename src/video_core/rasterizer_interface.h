@@ -82,6 +82,9 @@ public:
     /// Release all pending fences.
     virtual void ReleaseFences(bool force = true) = 0;
 
+    /// Called at the end of each command list, before its fences are released.
+    virtual void OnCommandListEnd() {}
+
     /// Notify rasterizer that all caches should be flushed to Switch memory
     virtual void FlushAll() = 0;
 

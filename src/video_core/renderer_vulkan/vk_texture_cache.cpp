@@ -696,6 +696,27 @@ struct RangedBarrierRange {
     return VK_FORMAT_R32_UINT;
 }
 
+/// Size in bytes of one texel of a typed storage image format, 0 for Typeless.
+[[nodiscard]] u32 TexelSize(Shader::ImageFormat format) {
+    switch (format) {
+    case Shader::ImageFormat::Typeless:
+        return 0;
+    case Shader::ImageFormat::R8_SINT:
+    case Shader::ImageFormat::R8_UINT:
+        return 1;
+    case Shader::ImageFormat::R16_UINT:
+    case Shader::ImageFormat::R16_SINT:
+        return 2;
+    case Shader::ImageFormat::R32_UINT:
+        return 4;
+    case Shader::ImageFormat::R32G32_UINT:
+        return 8;
+    case Shader::ImageFormat::R32G32B32A32_UINT:
+        return 16;
+    }
+    return 0;
+}
+
 void BlitScale(Scheduler& scheduler, VkImage src_image, VkImage dst_image, const ImageInfo& info,
                VkImageAspectFlags aspect_mask, const Settings::ResolutionScalingInfo& resolution,
                bool up_scaling = true) {
@@ -2299,6 +2320,12 @@ VkImageView ImageView::StorageView(Shader::TextureType texture_type,
         return VK_NULL_HANDLE;
     }
     if (image_format == Shader::ImageFormat::Typeless) {
+        return Handle(texture_type);
+    }
+    if (TexelSize(image_format) != BytesPerBlock(format)) {
+        // The shader declares a texel of another size than the image's (say a 64-bit R32G32_UINT
+        // over a 32-bit A2B10G10R10 image). A typed view of a different texel size isn't view
+        // compatible and some drivers lose the device on it: use the image's own format.
         return Handle(texture_type);
     }
     const bool is_signed{image_format == Shader::ImageFormat::R8_SINT ||

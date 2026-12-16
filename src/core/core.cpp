@@ -443,7 +443,14 @@ struct System::Impl {
         // game, while its services and the kernel are still there for it to close against.
         Core::SaveState::UndoJournal::StopAll();
         kernel.CloseServices();
+        // Closing the services ends their loops, but the functions running them still have to
+        // return on the service threads and destroy what they own (the AM window system holds
+        // the application process, for one). That needs the cores, so stop them afterwards.
+        kernel.WaitForServiceFunctions(std::chrono::seconds{5});
         kernel.ShutdownCores();
+        // If emulation stopped between Load and Run, the application process is still waiting in
+        // the applet manager, which outlives the kernel. Free it now, while the kernel is here.
+        applet_manager.ReleasePendingProcess();
         // The cheat tick runs on the timing thread and asks the service manager for the
         // controllers: end it while the services still exist. Destroying the engine unschedules
         // the tick and waits for one that is running.

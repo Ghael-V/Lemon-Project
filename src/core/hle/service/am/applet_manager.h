@@ -44,6 +44,10 @@ public:
     void RequestExit();
     void OperationModeChanged();
 
+    /// Destroys a process handed over at load that the window system never picked up, because
+    /// emulation stopped before the application started. Must run while the kernel still exists.
+    void ReleasePendingProcess();
+
 public:
     void SetWindowSystem(WindowSystem* window_system);
 

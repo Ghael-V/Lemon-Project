@@ -363,7 +363,12 @@ std::optional<StorageBufferAddr> Track(const IR::Value& value, const Bias* bias)
         }
         return storage_buffer;
     }};
-    return BreadthFirstSearch(value, pred);
+    // A boolean can't carry a buffer address, but walking through it reaches whatever it was
+    // computed from: a select whose condition compares a constant buffer word would offer that
+    // word as the base, and the access would read another buffer. Skip every 1-bit value
+    // (comparisons, select conditions, flags); a select's data operands are still searched.
+    const auto follow{[](const IR::Value& arg) { return arg.Type() != IR::Type::U1; }};
+    return BreadthFirstSearch(value, pred, follow);
 }
 
 /// Collects the storage buffer used by a global memory instruction and the instruction itself

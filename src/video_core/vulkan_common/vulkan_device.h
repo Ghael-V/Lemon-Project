@@ -3,6 +3,7 @@
 
 #pragma once
 
+#include <array>
 #include <set>
 #include <span>
 #include <string>
@@ -309,6 +310,12 @@ public:
     /// Returns the maximum size for shared memory.
     u32 GetMaxComputeSharedMemorySize() const {
         return properties.properties.limits.maxComputeSharedMemorySize;
+    }
+
+    /// Returns the largest group count a compute dispatch accepts in each dimension.
+    std::array<u32, 3> GetMaxComputeWorkGroupCount() const {
+        const auto& limit = properties.properties.limits.maxComputeWorkGroupCount;
+        return {limit[0], limit[1], limit[2]};
     }
 
     /// Returns float control properties of the device.

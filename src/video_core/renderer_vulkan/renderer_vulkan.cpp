@@ -297,6 +297,11 @@ void RendererVulkan::RenderAppletCaptureLayer(
 
     blit_applet.DrawToFrame(rasterizer, &applet_frame, framebuffers, VideoCore::Capture::Layout, 1,
                             CaptureFormat);
+
+    // That draw went into the game's command buffer with its own pipeline. When nothing is
+    // presented after it (window hidden) no flush follows, so forget the bound state here or the
+    // next game draw could skip binding its pipeline.
+    scheduler.InvalidateState();
 }
 
 } // namespace Vulkan

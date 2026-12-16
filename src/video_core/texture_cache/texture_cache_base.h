@@ -61,6 +61,9 @@ struct AsyncDecodeContext {
     boost::container::small_vector<BufferImageCopy, 16> copies;
     std::mutex mutex;
     std::atomic_bool complete;
+    /// Set (on the GPU thread) when the image was deleted before the decode finished: the
+    /// result is thrown away, as image_id may name a freed slot or a different image by then.
+    bool cancelled{};
 };
 
 using TextureCacheGPUMap = std::unordered_map<u64, std::vector<ImageId>, Common::IdentityHash<u64>>;
@@ -557,8 +560,10 @@ private:
     u64 modification_tick = 0;
     u64 frame_tick = 0;
 
-    Common::ThreadWorker texture_decode_worker{1, "TextureDecoder"};
+    // Declared before the worker so it outlives it: the worker's jobs write into these contexts,
+    // and members are destroyed in reverse order, so the worker stops first.
     std::vector<std::unique_ptr<AsyncDecodeContext>> async_decodes;
+    Common::ThreadWorker texture_decode_worker{1, "TextureDecoder"};
 
     // Join caching
     boost::container::small_vector<ImageId, 4> join_overlap_ids;

@@ -112,6 +112,10 @@ public:
 
     void NotifySegment(bool resume);
 
+    /// Called when a command list ends. Reports queued without a fence after them are only
+    /// written when some fence signals; signal one now so a guest polling them doesn't wait forever.
+    void FenceUnfencedReports();
+
     void BindToChannel(s32 id) override;
 
 protected:

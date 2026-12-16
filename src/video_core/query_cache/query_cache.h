@@ -167,6 +167,8 @@ struct QueryCacheBase<Traits>::QueryCacheBaseImpl {
     std::mutex flush_guard;
     std::deque<u64> flushes_pending;
     std::vector<QueryCacheBase<Traits>::QueryLocation> pending_unregister;
+    /// Reports waiting in the fence manager for the next fence to be written to guest memory.
+    size_t unfenced_reports{};
 };
 
 template <typename Traits>
@@ -304,6 +306,7 @@ void QueryCacheBase<Traits>::CounterReport(GPUVAddr addr, QueryType counter_type
             return;
         }
         impl->rasterizer.SyncOperation(std::move(operation));
+        ++impl->unfenced_reports;
     }
     if (is_synced) {
         streamer->Free(new_query_id);
@@ -367,6 +370,15 @@ void QueryCacheBase<Traits>::NotifyWFI() {
     impl->runtime.Barriers(true);
     impl->ForEachStreamer([](StreamerInterface* streamer) { streamer->SyncWrites(); });
     impl->runtime.Barriers(false);
+}
+
+template <typename Traits>
+void QueryCacheBase<Traits>::FenceUnfencedReports() {
+    if (impl->unfenced_reports == 0) {
+        return;
+    }
+    // Committing the fence resets the count (CommitAsyncFlushes).
+    impl->rasterizer.SignalReference();
 }
 
 template <typename Traits>
@@ -460,6 +472,9 @@ bool QueryCacheBase<Traits>::AccelerateHostConditionalRendering() {
 // Async downloads
 template <typename Traits>
 void QueryCacheBase<Traits>::CommitAsyncFlushes() {
+    // Every fence passes here before it takes the operations queued so far, the reports included.
+    impl->unfenced_reports = 0;
+
     // Make sure to have the results synced in Host.
     NotifyWFI();
 

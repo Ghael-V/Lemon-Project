@@ -113,5 +113,9 @@ private:
     State draw_state{};
     DrawTextureState draw_texture_state{};
     IndirectParams indirect_state{};
+
+    /// Instance index of the last VERTEX_ARRAY_INSTANCE_FIRST/SUBSEQUENT draw. Kept apart from
+    /// draw_state.instance_count: those methods draw at once and leave nothing to defer.
+    u32 array_instance_index{};
 };
 } // namespace Tegra::Engines

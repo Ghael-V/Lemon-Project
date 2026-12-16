@@ -4,6 +4,7 @@
 #pragma once
 
 #include <array>
+#include <chrono>
 #include <functional>
 #include <list>
 #include <memory>
@@ -208,6 +209,11 @@ public:
     void RegisterHostThread(KThread* existing_thread = nullptr);
 
     void RunOnGuestCoreProcess(std::string&& process_name, std::function<void()> func);
+
+    /// Blocks until every function started with RunOnGuestCoreProcess has returned, or until
+    /// the timeout runs out (then a warning is logged). Called at shutdown after the services
+    /// were closed and before the cores stop.
+    void WaitForServiceFunctions(std::chrono::milliseconds timeout);
 
     std::jthread RunOnHostCoreProcess(std::string&& process_name, std::function<void()> func);
 
