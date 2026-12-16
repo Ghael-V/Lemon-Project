@@ -2074,10 +2074,10 @@ void Java_dev_ironlemon_ironlemon_1emulator_NativeLibrary_clearLemonNexSession(J
 
 void Java_dev_ironlemon_ironlemon_1emulator_NativeLibrary_setLemonNexFriends(
     JNIEnv* env, jobject obj, jlongArray pids, jobjectArray nicknames, jbooleanArray online,
-    jbooleanArray same_game) {
+    jbooleanArray same_game, jobjectArray presence_data) {
     const jsize count = env->GetArrayLength(pids);
     if (env->GetArrayLength(nicknames) != count || env->GetArrayLength(online) != count ||
-        env->GetArrayLength(same_game) != count) {
+        env->GetArrayLength(same_game) != count || env->GetArrayLength(presence_data) != count) {
         return;
     }
     std::vector<jlong> pid_values(count);
@@ -2090,15 +2090,39 @@ void Java_dev_ironlemon_ironlemon_1emulator_NativeLibrary_setLemonNexFriends(
     friends.reserve(count);
     for (jsize i = 0; i < count; ++i) {
         auto* nickname = static_cast<jstring>(env->GetObjectArrayElement(nicknames, i));
-        friends.push_back({
+        Common::LemonNex::Friend f{
             .pid = static_cast<u64>(pid_values[i]),
             .nickname = Common::Android::GetJString(env, nickname),
             .online = online_values[i] != JNI_FALSE,
             .same_game = same_game_values[i] != JNI_FALSE,
-        });
+        };
         env->DeleteLocalRef(nickname);
+        // Their game's presence data: taken only at its exact size, else they share none.
+        if (auto* bytes = static_cast<jbyteArray>(env->GetObjectArrayElement(presence_data, i))) {
+            constexpr auto size = static_cast<jsize>(std::tuple_size_v<Common::LemonNex::PresenceData>);
+            if (env->GetArrayLength(bytes) == size) {
+                env->GetByteArrayRegion(bytes, 0, size,
+                                        reinterpret_cast<jbyte*>(f.presence_data.data()));
+            }
+            env->DeleteLocalRef(bytes);
+        }
+        friends.push_back(std::move(f));
     }
     Common::LemonNex::SetFriends(std::move(friends));
+}
+
+jlong Java_dev_ironlemon_ironlemon_1emulator_NativeLibrary_getLemonNexPresenceCount(JNIEnv* env,
+                                                                                    jobject obj) {
+    return static_cast<jlong>(Common::LemonNex::GetOwnPresenceData().first);
+}
+
+jbyteArray Java_dev_ironlemon_ironlemon_1emulator_NativeLibrary_getLemonNexPresenceData(
+    JNIEnv* env, jobject obj) {
+    const auto [updates, data] = Common::LemonNex::GetOwnPresenceData();
+    const auto size = static_cast<jsize>(data.size());
+    jbyteArray bytes = env->NewByteArray(size);
+    env->SetByteArrayRegion(bytes, 0, size, reinterpret_cast<const jbyte*>(data.data()));
+    return bytes;
 }
 
 // The console profile the games run with (Settings: current_user): its name is the player's

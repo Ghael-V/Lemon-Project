@@ -7,6 +7,7 @@ import android.content.Context
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.util.Base64
 import android.widget.Toast
 import androidx.core.content.edit
 import dev.ironlemon.ironlemon_emulator.BuildConfig
@@ -18,11 +19,14 @@ import kotlin.concurrent.thread
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import dev.ironlemon.ironlemon_emulator.online.OnlineApi.Companion.toInvite
@@ -76,6 +80,8 @@ object OnlineSession {
     private const val MAX_NICKNAME_BYTES = 24
     private const val MAX_PROFILE_NAME_BYTES = 32
     private const val MAX_IDENTITY_ATTEMPTS = 5
+    private const val PRESENCE_DATA_BYTES = 0xC0
+    private const val PRESENCE_DATA_CHECK_MS = 1000L
 
     private val _room = MutableStateFlow<Room?>(null)
     val room: StateFlow<Room?> = _room
@@ -113,6 +119,10 @@ object OnlineSession {
     private var presence: OnlinePresence? = null
     private var playingTitleId: String? = null
     private var playingTitleName: String? = null
+
+    // The running game's presence data for friends (base64) and the job that watches it.
+    private var gamePresenceData = ""
+    private var gamePresenceWatch: Job? = null
     private val mainHandler = Handler(Looper.getMainLooper())
 
     /** In a room that doesn't allow cheats: the game's cheat menus stay closed. */
@@ -339,11 +349,38 @@ object OnlineSession {
 
     /** Called when a game starts (with its title) and when it stops (nulls). */
     fun setPlaying(titleId: String?, titleName: String?) {
+        // Resuming the same game keeps what it shares with friends; another game starts afresh.
+        if (titleId != playingTitleId || titleId == null) {
+            gamePresenceData = ""
+            gamePresenceWatch?.cancel()
+            gamePresenceWatch = if (titleId != null) watchGamePresence() else null
+        }
         playingTitleId = titleId
         playingTitleName = titleName
         // The app with a game running is the one friends should see.
         if (titleId != null) presence?.resume()
         sendPresence()
+    }
+
+    /**
+     * Sends along what the running game shares with its friends (MK8D: the room it hosts). The
+     * game hands it to its friend service; checked once a second, sent only when it changes.
+     */
+    private fun watchGamePresence() = scope.launch {
+        var last = NativeLibrary.getLemonNexPresenceCount()
+        while (isActive) {
+            delay(PRESENCE_DATA_CHECK_MS)
+            val now = NativeLibrary.getLemonNexPresenceCount()
+            if (now == last) continue
+            last = now
+            val bytes = NativeLibrary.getLemonNexPresenceData()
+            gamePresenceData = if (bytes.any { it != 0.toByte() }) {
+                Base64.encodeToString(bytes, Base64.NO_WRAP)
+            } else {
+                ""
+            }
+            sendPresence()
+        }
     }
 
     private fun sendPresence() {
@@ -356,6 +393,7 @@ object OnlineSession {
                 .put("title_id", playingTitleId.orEmpty())
                 .put("title_name", playingTitleName.orEmpty())
                 .put("room_id", _room.value?.id ?: JSONObject.NULL)
+                .put("app_data", if (playing) gamePresenceData else "")
         )
     }
 
@@ -395,7 +433,8 @@ object OnlineSession {
                         titleName = event.optString("title_name"),
                         roomId = event.optString("room_id"),
                         titleId = event.optString("title_id"),
-                        nexPid = event.optLong("nex_pid").takeIf { pid -> pid != 0L } ?: it.nexPid
+                        nexPid = event.optLong("nex_pid").takeIf { pid -> pid != 0L } ?: it.nexPid,
+                        appData = event.optString("app_data")
                     )
                 })
             }
@@ -498,8 +537,16 @@ object OnlineSession {
             friends.map { it.state != "offline" }.toBooleanArray(),
             friends.map {
                 it.state == "playing" && title != null && it.titleId.equals(title, ignoreCase = true)
-            }.toBooleanArray()
+            }.toBooleanArray(),
+            friends.map { presenceBytes(it.appData) }.toTypedArray()
         )
+    }
+
+    /** A friend's presence data as the game reads it; anything but 192 bytes is left out. */
+    private fun presenceBytes(data: String): ByteArray {
+        if (data.isEmpty()) return ByteArray(0)
+        val bytes = runCatching { Base64.decode(data, Base64.NO_WRAP) }.getOrNull()
+        return if (bytes != null && bytes.size == PRESENCE_DATA_BYTES) bytes else ByteArray(0)
     }
 
 

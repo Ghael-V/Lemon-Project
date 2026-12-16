@@ -23,6 +23,8 @@ std::mutex g_mutex;
 std::optional<Session> g_session;
 std::atomic_bool g_active{false};
 std::vector<Friend> g_friends;
+PresenceData g_own_presence{};
+u64 g_own_presence_updates{};
 std::map<std::string, std::string> g_hosts_by_address;
 
 std::string Lowercase(std::string_view text) {
@@ -60,12 +62,16 @@ void SetSession(Session session) {
     }
     g_session = std::move(session);
     g_active = true;
+    g_own_presence = {};
+    ++g_own_presence_updates;
 }
 
 void ClearSession() {
     std::scoped_lock lock{g_mutex};
     g_session.reset();
     g_active = false;
+    g_own_presence = {};
+    ++g_own_presence_updates;
 }
 
 std::optional<Session> GetSession() {
@@ -104,6 +110,17 @@ void SetFriends(std::vector<Friend> friends) {
 std::vector<Friend> GetFriends() {
     std::scoped_lock lock{g_mutex};
     return g_friends;
+}
+
+void SetOwnPresenceData(const PresenceData& data) {
+    std::scoped_lock lock{g_mutex};
+    g_own_presence = data;
+    ++g_own_presence_updates;
+}
+
+std::pair<u64, PresenceData> GetOwnPresenceData() {
+    std::scoped_lock lock{g_mutex};
+    return {g_own_presence_updates, g_own_presence};
 }
 
 void RememberRedirect(const std::string& address, std::string host) {

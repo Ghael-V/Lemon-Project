@@ -214,6 +214,9 @@ private:
         entry.presence.status = f.online ? (f.same_game ? 2 : 1) : 0;
         entry.presence.user = owner;
         entry.presence.is_same_presence_group_application = f.same_game ? 1 : 0;
+        if (f.same_game) {
+            entry.presence.app_field = f.presence_data; // MK8D joins a friend's room from here
+        }
         entry.presence.last_update_time = std::chrono::duration_cast<std::chrono::seconds>(
                                               std::chrono::system_clock::now().time_since_epoch())
                                               .count();
@@ -348,8 +351,18 @@ private:
     }
 
     void UpdateUserPresence(HLERequestContext& ctx) {
-        // Stub used by Retro City Rampage
-        LOG_WARNING(Service_Friend, "(STUBBED) called");
+        // The game's presence for its friends comes in a buffer laid out like a friend's. Its
+        // application field goes to them through Lemon Online: MK8D puts the room it hosts
+        // there (mode, gathering id, joinable), and a friend's MK8D joins from it.
+        const auto buffer = ctx.ReadBuffer();
+        FriendPresence presence{};
+        if (buffer.size() >= sizeof(presence)) {
+            std::memcpy(&presence, buffer.data(), sizeof(presence));
+            Common::LemonNex::SetOwnPresenceData(presence.app_field);
+            LOG_DEBUG(Service_Friend, "called, status={}", presence.status);
+        } else {
+            LOG_WARNING(Service_Friend, "presence buffer too small ({} bytes)", buffer.size());
+        }
         IPC::ResponseBuilder rb{ctx, 2};
         rb.Push(ResultSuccess);
     }

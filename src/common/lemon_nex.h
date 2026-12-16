@@ -3,10 +3,12 @@
 
 #pragma once
 
+#include <array>
 #include <optional>
 #include <span>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 #include "common/common_types.h"
@@ -24,12 +26,17 @@ struct Session {
     std::string token; ///< Our NEX session token, carried in the id token's "lnex" claim.
 };
 
+/// The application field of a game's presence: what the game shares with its friends. MK8D's
+/// Friends mode describes the room it hosts there, and friends join from it.
+using PresenceData = std::array<u8, 0xC0>;
+
 /// A Lemon Online friend as the games' friend service shows them.
 struct Friend {
     u64 pid{};            ///< Their Lemon NEX PID: what games see as their account id.
     std::string nickname;
     bool online{};
     bool same_game{};     ///< Playing the game that is running here.
+    PresenceData presence_data{}; ///< Their game's presence data; zeros when it shares none.
 };
 
 /// True while the frontend has handed over a session: the game then plays online on our servers.
@@ -53,6 +60,13 @@ std::string ExpandNsdHost(std::string host);
 /// Set by the frontend: the friends who have a Lemon NEX PID. Replaces the previous list.
 void SetFriends(std::vector<Friend> friends);
 std::vector<Friend> GetFriends();
+
+/// Kept when the running game updates its presence; the frontend passes it on to the friends.
+void SetOwnPresenceData(const PresenceData& data);
+
+/// The running game's presence data, with a counter that moves on every update (and when a
+/// session starts or ends, which clears the data).
+std::pair<u64, PresenceData> GetOwnPresenceData();
 
 void RememberRedirect(const std::string& address, std::string host);
 

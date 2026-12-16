@@ -145,8 +145,16 @@ object NativeLibrary {
         pids: LongArray,
         nicknames: Array<String>,
         online: BooleanArray,
-        sameGame: BooleanArray
+        sameGame: BooleanArray,
+        /** Each friend's game presence data (192 bytes), or an empty array. */
+        presenceData: Array<ByteArray>
     )
+
+    /** Moves on each time the running game updates the presence data it shares with friends. */
+    external fun getLemonNexPresenceCount(): Long
+
+    /** The running game's presence data for its friends (192 bytes, zeros when none). */
+    external fun getLemonNexPresenceData(): ByteArray
 
     /** The name of the console profile games run with; null while it can't be read. */
     external fun getActiveProfileName(): String?
