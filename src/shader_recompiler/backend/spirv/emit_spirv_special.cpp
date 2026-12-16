@@ -91,6 +91,9 @@ void AlphaTest(EmitContext& ctx) {
 } // Anonymous namespace
 
 void EmitPrologue(EmitContext& ctx) {
+    if (ctx.shared_memory_in_buffer) {
+        ctx.OpFunctionCall(ctx.void_id, ctx.claim_shared_memory_func);
+    }
     if (ctx.gs_dedup) {
         // This invocation is one of the copies the driver runs per output vertex. The copies of a
         // primitive share its id: the first to raise its slot to this draw's generation does the
@@ -137,6 +140,9 @@ void EmitPrologue(EmitContext& ctx) {
 }
 
 void EmitEpilogue(EmitContext& ctx) {
+    if (ctx.shared_memory_in_buffer) {
+        ctx.OpFunctionCall(ctx.void_id, ctx.release_shared_memory_func);
+    }
     if (ctx.stage == Stage::VertexB && ctx.runtime_info.convert_depth_mode &&
         !ctx.profile.support_native_ndc) {
         ConvertDepthMode(ctx);

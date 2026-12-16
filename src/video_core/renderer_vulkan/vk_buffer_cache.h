@@ -144,6 +144,9 @@ public:
     /// (Shader::Info::uses_gs_scratch), creating it the first time.
     void BindGsScratchStorageBuffer();
 
+    /// Creates a device local storage buffer that reads as zeros to the commands recorded next.
+    vk::Buffer CreateZeroedStorageBuffer(VkDeviceSize size);
+
     void BindTextureBuffer(Buffer& buffer, u32 offset, u32 size,
                            VideoCore::Surface::PixelFormat format) {
         guest_descriptor_queue.AddTexelBuffer(buffer.View(offset, size, format));

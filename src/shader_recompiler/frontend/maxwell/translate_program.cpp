@@ -6,6 +6,7 @@
 #include <vector>
 #include <queue>
 
+#include "common/alignment.h"
 #include "common/logging/log.h"
 #include "common/settings.h"
 #include "shader_recompiler/exception.h"
@@ -120,6 +121,23 @@ void AddGeometryScratchBuffer(IR::Program& program, const HostTranslateInfo& hos
     program.info.uses_gs_scratch = true;
     program.info.used_storage_buffer_types |= IR::Type::U32;
     program.info.loads.Set(IR::Attribute::PrimitiveId);
+}
+
+// A compute shader that asks for more shared memory than the host gives a workgroup can't have
+// it as workgroup memory: it moves to a storage buffer (Info::shared_memory_buffer_stride).
+void AddSharedMemoryBuffer(IR::Program& program, const HostTranslateInfo& host_info) {
+    if (program.stage != Stage::Compute || host_info.max_shared_memory_size == 0 ||
+        program.shared_memory_size <= host_info.max_shared_memory_size) {
+        return;
+    }
+    LOG_INFO(Shader, "Compute shader with {} bytes of shared memory (host has {}) keeps it in a "
+                     "storage buffer",
+             program.shared_memory_size, host_info.max_shared_memory_size);
+    // Slices on separate cache lines.
+    program.info.shared_memory_buffer_stride = Common::AlignUp(program.shared_memory_size, 64U);
+    // The first invocation claims the slice, and the workgroup id spreads the claims.
+    program.info.uses_workgroup_id = true;
+    program.info.uses_local_invocation_id = true;
 }
 
 void AddNVNStorageBuffers(IR::Program& program) {
@@ -353,6 +371,7 @@ IR::Program TranslateProgram(ObjectPool<IR::Inst>& inst_pool, ObjectPool<IR::Blo
     CollectInterpolationInfo(env, program);
     AddNVNStorageBuffers(program);
     AddGeometryScratchBuffer(program, host_info);
+    AddSharedMemoryBuffer(program, host_info);
     return program;
 }
 

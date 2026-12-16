@@ -165,6 +165,9 @@ public:
     [[nodiscard]] Id BitOffset8(const IR::Value& offset);
     [[nodiscard]] Id BitOffset16(const IR::Value& offset);
 
+    /// Pointer to the 32-bit word of shared memory at word index `index`.
+    [[nodiscard]] Id SharedWordPointer(Id index);
+
     Id Const(u32 value) {
         return Constant(U32[1], value);
     }
@@ -322,6 +325,18 @@ public:
 
     Id shared_memory_u32_type{};
 
+    /// Shared memory is a Block of typed arrays (SPV_KHR_workgroup_memory_explicit_layout).
+    bool explicit_shared_layout{};
+    // Shared memory kept in a storage buffer (Info::shared_memory_buffer_stride):
+    // shared_memory_u32 is that buffer and each workgroup claims one slice of it.
+    bool shared_memory_in_buffer{};
+    /// Private word: index of the first word of this workgroup's slice.
+    Id shared_memory_base{};
+    /// Claims a slice and sets shared_memory_base, at the start of the shader.
+    Id claim_shared_memory_func{};
+    /// Frees the slice once every invocation of the workgroup has called it, at each return.
+    Id release_shared_memory_func{};
+
     Id shared_store_u8_func{};
     Id shared_store_u16_func{};
     Id increment_cas_shared{};
@@ -375,6 +390,8 @@ private:
     void DefineInterfaces(const IR::Program& program);
     void DefineLocalMemory(const IR::Program& program);
     void DefineSharedMemory(const IR::Program& program);
+    void DefineSharedMemoryBuffer(const IR::Program& program, u32& binding);
+    void DefineSharedStoreFunctions(const IR::Program& program);
     void DefineSharedMemoryFunctions(const IR::Program& program);
     void DefineConstantBuffers(const Info& info, u32& binding);
     void DefineConstantBufferIndirectFunctions(const Info& info);

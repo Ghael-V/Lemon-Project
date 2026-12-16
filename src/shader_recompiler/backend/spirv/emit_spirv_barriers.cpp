@@ -18,8 +18,11 @@ void MemoryBarrier(EmitContext& ctx, spv::Scope scope) {
 void EmitBarrier(EmitContext& ctx) {
     const auto execution{spv::Scope::Workgroup};
     const auto memory{spv::Scope::Workgroup};
+    // UniformMemory too when shared memory is a storage buffer.
+    const auto shared_memory{ctx.shared_memory_in_buffer ? spv::MemorySemanticsMask::UniformMemory
+                                                         : spv::MemorySemanticsMask::MaskNone};
     const auto memory_semantics{spv::MemorySemanticsMask::AcquireRelease |
-                                spv::MemorySemanticsMask::WorkgroupMemory};
+                                spv::MemorySemanticsMask::WorkgroupMemory | shared_memory};
     ctx.OpControlBarrier(ctx.Const(static_cast<u32>(execution)),
                          ctx.Const(static_cast<u32>(memory)),
                          ctx.Const(static_cast<u32>(memory_semantics)));

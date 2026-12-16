@@ -211,6 +211,15 @@ void ComputePipeline::Configure(Tegra::Engines::KeplerCompute& kepler_compute,
     const VideoCommon::ImageViewInOut* views_it{views.data()};
     PushImageDescriptors(texture_cache, guest_descriptor_queue, info, rescaling, samplers_it,
                          views_it);
+    if (info.shared_memory_buffer_stride != 0) {
+        // The last binding. Its slot claim words start zeroed, and each workgroup frees its slot
+        // when it ends, so it is ready for the next dispatch as it is.
+        const VkDeviceSize size{Shader::SharedMemoryBufferSize(info.shared_memory_buffer_stride)};
+        if (!shared_memory_buffer) {
+            shared_memory_buffer = buffer_cache.runtime.CreateZeroedStorageBuffer(size);
+        }
+        guest_descriptor_queue.AddBuffer(*shared_memory_buffer, 0, size);
+    }
 
     if (!is_built.load(std::memory_order::relaxed)) {
         // Wait for the pipeline to be built

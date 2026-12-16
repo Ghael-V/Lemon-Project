@@ -24,6 +24,7 @@ struct HostTranslateInfo {
     bool support_attribute_texture_handle{}; ///< True when the host binds texture handles that
                                              ///< arrive as vertex attributes
     bool gs_replicates_side_effects{}; ///< True when geometry shaders run once per output vertex
+    u32 max_shared_memory_size{}; ///< Most shared memory a compute workgroup gets, zero if unknown
 };
 
 } // namespace Shader
