@@ -1807,6 +1807,15 @@ class EmulationFragment : Fragment(), SurfaceHolder.Callback {
         if (!this::emulationState.isInitialized || _binding == null) {
             return
         }
+        // A game started from the Home menu goes back to it, where it is closed as on a console;
+        // Exit from the Home menu itself stops emulation.
+        if (NativeLibrary.returnToHomeMenu()) {
+            binding.drawerLayout.close()
+            if (NativeLibrary.isPaused()) {
+                resumeEmulationFromUi()
+            }
+            return
+        }
         clearPausedFrame()
         emulationState.stop()
         NativeConfig.reloadGlobalConfig()

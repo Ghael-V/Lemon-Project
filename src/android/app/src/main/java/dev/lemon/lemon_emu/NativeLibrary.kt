@@ -322,6 +322,13 @@ object NativeLibrary {
     external fun stopEmulation()
 
     /**
+     * If the running game was started from the Home menu (qlaunch) and the Home menu is not
+     * showing, brings it forward as a HOME press does and returns true; the game waits behind it
+     * and is closed from there. Otherwise returns false and changes nothing.
+     */
+    external fun returnToHomeMenu(): Boolean
+
+    /**
      * Returns true if emulation is running (or is paused).
      */
     external fun isRunning(): Boolean

@@ -55,6 +55,7 @@ public:
 public:
     void OnOperationModeChanged();
     void OnExitRequested();
+    bool ReturnToHomeMenu();
     void OnHomeButtonPressed(ButtonPressDuration type);
     void OnSystemButtonPress(SystemButtonType type);
     void OnCaptureButtonPressed(ButtonPressDuration type) {}

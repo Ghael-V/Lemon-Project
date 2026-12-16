@@ -1931,6 +1931,14 @@ void Java_dev_lemon_lemon_1emu_NativeLibrary_stopEmulation(JNIEnv* env, jclass c
     EmulationSession::GetInstance().HaltEmulation();
 }
 
+jboolean Java_dev_lemon_lemon_1emu_NativeLibrary_returnToHomeMenu(JNIEnv* env, jclass clazz) {
+    auto& session = EmulationSession::GetInstance();
+    if (!session.IsRunning()) {
+        return false;
+    }
+    return static_cast<jboolean>(session.System().GetAppletManager().ReturnToHomeMenu());
+}
+
 jboolean Java_dev_lemon_lemon_1emu_NativeLibrary_isRunning(JNIEnv* env, jclass clazz) {
     return static_cast<jboolean>(EmulationSession::GetInstance().IsRunning());
 }

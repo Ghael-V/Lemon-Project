@@ -47,6 +47,11 @@ public:
     void RequestExit();
     void OperationModeChanged();
 
+    /// When the running game was started from the Home menu (qlaunch) and the Home menu is not
+    /// showing, brings it forward as a HOME press does, with the game waiting behind it to be
+    /// closed from there, and returns true. Otherwise does nothing and returns false.
+    bool ReturnToHomeMenu();
+
 public:
     void SetWindowSystem(WindowSystem* window_system);
     [[nodiscard]] WindowSystem* GetWindowSystem() const { return m_window_system; }
