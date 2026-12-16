@@ -107,7 +107,8 @@ VkCompositeAlphaFlagBitsKHR ChooseAlphaFlags(const VkSurfaceCapabilitiesKHR& cap
 
 Swapchain::Swapchain(VkSurfaceKHR surface_, const Device& device_, Scheduler& scheduler_,
                      u32 width_, u32 height_)
-    : surface{surface_}, device{device_}, scheduler{scheduler_} {
+    : surface{surface_}, device{device_}, scheduler{scheduler_},
+      acquire_on_present_thread{Settings::values.async_presentation.GetValue()} {
     Create(surface_, width_, height_);
 }
 
@@ -156,7 +157,15 @@ bool Swapchain::AcquireNextImage() {
         break;
     }
 
-    scheduler.Wait(resource_ticks[image_index]);
+    const u64 image_tick = resource_ticks[image_index];
+    if (!acquire_on_present_thread) {
+        scheduler.Wait(image_tick);
+    } else if (image_tick < scheduler.CurrentTick()) {
+        // On the present thread a tick that hasn't been submitted can't be waited for: that
+        // would flush the chunk the GPU thread is recording into at the same time. Ticks below the
+        // current one are submitted and safe to wait on.
+        scheduler.GetMasterSemaphore().Wait(image_tick);
+    }
     resource_ticks[image_index] = scheduler.CurrentTick();
 
     return is_suboptimal || is_outdated;

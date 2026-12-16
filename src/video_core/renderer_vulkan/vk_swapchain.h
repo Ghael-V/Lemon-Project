@@ -136,6 +136,9 @@ private:
 
     bool is_outdated{};
     bool is_suboptimal{};
+
+    /// Async presentation: AcquireNextImage runs on the present thread, not the GPU thread.
+    bool acquire_on_present_thread{};
 };
 
 } // namespace Vulkan
