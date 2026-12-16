@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: Copyright 2022 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include <atomic>
+
 #include "audio_core/common/audio_renderer_parameter.h"
 #include "audio_core/renderer/behavior/behavior_info.h"
 #include "audio_core/renderer/command/command_buffer.h"
@@ -340,6 +342,14 @@ void CommandGenerator::GenerateBufferMixerCommand(const s16 buffer_offset,
     if (effect_info.IsEnabled()) {
         const auto& parameter{
             *reinterpret_cast<BufferMixerInfo::ParameterVersion1*>(effect_info.GetParameter())};
+        if (parameter.mix_count > MaxMixBuffers) {
+            static std::atomic_flag logged;
+            if (!logged.test_and_set()) {
+                LOG_ERROR(Service_Audio, "Invalid buffer mixer count {}, skipping the effect",
+                          parameter.mix_count);
+            }
+            return;
+        }
         for (u32 i = 0; i < parameter.mix_count; i++) {
             if (parameter.volumes[i] != 0.0f) {
                 command_buffer.GenerateMixCommand(node_id, buffer_offset + parameter.inputs[i],
@@ -379,6 +389,14 @@ void CommandGenerator::GenerateAuxCommand(const s16 buffer_offset, EffectInfoBas
     if (effect_info.GetSendBuffer() != 0 && effect_info.GetReturnBuffer() != 0) {
         const auto& parameter{
             *reinterpret_cast<AuxInfo::ParameterVersion1*>(effect_info.GetParameter())};
+        if (parameter.mix_buffer_count > MaxMixBuffers) {
+            static std::atomic_flag logged;
+            if (!logged.test_and_set()) {
+                LOG_ERROR(Service_Audio, "Invalid aux buffer count {}, skipping the effect",
+                          parameter.mix_buffer_count);
+            }
+            return;
+        }
         auto channel_index{parameter.mix_buffer_count - 1};
         u32 write_offset{0};
         for (u32 i = 0; i < parameter.mix_buffer_count; i++, channel_index--) {
@@ -397,8 +415,19 @@ void CommandGenerator::GenerateBiquadFilterEffectCommand(const s16 buffer_offset
                                                          const s32 node_id) {
     const auto& parameter{
         *reinterpret_cast<BiquadFilterInfo::ParameterVersion1*>(effect_info.GetParameter())};
+    // Each channel indexes the inputs, outputs and filter states: a bad count would run past them.
+    if (parameter.channel_count < 0 || parameter.channel_count > static_cast<s8>(MaxChannels)) {
+        static std::atomic_flag logged;
+        if (!logged.test_and_set()) {
+            LOG_ERROR(Service_Audio, "Invalid biquad channel count {}, skipping the effect",
+                      parameter.channel_count);
+        }
+        return;
+    }
+
     if (effect_info.IsEnabled()) {
         bool needs_init{false};
+        bool state_valid{true};
 
         switch (parameter.state) {
         case EffectInfoBase::ParameterState::Initialized:
@@ -412,22 +441,30 @@ void CommandGenerator::GenerateBiquadFilterEffectCommand(const s16 buffer_offset
                 needs_init = parameter.state == EffectInfoBase::ParameterState::Updating;
             }
             break;
-        default:
-            LOG_ERROR(Service_Audio, "Invalid biquad parameter state {}",
-                      static_cast<u32>(parameter.state));
+        default: {
+            static std::atomic_flag logged;
+            if (!logged.test_and_set()) {
+                LOG_ERROR(Service_Audio, "Invalid biquad parameter state {}, not filtering",
+                          static_cast<u32>(parameter.state));
+            }
+            state_valid = false;
             break;
         }
+        }
 
-        for (s8 channel = 0; channel < parameter.channel_count; channel++) {
-            command_buffer.GenerateBiquadFilterCommand(
-                node_id, effect_info, buffer_offset, channel, needs_init,
-                render_context.behavior->UseBiquadFilterFloatProcessing());
+        if (state_valid) {
+            for (s8 channel = 0; channel < parameter.channel_count; channel++) {
+                command_buffer.GenerateBiquadFilterCommand(
+                    node_id, effect_info, buffer_offset, channel, needs_init,
+                    render_context.behavior->UseBiquadFilterFloatProcessing());
+            }
+            return;
         }
-    } else {
-        for (s8 channel = 0; channel < parameter.channel_count; channel++) {
-            command_buffer.GenerateCopyMixBufferCommand(node_id, effect_info, buffer_offset,
-                                                        channel);
-        }
+    }
+
+    // Disabled, or a state we don't know: pass the input through unfiltered.
+    for (s8 channel = 0; channel < parameter.channel_count; channel++) {
+        command_buffer.GenerateCopyMixBufferCommand(node_id, effect_info, buffer_offset, channel);
     }
 }
 
@@ -464,6 +501,14 @@ void CommandGenerator::GenerateCaptureCommand(const s16 buffer_offset, EffectInf
     if (effect_info.GetSendBuffer()) {
         const auto& parameter{
             *reinterpret_cast<AuxInfo::ParameterVersion1*>(effect_info.GetParameter())};
+        if (parameter.mix_buffer_count > MaxMixBuffers) {
+            static std::atomic_flag logged;
+            if (!logged.test_and_set()) {
+                LOG_ERROR(Service_Audio, "Invalid capture buffer count {}, skipping the effect",
+                          parameter.mix_buffer_count);
+            }
+            return;
+        }
         auto channel_index{parameter.mix_buffer_count - 1};
         u32 write_offset{0};
         for (u32 i = 0; i < parameter.mix_buffer_count; i++, channel_index--) {

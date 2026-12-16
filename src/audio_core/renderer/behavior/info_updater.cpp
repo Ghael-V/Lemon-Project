@@ -6,6 +6,7 @@
 #include "audio_core/common/feature_support.h"
 #include "audio_core/renderer/behavior/behavior_info.h"
 #include "audio_core/renderer/behavior/info_updater.h"
+#include "audio_core/renderer/effect/biquad_filter.h"
 #include "audio_core/renderer/effect/effect_context.h"
 #include "audio_core/renderer/effect/effect_reset.h"
 #include "audio_core/renderer/memory/memory_pool_info.h"
@@ -223,6 +224,8 @@ Result InfoUpdater::UpdateEffectsVersion2(EffectContext& effect_context, const b
         reinterpret_cast<const EffectInfoBase::InParameterVersion2*>(input), effect_count};
     std::span<EffectInfoBase::OutStatusVersion2> out_params{
         reinterpret_cast<EffectInfoBase::OutStatusVersion2*>(output), effect_count};
+    // REV15 sends biquad filter effect coefficients as floats: read them into the usual layout.
+    const bool float_biquads{behaviour.IsBiquadFilterParameterFloatSupported()};
 
     for (u32 i = 0; i < effect_count; i++) {
         auto effect_info{&effect_context.GetInfo(i)};
@@ -232,7 +235,12 @@ Result InfoUpdater::UpdateEffectsVersion2(EffectContext& effect_context, const b
         }
 
         BehaviorInfo::ErrorInfo error_info{};
-        effect_info->Update(error_info, in_params[i], pool_mapper);
+        if (float_biquads && in_params[i].type == EffectInfoBase::Type::BiquadFilter) {
+            effect_info->Update(error_info, BiquadFilterInfo::ReadFloatParameter(in_params[i]),
+                                pool_mapper);
+        } else {
+            effect_info->Update(error_info, in_params[i], pool_mapper);
+        }
 
         if (error_info.error_code.IsError()) {
             behaviour.AppendError(error_info);

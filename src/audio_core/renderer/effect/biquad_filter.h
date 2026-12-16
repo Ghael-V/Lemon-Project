@@ -35,6 +35,30 @@ public:
     static_assert(sizeof(ParameterVersion2) <= sizeof(EffectInfoBase::InParameterVersion2),
                   "BiquadFilterInfo::ParameterVersion2 has the wrong size!");
 
+    /// REV15 parameters: the coefficients are floats, so the channel count and state are further
+    /// on than in ParameterVersion1/2.
+    struct ParameterFloat {
+        /* 0x00 */ std::array<s8, MaxChannels> inputs;
+        /* 0x06 */ std::array<s8, MaxChannels> outputs;
+        /* 0x0C */ char unk0C[0x4];
+        /* 0x10 */ std::array<f32, 3> b;
+        /* 0x1C */ std::array<f32, 2> a;
+        /* 0x24 */ s8 channel_count;
+        /* 0x25 */ ParameterState state;
+        /* 0x26 */ char unk26[0x2];
+    };
+    static_assert(sizeof(ParameterFloat) == 0x28,
+                  "BiquadFilterInfo::ParameterFloat has the wrong size!");
+
+    /**
+     * Read REV15 input parameters (float coefficients) into the usual layout, so the rest of the
+     * renderer keeps reading ParameterVersion1/2.
+     *
+     * @param in_params - Input parameters holding a ParameterFloat.
+     * @return The same input parameters, holding a ParameterVersion2.
+     */
+    static InParameterVersion2 ReadFloatParameter(const InParameterVersion2& in_params);
+
     /**
      * Update the info with new parameters, version 1.
      *
