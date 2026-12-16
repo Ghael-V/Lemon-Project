@@ -3,6 +3,9 @@
 
 package dev.lemon.lemon_emu.ui
 
+import dev.lemon.lemon_emu.ui.modern.LocalFriendsPlaying
+import dev.lemon.lemon_emu.online.OnlineSession
+import androidx.compose.runtime.CompositionLocalProvider
 import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -85,21 +88,30 @@ class ModernGamesFragment : Fragment() {
             val actions = remember { buildActions() }
 
             val scan by GameHelper.scanProgress.collectAsState()
+            // Friends playing a game this library has: those are the ones you can join.
+            val onlineOn by OnlineSession.enabled.collectAsState()
+            val friendLists by OnlineSession.friends.collectAsState()
+            val ownedTitles = remember(games) { games.map { it.programIdHex.uppercase() }.toSet() }
+            val friendsPlaying = if (!onlineOn) 0 else friendLists.friends.count {
+                it.state == "playing" && it.titleId.uppercase() in ownedTitles
+            }
             Box(Modifier.fillMaxSize()) {
                 PullToRefresh(
                     refreshing = reloading,
                     onRefresh = { gamesViewModel.reloadGames(false) },
                     modifier = Modifier.fillMaxSize()
                 ) {
-                    ModernLibraryScreen(
-                        games = games,
-                        loading = reloading,
-                        preferences = preferences,
-                        initialSelectedPath = lastPlayedPath,
-                        showQLaunch = BooleanSetting.ENABLE_QLAUNCH_BUTTON.getBoolean() &&
-                            NativeLibrary.isFirmwareAvailable(),
-                        actions = actions
-                    )
+                    CompositionLocalProvider(LocalFriendsPlaying provides friendsPlaying) {
+                        ModernLibraryScreen(
+                            games = games,
+                            loading = reloading,
+                            preferences = preferences,
+                            initialSelectedPath = lastPlayedPath,
+                            showQLaunch = BooleanSetting.ENABLE_QLAUNCH_BUTTON.getBoolean() &&
+                                NativeLibrary.isFirmwareAvailable(),
+                            actions = actions
+                        )
+                    }
                 }
                 // A library scan can take minutes with many games (or one big compressed one):
                 // say so, in the middle while there is nothing to show yet, at the bottom otherwise.

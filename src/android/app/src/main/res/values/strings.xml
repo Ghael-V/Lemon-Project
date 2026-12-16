@@ -2267,6 +2267,10 @@ along with this program. If not, see https://www.gnu.org/licenses/gpl-3.0.html
 
     <!-- Lemon Online -->
     <string name="online_title">Lemon Online</string>
+    <plurals name="online_friends_playing">
+        <item quantity="one">%d friend is playing a game you have</item>
+        <item quantity="other">%d friends are playing a game you have</item>
+    </plurals>
     <string name="online_intro">Lemon Online connects you with your friends in two ways: games with their own online mode play it on Lemon\'s servers, and any game with local wireless play reaches your friends anywhere through the Simulated Local Network. Your friends and your name are the same for both.</string>
     <string name="online_nickname">Your name online</string>
     <string name="online_change_name">Change</string>

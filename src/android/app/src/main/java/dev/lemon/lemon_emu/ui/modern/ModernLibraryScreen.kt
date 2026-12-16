@@ -3,6 +3,11 @@
 
 package dev.lemon.lemon_emu.ui.modern
 
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
 import android.content.SharedPreferences
 import android.content.res.Configuration
 import androidx.compose.animation.Crossfade
@@ -77,6 +82,12 @@ import dev.lemon.lemon_emu.R
 import dev.lemon.lemon_emu.model.Game
 import dev.lemon.lemon_emu.utils.GameStatsUtils
 
+/**
+ * How many Lemon Online friends are playing a game this library has, shown on the Online button.
+ * Provided by the host fragment; 0 hides the badge.
+ */
+val LocalFriendsPlaying = compositionLocalOf { 0 }
+
 /** Everything the library can ask the host fragment to do. */
 class LibraryActions(
     val onLaunch: (Game) -> Unit,
@@ -95,6 +106,37 @@ class LibraryActions(
     val hasDriverOption: Boolean,
     val canPinShortcut: Boolean
 )
+
+@Composable
+private fun OnlineButton(friendsPlaying: Int, onClick: () -> Unit) {
+    val description = if (friendsPlaying > 0) {
+        stringResource(R.string.online_title) + ". " +
+            pluralStringResource(R.plurals.online_friends_playing, friendsPlaying, friendsPlaying)
+    } else {
+        stringResource(R.string.online_title)
+    }
+    Box {
+        LemonIconButton(R.drawable.ic_multiplayer, description, onClick = onClick)
+        if (friendsPlaying > 0) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .offset(x = 4.dp, y = (-4).dp)
+                    .heightIn(min = 18.dp)
+                    .widthIn(min = 18.dp)
+                    .clip(CircleShape)
+                    .background(LemonColors.Lemon)
+                    .padding(horizontal = 4.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                BasicText(
+                    text = if (friendsPlaying > 9) "9+" else friendsPlaying.toString(),
+                    style = LemonType.Label.copy(color = LemonColors.OnLemon)
+                )
+            }
+        }
+    }
+}
 
 private class SheetItem(val label: String, val selected: Boolean = false, val onClick: () -> Unit)
 
@@ -460,7 +502,7 @@ internal fun TopBar(
         LemonIconButton(R.drawable.ic_view_grid, stringResource(R.string.library_view), onClick = onViews)
         LemonIconButton(R.drawable.ic_filter, stringResource(R.string.statistics_sort_by), onClick = onSort)
         LemonIconButton(R.drawable.ic_bar_chart, stringResource(R.string.statistics), onClick = actions.onStatistics)
-        LemonIconButton(R.drawable.ic_multiplayer, stringResource(R.string.online_title), onClick = actions.onOnline)
+        OnlineButton(LocalFriendsPlaying.current, actions.onOnline)
         LemonIconButton(R.drawable.ic_settings, stringResource(R.string.preferences_settings), onClick = actions.onSettings)
     }
     val searchBar = @Composable { modifier: Modifier ->
