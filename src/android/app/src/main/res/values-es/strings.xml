@@ -1439,8 +1439,8 @@
     <string name="update_checking">Buscando actualizaciones…</string>
     <string name="update_none">No hay una versión más nueva, o no se pudo conectar con el servidor de actualizaciones.</string>
     <string name="update_open_page">Abrir la página de descarga</string>
-    <string name="whats_new_title">Novedades de Lemon 1.7</string>
-    <string name="whats_new_body">• Lemon Online: juega al modo inalámbrico local de un juego con amigos estén donde estén, por internet. Abre Online desde la biblioteca o el menú del juego, crea una sala o entra en una y elige el juego inalámbrico local. Sin cuenta: amigos, invitaciones y salas públicas.\n• Configuración recomendada, en las propiedades de un juego: pregunta qué ajustes le van mejor en tu dispositivo. Ves cada cambio antes y se deshace si el juego no arranca.\n• Bramble y otros frontends pueden mostrar el tiempo jugado y las capturas de un juego, abrir sus ajustes y copiar su partida cuando tú lo permitas.\n• Lemon-Ade 0.0.9 incluido: en portátiles Adreno 8xx con pantalla vertical, muchas menos interrupciones mientras juegas.\n• Las conexiones seguras vuelven a comprobar los certificados, salvo con los servidores a los que redirige Nextendo.</string>
+    <string name="whats_new_title">Novedades de Lemon 1.8</string>
+    <string name="whats_new_body">• Mario Kart 8 Deluxe en línea en los servidores de Lemon: carreras mundiales y salas con tus amigos de Lemon Online en su modo Amigos. Activa Lemon Online y juega, sin configurar nada.\n• Una sola lista de amigos para las salas de Lemon Online y para los juegos, y un solo nombre: el de tu perfil.\n• Nextendo desaparece: el servicio cerró.\n• Salir lleva un juego abierto desde el menú de inicio de vuelta al menú de inicio.\n• Arreglos para Trails in the Sky 1st Chapter (parpadeos en Adreno), Metal Gear Rising y Metroid, y para la memoria que se perdía cada vez que un juego se reiniciaba.</string>
     <string name="whats_new_got_it">Entendido</string>
     <string name="whats_new_read_more">Leer más</string>
     <string name="whats_new_link">https://lemon-emu.org/es/#online</string>

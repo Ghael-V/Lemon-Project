@@ -162,6 +162,14 @@ Full release notes (including Nightly/Experimental prereleases) are on the
 As of v0.3, Nightly and Experimental have been merged into `main` and retired as separate channels — one
 consolidated build going forward instead of splitting fixes across three branches.
 
+- **v1.8.0** — **Mario Kart 8 Deluxe online on Lemon's own servers** (Lemon NEX): worldwide races and the game's
+  Friends mode with Lemon Online friends, nothing to set up once Lemon Online is on. The game sees the Lemon Online
+  friends list, their player cards and the rooms they host; our servers are trusted by their key. One friends list
+  and one name (the active profile's) for rooms and games. **Nextendo removed** (the service closed). Exit takes a
+  game started from the Home menu back to it. Eden fixes: oversized compute shared memory backed by a storage
+  buffer (Trails in the Sky 1st Chapter on Adreno), IMUL32I (Metal Gear Rising), the Metroid buffer-size glitch,
+  storage views of another texel size, WAIT_FOR_IDLE barriers, guest service threads and processes freed at
+  shutdown (memory leaks on every restart), async ASTC decodes of removed images.
 - **v1.7.1** — **Lemon-Ade v0.0.10** bundled (seven Mesa fixes for Adreno 8xx in shader compilation and
   rendering; users on the bundled v0.0.9 move to it). No crash when the driver manager closes while a driver
   downloads, and a controller connect or disconnect reaches every applet resource (from Eden). Releases no

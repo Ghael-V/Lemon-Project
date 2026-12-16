@@ -605,8 +605,8 @@
     <string name="update_checking">Checking for updates…</string>
     <string name="update_none">No newer version found, or the update server could not be reached.</string>
     <string name="update_open_page">Open download page</string>
-    <string name="whats_new_title">What\'s new in Lemon 1.7</string>
-    <string name="whats_new_body">• Lemon Online: play a game\'s local wireless mode with friends anywhere, over the internet. Open Online from the library or the in-game menu, create or join a room, and pick the game\'s local wireless play. No account: friends, invites and public rooms.\n• Recommended settings, in a game\'s properties: ask which settings suit that game on your device. You see every change first, and it is undone if the game does not start.\n• Bramble and other frontends can show a game\'s play time and screenshots, open its settings and copy its save after you allow it.\n• Lemon-Ade 0.0.9 built in: on Adreno 8xx handhelds with a portrait screen, far fewer interruptions while you play.\n• Secure connections check certificates again, except for the servers Nextendo redirects.</string>
+    <string name="whats_new_title">What\'s new in Lemon 1.8</string>
+    <string name="whats_new_body">• Mario Kart 8 Deluxe online on Lemon\'s own servers: worldwide races, and rooms with your Lemon Online friends in its Friends mode. Turn Lemon Online on and play, nothing to set up.\n• One list of friends for Lemon Online rooms and for the games, and one name: your profile\'s.\n• Nextendo is gone: the service closed.\n• Exit takes a game started from the Home menu back to the Home menu.\n• Fixes for Trails in the Sky 1st Chapter (flickering on Adreno), Metal Gear Rising and Metroid, and for memory lost each time a game restarts.</string>
     <string name="whats_new_got_it">Got it</string>
     <string name="whats_new_read_more">Read more</string>
     <string name="whats_new_link">https://lemon-emu.org/#online</string>
