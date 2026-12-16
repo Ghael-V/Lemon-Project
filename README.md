@@ -23,6 +23,11 @@ Iron Lemon is built directly on the original <a href="#origin">yuzu mainline-0-1
 It contains no Eden history, no Eden commits and none of Eden's changes.
 </b></p>
 
+> **New in 0.4: Lemon Online.** Mario Kart 8 Deluxe is online again, on Lemon's own servers: open the game, choose
+> Online Play and race, with players of Lemon and Iron Lemon alike. Your Lemon Online friends show up in its Friends
+> mode, and any game's local multiplayer still reaches them anywhere through the Simulated Local Network. More on the
+> [Lemon Online page](https://lemon-emu.org/online.html).
+
 ## Origin
 
 - **Base:** original yuzu mainline-0-1734, Android app included, kept as the yuzu team left it.
