@@ -5,6 +5,7 @@
 #include <atomic>
 #include <bitset>
 #include <chrono>
+#include <condition_variable>
 #include <functional>
 #include <memory>
 #include <thread>
@@ -801,6 +802,11 @@ struct KernelCore::Impl {
     std::mutex server_lock;
     std::vector<std::unique_ptr<Service::ServerManager>> server_managers;
 
+    // Number of guest service thread functions that have started and not yet returned.
+    std::mutex service_functions_lock;
+    std::condition_variable service_functions_done;
+    s32 running_service_functions{};
+
     std::array<std::unique_ptr<Kernel::PhysicalCore>, Core::Hardware::NUM_CPU_CORES> cores;
 
     // Next host thead ID to use, 0-3 IDs represent core threads, >3 represent others
@@ -1124,10 +1130,26 @@ void KernelCore::RunOnGuestCoreProcess(std::string&& process_name, std::function
     KScopedResourceReservation thread_reservation(process, LimitableResource::ThreadCountMax);
     ASSERT(thread_reservation.Succeeded());
 
+    // Count the function while it runs, so shutdown can let it unwind (and destroy whatever it
+    // holds on its stack) before the cores stop.
+    auto counted_func = [this, inner = std::move(func)] {
+        {
+            std::scoped_lock lk{impl->service_functions_lock};
+            ++impl->running_service_functions;
+        }
+        inner();
+        {
+            std::scoped_lock lk{impl->service_functions_lock};
+            --impl->running_service_functions;
+        }
+        impl->service_functions_done.notify_all();
+    };
+
     // Initialize the thread.
     KThread* thread = KThread::Create(*this);
     ASSERT(R_SUCCEEDED(KThread::InitializeServiceThread(
-        System(), thread, std::move(func), ServiceThreadPriority, ServiceThreadCore, process)));
+        System(), thread, std::move(counted_func), ServiceThreadPriority, ServiceThreadCore,
+        process)));
 
     // Commit the thread reservation.
     thread_reservation.Commit();
@@ -1289,6 +1311,18 @@ void KernelCore::SuspendEmulation(bool suspended) {
             }
             next_warning = now + std::chrono::seconds(1);
         }
+    }
+}
+
+void KernelCore::WaitForServiceFunctions(std::chrono::milliseconds timeout) {
+    std::unique_lock lk{impl->service_functions_lock};
+    const bool finished = impl->service_functions_done.wait_for(
+        lk, timeout, [this] { return impl->running_service_functions == 0; });
+    if (!finished) {
+        LOG_WARNING(Kernel,
+                    "{} guest service function(s) still running after {} ms, stopping the cores "
+                    "anyway; what they hold will not be released",
+                    impl->running_service_functions, timeout.count());
     }
 }
 
