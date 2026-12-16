@@ -1054,6 +1054,37 @@ void Module::Interface::StoreSaveDataThumbnailSystem(HLERequestContext& ctx) {
     StoreSaveDataThumbnail(ctx, uuid, tid);
 }
 
+void Module::Interface::LoadSaveDataThumbnailSystem(HLERequestContext& ctx) {
+    IPC::RequestParser rp{ctx};
+    const auto uuid = rp.PopRaw<Common::UUID>();
+    const auto title_id = rp.Pop<u64_le>();
+    LOG_DEBUG(Service_ACC, "called, uuid=0x{}, title_id={:016X}", uuid.RawString(), title_id);
+
+    if (uuid.IsInvalid()) {
+        IPC::ResponseBuilder rb{ctx, 2};
+        rb.Push(Account::ResultInvalidUserId);
+        return;
+    }
+    if (title_id == 0) {
+        IPC::ResponseBuilder rb{ctx, 2};
+        rb.Push(Account::ResultInvalidApplication);
+        return;
+    }
+
+    // No thumbnail is ever kept (storing one is accepted and discarded), so the caller gets an
+    // all-black image. A game that got no reply at all aborted with error 2010-0212.
+    const auto out_size =
+        static_cast<u32>(std::min(ctx.GetWriteBufferSize(), THUMBNAIL_SIZE));
+    if (out_size != 0) {
+        const std::vector<u8> blank(out_size, 0);
+        ctx.WriteBuffer(blank);
+    }
+
+    IPC::ResponseBuilder rb{ctx, 3};
+    rb.Push(ResultSuccess);
+    rb.Push(out_size);
+}
+
 void Module::Interface::StoreSaveDataThumbnail(HLERequestContext& ctx, const Common::UUID& uuid,
                                                const u64 tid) {
     IPC::ResponseBuilder rb{ctx, 2};

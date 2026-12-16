@@ -1,7 +1,11 @@
 // SPDX-FileCopyrightText: Copyright 2018 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include <algorithm>
+#include <cstring>
 #include <mutex>
+#include <span>
+#include <string>
 #include <string_view>
 #include <unordered_map>
 #include <utility>
@@ -31,13 +35,13 @@ SFDNSRES::SFDNSRES(Core::System& system_) : ServiceFramework{system_, "sfdnsres"
         {4, nullptr, "GetHostStringErrorRequest"},
         {5, &SFDNSRES::GetGaiStringErrorRequest, "GetGaiStringErrorRequest"},
         {6, &SFDNSRES::GetAddrInfoRequest, "GetAddrInfoRequest"},
-        {7, nullptr, "GetNameInfoRequest"},
+        {7, &SFDNSRES::GetNameInfoRequest, "GetNameInfoRequest"},
         {8, &SFDNSRES::RequestCancelHandleRequest, "RequestCancelHandleRequest"},
         {9, &SFDNSRES::CancelRequest, "CancelRequest"},
         {10, &SFDNSRES::GetHostByNameRequestWithOptions, "GetHostByNameRequestWithOptions"},
         {11, nullptr, "GetHostByAddrRequestWithOptions"},
         {12, &SFDNSRES::GetAddrInfoRequestWithOptions, "GetAddrInfoRequestWithOptions"},
-        {13, nullptr, "GetNameInfoRequestWithOptions"},
+        {13, &SFDNSRES::GetNameInfoRequestWithOptions, "GetNameInfoRequestWithOptions"},
         {14, &SFDNSRES::ResolverSetOptionRequest, "ResolverSetOptionRequest"},
         {15, nullptr, "ResolverGetOptionRequest"},
     };
@@ -414,6 +418,66 @@ void SFDNSRES::GetAddrInfoRequestWithOptions(HLERequestContext& ctx) {
         .netdb_error = GetAddrInfoErrorToNetDbError(emu_gai_err),
         .bsd_errno = GetAddrInfoErrorToErrno(emu_gai_err),
     });
+}
+
+namespace {
+// Fills a caller buffer with a NUL-terminated string, cut to fit.
+void WriteCString(HLERequestContext& ctx, std::string_view text, std::size_t buffer_index) {
+    if (!ctx.CanWriteBuffer(buffer_index)) {
+        return;
+    }
+    std::vector<u8> out(ctx.GetWriteBufferSize(buffer_index), 0);
+    if (!out.empty()) {
+        const std::size_t count = std::min(text.size(), out.size() - 1);
+        std::memcpy(out.data(), text.data(), count);
+    }
+    ctx.WriteBuffer(out, buffer_index);
+}
+
+// Reverse lookup of an IPv4 socket address. Always answered numerically (address and port
+// number as text), the result getnameinfo() falls back to anyway; no reverse DNS query is sent.
+// Games print it for their server; without any reply they aborted with error 2010-0212.
+GetAddrInfoError ResolveNameInfo(HLERequestContext& ctx) {
+    IPC::RequestParser rp{ctx};
+    const auto flags = rp.Pop<u32>();
+    [[maybe_unused]] const auto cancel_handle = rp.Pop<u32>();
+
+    SockAddrIn sockaddr{};
+    if (ctx.CanReadBuffer(0)) {
+        const auto in = ctx.ReadBuffer(0);
+        std::memcpy(&sockaddr, in.data(), std::min(in.size(), sizeof(sockaddr)));
+    }
+    LOG_DEBUG(Service, "called, flags={:#x}, family={}", flags, sockaddr.family);
+
+    constexpr u8 AF_INET_SWITCH = 2;
+    if (sockaddr.family != AF_INET_SWITCH) {
+        return GetAddrInfoError::FAMILY;
+    }
+    const auto& ip = sockaddr.ip;
+    WriteCString(ctx, fmt::format("{}.{}.{}.{}", ip[0], ip[1], ip[2], ip[3]), 0);
+    WriteCString(ctx, std::to_string(Common::swap16(sockaddr.portno)), 1);
+    return GetAddrInfoError::SUCCESS;
+}
+} // namespace
+
+void SFDNSRES::GetNameInfoRequest(HLERequestContext& ctx) {
+    const auto result = ResolveNameInfo(ctx);
+
+    IPC::ResponseBuilder rb{ctx, 4};
+    rb.Push(ResultSuccess);
+    rb.PushEnum(GetAddrInfoErrorToErrno(result));
+    rb.PushEnum(result);
+}
+
+void SFDNSRES::GetNameInfoRequestWithOptions(HLERequestContext& ctx) {
+    // The options buffer is not used.
+    const auto result = ResolveNameInfo(ctx);
+
+    IPC::ResponseBuilder rb{ctx, 5};
+    rb.Push(ResultSuccess);
+    rb.PushEnum(result);
+    rb.PushEnum(GetAddrInfoErrorToNetDbError(result));
+    rb.PushEnum(GetAddrInfoErrorToErrno(result));
 }
 
 // Lookups here complete synchronously, so there is never anything to cancel: hand out a dummy
