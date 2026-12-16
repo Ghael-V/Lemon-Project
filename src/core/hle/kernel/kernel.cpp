@@ -1137,6 +1137,11 @@ void KernelCore::RunOnGuestCoreProcess(std::string&& process_name, std::function
 
     // Begin running the thread.
     ASSERT(R_SUCCEEDED(thread->Run()));
+
+    // Run() took the reference that keeps the thread alive while it runs. Drop the one we got
+    // from Create(), otherwise the thread (and through it the process) is never freed and each
+    // emulation session leaves its service threads behind.
+    thread->Close();
 }
 
 u32 KernelCore::GetCurrentHostThreadID() const {
