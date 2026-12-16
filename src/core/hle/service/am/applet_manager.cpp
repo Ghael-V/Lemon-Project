@@ -245,6 +245,14 @@ void AppletManager::RequestExit() {
     }
 }
 
+bool AppletManager::CloseApplicationToHomeMenu() {
+    std::scoped_lock lk{m_lock};
+    if (!m_window_system) {
+        return false;
+    }
+    return m_window_system->CloseApplicationToHomeMenu();
+}
+
 void AppletManager::OperationModeChanged() {
     std::scoped_lock lk{m_lock};
     if (m_window_system) {

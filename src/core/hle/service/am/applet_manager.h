@@ -44,6 +44,10 @@ public:
     void RequestExit();
     void OperationModeChanged();
 
+    /// Closes only the game, as the Home menu's "Close software" does, when the game was started
+    /// from the Home menu (qlaunch). Returns false, and does nothing, otherwise.
+    bool CloseApplicationToHomeMenu();
+
 public:
     void SetWindowSystem(WindowSystem* window_system);
 

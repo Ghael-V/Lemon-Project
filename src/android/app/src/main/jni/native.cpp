@@ -1521,6 +1521,16 @@ void Java_dev_ironlemon_ironlemon_1emulator_NativeLibrary_stopEmulation(JNIEnv* 
     EmulationSession::GetInstance().HaltEmulation();
 }
 
+jboolean Java_dev_ironlemon_ironlemon_1emulator_NativeLibrary_closeGameToHomeMenu(JNIEnv* env,
+                                                                                  jclass clazz) {
+    auto& session = EmulationSession::GetInstance();
+    if (!session.IsRunning()) {
+        return false;
+    }
+    auto& applets = session.System().GetAppletManager();
+    return static_cast<jboolean>(applets.CloseApplicationToHomeMenu());
+}
+
 jboolean Java_dev_ironlemon_ironlemon_1emulator_NativeLibrary_isRunning(JNIEnv* env, jclass clazz) {
     return static_cast<jboolean>(EmulationSession::GetInstance().IsRunning());
 }

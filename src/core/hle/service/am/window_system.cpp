@@ -136,6 +136,26 @@ void WindowSystem::OnExitRequested() {
     }
 }
 
+bool WindowSystem::CloseApplicationToHomeMenu() {
+    std::scoped_lock lk{m_lock};
+    // Only a game with the Home menu running behind it has somewhere to go back to.
+    if (!m_home_menu || !m_application) {
+        return false;
+    }
+    {
+        std::scoped_lock applet_lock{m_application->lock};
+        if (m_application->process->IsTerminated()) {
+            return false;
+        }
+        LOG_INFO(Service_AM, "Exit: closing the game, the Home menu stays");
+        // PruneTerminatedAppletsLocked() then hands the foreground back to the Home menu and
+        // sends it ApplicationExited, as after "Close software".
+        m_application->process->Terminate();
+    }
+    m_event_observer->RequestUpdate();
+    return true;
+}
+
 void WindowSystem::OnHomeButtonPressed(ButtonPressDuration type) {
     std::scoped_lock lk{m_lock};
 
