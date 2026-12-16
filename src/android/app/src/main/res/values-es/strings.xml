@@ -1296,7 +1296,7 @@
     <string name="settings_console">Consola</string>
     <string name="settings_console_description">Idioma, región, hora, audio y perfiles de usuario</string>
     <string name="settings_online">En línea</string>
-    <string name="settings_online_description">Nextendo Network y modo avión</string>
+    <string name="settings_online_description">Modo avión</string>
     <string name="settings_content">Contenido y datos</string>
     <string name="settings_content_description">Carpetas de juegos, claves y firmware, partidas guardadas y rutas</string>
     <string name="settings_lemon">Lemon</string>
@@ -1317,17 +1317,6 @@
     <string name="settings_local_multiplayer">Multijugador local</string>
     <string name="share_logs">Compartir registros</string>
     <string name="share_logs_description">Envía el registro del emulador, de la GPU o de cierres al reportar un problema</string>
-    <string name="nextendo_network">Nextendo Network</string>
-    <string name="nextendo_network_description">Juego en línea en servidores de la comunidad</string>
-    <string name="nextendo_enable">Juego en línea con Nextendo Network</string>
-    <string name="nextendo_enable_description">Envía el tráfico en línea de los juegos a los servidores de Nextendo Network en lugar de a los de Nintendo. Necesita una cuenta de Nextendo.</string>
-    <string name="nextendo_sign_in">Iniciar sesión</string>
-    <string name="nextendo_sign_in_description">Abre nextendo.network en el navegador. Lemon nunca ve tu contraseña.</string>
-    <string name="nextendo_sign_in_failed">No se pudo iniciar sesión en Nextendo Network (%1$s)</string>
-    <string name="nextendo_sign_out">Cerrar sesión</string>
-    <string name="nextendo_signed_in_as">Sesión iniciada como %1$s</string>
-    <string name="nextendo_unavailable">Esta versión de Lemon aún no está registrada en Nextendo Network.</string>
-    <string name="nextendo_no_game_token">No se pudo conectar con Nextendo Network. El juego en línea no funcionará en esta sesión; revisa tu conexión y vuelve a abrir el juego.</string>
 
     <string name="enable_overlay">Habilitar el applet de superposición</string>
     <string name="enable_overlay_description">Activa el applet integrado superpuesto de Horizon. Mantenga pulsado el botón de inicio durante 1 segundo para que aparezca.</string>

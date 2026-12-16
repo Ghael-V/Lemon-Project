@@ -84,8 +84,6 @@ add_library(
     multi_level_page_table.h
     lemon_nex.cpp
     lemon_nex.h
-    nextendo_session.cpp
-    nextendo_session.h
     overflow.h
     page_table.cpp
     page_table.h

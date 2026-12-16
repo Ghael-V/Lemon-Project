@@ -11,7 +11,6 @@
 #include <vector>
 
 #include "common/lemon_nex.h"
-#include "common/nextendo_session.h"
 #include "common/settings.h"
 #include "common/string_util.h"
 #include "common/swap.h"
@@ -108,43 +107,6 @@ static bool IsBlockedHost(const std::string& host) {
         [&host](const std::string& domain) { return host.find(domain) != std::string::npos; });
 }
 
-// Nextendo Network: the community servers answer for Nintendo's own hosts (and Demonware, used
-// by the Activision/Blizzard titles), so those lookups resolve to them instead of being blocked.
-// Host rules follow citron-nextendo (Copyright 2026 citron Emulator Project).
-static bool IsHostOrSubdomain(std::string_view host, std::string_view domain) {
-    return host == domain ||
-           (host.size() > domain.size() && host.ends_with(domain) &&
-            host[host.size() - domain.size() - 1] == '.');
-}
-
-static std::optional<std::string> GetNextendoRedirect(const std::string& host) {
-    if (!Common::Nextendo::IsEnabled()) {
-        return std::nullopt;
-    }
-    // The NAT-type check talks to its own responder.
-    if (host.starts_with("nncs2-") && host.ends_with(".n.n.srv.nintendo.net")) {
-        return Settings::values.nextendo_nat_ip.GetValue();
-    }
-    static constexpr std::array<std::string_view, 5> redirected_domains{
-        "nintendo.net", "nintendo.com", "nintendowifi.net", "nintendo.co.jp", "demonware.net",
-    };
-    for (const auto domain : redirected_domains) {
-        if (IsHostOrSubdomain(host, domain)) {
-            return Settings::values.nextendo_server_ip.GetValue();
-        }
-    }
-    return std::nullopt;
-}
-
-static std::mutex redirected_hosts_mutex;
-static std::unordered_map<std::string, std::string> redirected_hosts;
-
-std::string GetRedirectedHostForIp(const std::string& ip) {
-    std::scoped_lock lock{redirected_hosts_mutex};
-    const auto it = redirected_hosts.find(ip);
-    return it != redirected_hosts.end() ? it->second : std::string{};
-}
-
 // Lemon NEX: our server answers for Nintendo's game servers. The answer keeps the host the game
 // asked for as its canonical name, and we remember which host each address stands for (TLS).
 static std::variant<std::vector<Network::AddrInfo>, Network::GetAddrInfoError> ResolveForLemonNex(
@@ -162,45 +124,28 @@ static std::variant<std::vector<Network::AddrInfo>, Network::GetAddrInfoError> R
     return result;
 }
 
-// Who stands in for this host: Lemon NEX while it is on (and only it), otherwise Nextendo.
+// Our server stands in for this host while Lemon NEX is on.
 static std::optional<std::string> GetOnlineRedirect(const std::string& host) {
     if (Common::LemonNex::IsEnabled()) {
         return Common::LemonNex::RedirectFor(host);
     }
-    return GetNextendoRedirect(host);
+    return std::nullopt;
 }
 
-// Resolves the lookup's host, or the Nextendo server standing in for it. A redirected answer
-// keeps the real host as its canonical name: some titles build their requests from it.
+// Resolves the lookup's host, or our server standing in for it. A redirected answer keeps the
+// real host as its canonical name: some titles build their requests from it.
 static std::variant<std::vector<Network::AddrInfo>, Network::GetAddrInfoError> ResolveHost(
     const std::string& host, const std::optional<std::string>& service) {
-    if (Common::LemonNex::IsEnabled()) {
-        if (const auto ours = Common::LemonNex::RedirectFor(host)) {
-            return ResolveForLemonNex(host, *ours, service);
-        }
-        return Network::GetAddressInfo(host, service);
+    if (const auto ours = GetOnlineRedirect(host)) {
+        return ResolveForLemonNex(host, *ours, service);
     }
-    const auto redirect = GetNextendoRedirect(host);
-    if (!redirect) {
-        return Network::GetAddressInfo(host, service);
-    }
-    auto res_v = Network::GetAddressInfo(*redirect, service);
-    if (auto* res = std::get_if<std::vector<Network::AddrInfo>>(&res_v)) {
-        std::scoped_lock lock{redirected_hosts_mutex};
-        for (Network::AddrInfo& addrinfo : *res) {
-            addrinfo.canon_name = host;
-            redirected_hosts[Network::IPv4AddressToString(addrinfo.addr.ip)] = host;
-        }
-        LOG_INFO(Network, "Nextendo: '{}' -> {}", host, *redirect);
-    }
-    return res_v;
+    return Network::GetAddressInfo(host, service);
 }
 
 static std::string ReadRequestedHost(HLERequestContext& ctx, bool use_nsd_resolve) {
     std::string host = Common::StringFromBuffer(ctx.ReadBuffer(0));
     if (use_nsd_resolve || host.find('%') != std::string::npos) {
-        host = Common::LemonNex::IsEnabled() ? Common::LemonNex::ExpandNsdHost(host)
-                                             : ResolveNsdFqdn(host);
+        host = ResolveNsdFqdn(host);
     }
     return host;
 }

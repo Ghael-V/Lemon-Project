@@ -56,7 +56,6 @@ extern "C" {
 #include "common/fs/path_util.h"
 #include "common/logging.h"
 #include "common/lemon_nex.h"
-#include "common/nextendo_session.h"
 #include "common/scm_rev.h"
 #include "common/scope_exit.h"
 #include "common/settings.h"
@@ -2465,16 +2464,6 @@ void Java_dev_lemon_lemon_1emu_NativeLibrary_playTimeManagerInit(JNIEnv* env, jo
     play_time_manager = std::make_unique<PlayTime::PlayTimeManager>();
 }
 
-void Java_dev_lemon_lemon_1emu_NativeLibrary_setNextendoSession(JNIEnv* env, jobject obj,
-                                                              jlong pid, jstring username,
-                                                              jstring nex_token) {
-    Common::Nextendo::SetSession({
-        .pid = static_cast<u64>(pid),
-        .username = Common::Android::GetJString(env, username),
-        .nex_token = Common::Android::GetJString(env, nex_token),
-    });
-}
-
 void Java_dev_lemon_lemon_1emu_NativeLibrary_setLemonNexSession(JNIEnv* env, jobject obj, jlong pid,
                                     jstring username, jstring token) {
     Common::LemonNex::SetSession({
@@ -2486,10 +2475,6 @@ void Java_dev_lemon_lemon_1emu_NativeLibrary_setLemonNexSession(JNIEnv* env, job
 
 void Java_dev_lemon_lemon_1emu_NativeLibrary_clearLemonNexSession(JNIEnv* env, jobject obj) {
     Common::LemonNex::ClearSession();
-}
-
-void Java_dev_lemon_lemon_1emu_NativeLibrary_clearNextendoSession(JNIEnv* env, jobject obj) {
-    Common::Nextendo::ClearSession();
 }
 
 void Java_dev_lemon_lemon_1emu_NativeLibrary_playTimeManagerStart(JNIEnv* env, jobject obj) {

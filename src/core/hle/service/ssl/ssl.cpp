@@ -158,8 +158,7 @@ private:
     std::shared_ptr<Network::SocketBase> socket;
     std::vector<u8> next_alpn_proto;
     bool did_handshake = false;
-    // Verify the peer until the game says otherwise (0 turns the check off). Connections that
-    // Nextendo Network answers for skip it in the backend.
+    // Verify the peer until the game says otherwise (0 turns the check off).
     u32 verify_option = 1;
 
     Result SetSocketDescriptorImpl(s32* out_fd, s32 fd) {
