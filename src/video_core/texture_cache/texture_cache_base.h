@@ -401,6 +401,9 @@ private:
     /// Remove framebuffers using the given image views from the cache
     void RemoveFramebuffers(std::span<const ImageViewId> removed_views);
 
+    /// Destroys the framebuffers that UnmapMemory took out of use, on the GPU thread.
+    void SentenceUnmappedFramebuffers();
+
     /// Mark an image as modified from the GPU
     void MarkModification(ImageBase& image) noexcept;
 
@@ -535,6 +538,15 @@ private:
     DelayedDestructionRing<Image, TICKS_TO_DESTROY> sentenced_images;
     DelayedDestructionRing<ImageView, TICKS_TO_DESTROY> sentenced_image_view;
     DelayedDestructionRing<Framebuffer, TICKS_TO_DESTROY> sentenced_framebuffers;
+
+    // UnmapMemory runs on the guest's service threads (nvservices), while the GPU thread may be
+    // recording or submitting on the Vulkan scheduler without the texture cache lock. Removing a
+    // framebuffer there must not touch the scheduler (flushing a deferred clear raced with the
+    // GPU thread's submission and crashed on a null command chunk), and must not move the
+    // framebuffer either, because a deferred clear may still point at it. Those framebuffers leave
+    // the lookup map at once and are destroyed from TickFrame, after the deferred clear is flushed.
+    bool unmapping_from_service{false};
+    std::vector<FramebufferId> unmapped_framebuffers;
 
     ::Common::unordered_map<GPUVAddr, ImageAllocId> image_allocs_table;
 
