@@ -56,7 +56,7 @@ object GameHelper {
     fun refreshFromCache(cached: List<Game>): List<Game> {
         val context = YuzuApplication.appContext
         preferences = PreferenceManager.getDefaultSharedPreferences(context)
-        val gameFiles = listGameFiles() ?: return getGames()
+        val gameFiles = listGameFiles()
 
         NativeLibrary.reloadKeys()
         NativeLibrary.clearFilesystemProvider()
@@ -91,17 +91,52 @@ object GameHelper {
         return games
     }
 
-    /** Every game file in the library folders, or null if a folder can no longer be read. */
-    private fun listGameFiles(): List<MinimalDocumentFile>? {
+    /**
+     * Every game file in the library folders that can be read now. A folder that can't (see
+     * [isFolderAvailable]) is skipped: its games leave the list and come back, read again as new
+     * files, once the folder can be read.
+     */
+    private fun listGameFiles(): List<MinimalDocumentFile> {
         val pending = mutableListOf<MinimalDocumentFile>()
-        for (gameDir in NativeConfig.getGameDirs()) {
+        NativeConfig.getGameDirs().forEachIndexed { index, gameDir ->
             val gameDirUri = Uri.parse(gameDir.uriString)
-            if (!FileUtil.isTreeUriValid(gameDirUri)) {
-                return null // The full scan drops the folder from the settings.
+            if (isFolderAvailable(gameDirUri, index)) {
+                collectFiles(FileUtil.listFiles(gameDirUri), if (gameDir.deepScan) 3 else 1, pending)
             }
-            collectFiles(FileUtil.listFiles(gameDirUri), if (gameDir.deepScan) 3 else 1, pending)
         }
         return pending.filter { Game.extensions.contains(FileUtil.getExtension(it.uri)) }
+    }
+
+    /**
+     * Whether a library folder can be listed now. One on an SD card that is not inserted, or
+     * whose access was lost, can't. It stays in the settings so it works again when the card is
+     * back; until then it is skipped. The log names the folder by its place in the list only.
+     */
+    private fun isFolderAvailable(uri: Uri, index: Int): Boolean {
+        if (FileUtil.isTreeUriValid(uri)) {
+            return true
+        }
+        Log.warning(
+            "[GameHelper] Game folder ${index + 1} can't be read (SD card out or access " +
+                "lost), skipped"
+        )
+        return false
+    }
+
+    /**
+     * [games] without the ones in a library folder that can't be read now. Asking the core about
+     * a file it can't open (an icon for the list) crashed the app, so a game whose SD card is out
+     * must not reach the list. One check per folder, not per game.
+     */
+    fun withoutUnavailableFolders(games: List<Game>): List<Game> {
+        val unavailable = NativeConfig.getGameDirs()
+            .filter { !FileUtil.isTreeUriValid(Uri.parse(it.uriString)) }
+            // Files listed through a folder are "<folder URI>/document/<file id>".
+            .map { "${it.uriString.trimEnd('/')}/document/" }
+        if (unavailable.isEmpty()) {
+            return games
+        }
+        return games.filter { game -> unavailable.none { game.path.startsWith(it) } }
     }
 
     private fun saveGames(games: List<Game>) {
@@ -144,21 +179,18 @@ object GameHelper {
         // Remove previous filesystem provider information so we can get up to date version info
         NativeLibrary.clearFilesystemProvider()
 
-        val badDirs = mutableListOf<Int>()
         // List every folder first (quick), so the scan below knows how many files it has to read
         // and can report real progress. Files keep the order the old recursive walk visited them.
+        // A folder that can't be read now (SD card out) is skipped but stays in the settings.
         val pending = mutableListOf<MinimalDocumentFile>()
         gameDirs.forEachIndexed { index: Int, gameDir: GameDir ->
             val gameDirUri = Uri.parse(gameDir.uriString)
-            val isValid = FileUtil.isTreeUriValid(gameDirUri)
-            if (isValid) {
+            if (isFolderAvailable(gameDirUri, index)) {
                 collectFiles(
                     FileUtil.listFiles(gameDirUri),
                     if (gameDir.deepScan) 3 else 1,
                     pending
                 )
-            } else {
-                badDirs.add(index)
             }
         }
         val gameFiles = pending.filter { Game.extensions.contains(FileUtil.getExtension(it.uri)) }
@@ -167,14 +199,7 @@ object GameHelper {
             getGame(file.uri, true)?.let { games.add(it) } ?: registerContent(file.uri)
         }
 
-        // Remove all game dirs with insufficient permissions from config
-        if (badDirs.isNotEmpty()) {
-            var offset = 0
-            badDirs.forEach {
-                gameDirs.removeAt(it - offset)
-                offset++
-            }
-        }
+        // Keeps the old single game path, moved into the list above.
         NativeConfig.setGameDirs(gameDirs.toTypedArray())
 
         // Cache list of games found on disk
