@@ -11,7 +11,7 @@ import dev.lemon.lemon_emu.online.OnlineSession
 import dev.lemon.lemon_emu.features.aiconfig.AiConfigStore
 import dev.lemon.lemon_emu.ui.modern.PerformanceInfo
 import dev.lemon.lemon_emu.overlay.model.OverlayControlData
-import dev.lemon.lemon_emu.nextendo.NextendoAccount
+import dev.lemon.lemon_emu.lemonnex.LemonNex
 import dev.lemon.lemon_emu.utils.PerGameOverlay
 import android.Manifest
 import android.annotation.SuppressLint
@@ -1807,6 +1807,15 @@ class EmulationFragment : Fragment(), SurfaceHolder.Callback {
         if (!this::emulationState.isInitialized || _binding == null) {
             return
         }
+        // A game started from the Home menu goes back to it, where it is closed as on a console;
+        // Exit from the Home menu itself stops emulation.
+        if (NativeLibrary.returnToHomeMenu()) {
+            binding.drawerLayout.close()
+            if (NativeLibrary.isPaused()) {
+                resumeEmulationFromUi()
+            }
+            return
+        }
         clearPausedFrame()
         emulationState.stop()
         NativeConfig.reloadGlobalConfig()
@@ -3408,7 +3417,7 @@ class EmulationFragment : Fragment(), SurfaceHolder.Callback {
             emulationThread.join()
             emulationThread = Thread({
                 Log.debug("[EmulationFragment] Starting emulation thread.")
-                NextendoAccount.prepareForBoot()
+                LemonNex.prepareForBoot()
                 NativeLibrary.run(gamePath, programIndex, false)
             }, "NativeEmulation")
             emulationThread.start()
@@ -3480,7 +3489,7 @@ class EmulationFragment : Fragment(), SurfaceHolder.Callback {
                     NativeLibrary.surfaceChanged(currentSurface)
                     emulationThread = Thread({
                         Log.debug("[EmulationFragment] Starting emulation thread.")
-                        NextendoAccount.prepareForBoot()
+                        LemonNex.prepareForBoot()
                         NativeLibrary.run(gamePath, programIndex, true)
                     }, "NativeEmulation")
                     emulationThread.start()

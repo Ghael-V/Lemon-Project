@@ -55,7 +55,7 @@ extern "C" {
 #include "common/fs/fs_util.h"
 #include "common/fs/path_util.h"
 #include "common/logging.h"
-#include "common/nextendo_session.h"
+#include "common/lemon_nex.h"
 #include "common/scm_rev.h"
 #include "common/scope_exit.h"
 #include "common/settings.h"
@@ -1931,6 +1931,14 @@ void Java_dev_lemon_lemon_1emu_NativeLibrary_stopEmulation(JNIEnv* env, jclass c
     EmulationSession::GetInstance().HaltEmulation();
 }
 
+jboolean Java_dev_lemon_lemon_1emu_NativeLibrary_returnToHomeMenu(JNIEnv* env, jclass clazz) {
+    auto& session = EmulationSession::GetInstance();
+    if (!session.IsRunning()) {
+        return false;
+    }
+    return static_cast<jboolean>(session.System().GetAppletManager().ReturnToHomeMenu());
+}
+
 jboolean Java_dev_lemon_lemon_1emu_NativeLibrary_isRunning(JNIEnv* env, jclass clazz) {
     return static_cast<jboolean>(EmulationSession::GetInstance().IsRunning());
 }
@@ -2464,18 +2472,73 @@ void Java_dev_lemon_lemon_1emu_NativeLibrary_playTimeManagerInit(JNIEnv* env, jo
     play_time_manager = std::make_unique<PlayTime::PlayTimeManager>();
 }
 
-void Java_dev_lemon_lemon_1emu_NativeLibrary_setNextendoSession(JNIEnv* env, jobject obj,
-                                                              jlong pid, jstring username,
-                                                              jstring nex_token) {
-    Common::Nextendo::SetSession({
+void Java_dev_lemon_lemon_1emu_NativeLibrary_setLemonNexSession(JNIEnv* env, jobject obj, jlong pid,
+                                    jstring username, jstring token) {
+    Common::LemonNex::SetSession({
         .pid = static_cast<u64>(pid),
         .username = Common::Android::GetJString(env, username),
-        .nex_token = Common::Android::GetJString(env, nex_token),
+        .token = Common::Android::GetJString(env, token),
     });
 }
 
-void Java_dev_lemon_lemon_1emu_NativeLibrary_clearNextendoSession(JNIEnv* env, jobject obj) {
-    Common::Nextendo::ClearSession();
+void Java_dev_lemon_lemon_1emu_NativeLibrary_clearLemonNexSession(JNIEnv* env, jobject obj) {
+    Common::LemonNex::ClearSession();
+}
+
+void Java_dev_lemon_lemon_1emu_NativeLibrary_setLemonNexFriends(JNIEnv* env, jobject obj,
+                                                                jlongArray pids,
+                                                                jobjectArray nicknames,
+                                                                jbooleanArray online,
+                                                                jbooleanArray same_game,
+                                                                jobjectArray presence_data) {
+    const jsize count = env->GetArrayLength(pids);
+    if (env->GetArrayLength(nicknames) != count || env->GetArrayLength(online) != count ||
+        env->GetArrayLength(same_game) != count || env->GetArrayLength(presence_data) != count) {
+        return;
+    }
+    std::vector<jlong> pid_values(count);
+    std::vector<jboolean> online_values(count);
+    std::vector<jboolean> same_game_values(count);
+    env->GetLongArrayRegion(pids, 0, count, pid_values.data());
+    env->GetBooleanArrayRegion(online, 0, count, online_values.data());
+    env->GetBooleanArrayRegion(same_game, 0, count, same_game_values.data());
+    std::vector<Common::LemonNex::Friend> friends;
+    friends.reserve(count);
+    for (jsize i = 0; i < count; ++i) {
+        auto* nickname = static_cast<jstring>(env->GetObjectArrayElement(nicknames, i));
+        Common::LemonNex::Friend entry{
+            .pid = static_cast<u64>(pid_values[i]),
+            .nickname = Common::Android::GetJString(env, nickname),
+            .online = online_values[i] != JNI_FALSE,
+            .same_game = same_game_values[i] != JNI_FALSE,
+        };
+        env->DeleteLocalRef(nickname);
+        // A friend's presence data, when they publish some: anything but the exact size is dropped.
+        auto* data = static_cast<jbyteArray>(env->GetObjectArrayElement(presence_data, i));
+        if (data != nullptr && env->GetArrayLength(data) ==
+                                   static_cast<jsize>(entry.presence_data.size())) {
+            env->GetByteArrayRegion(data, 0, static_cast<jsize>(entry.presence_data.size()),
+                                    reinterpret_cast<jbyte*>(entry.presence_data.data()));
+        }
+        if (data != nullptr) {
+            env->DeleteLocalRef(data);
+        }
+        friends.push_back(std::move(entry));
+    }
+    Common::LemonNex::SetFriends(std::move(friends));
+}
+
+jlong Java_dev_lemon_lemon_1emu_NativeLibrary_getLemonNexPresenceCount(JNIEnv* env, jobject obj) {
+    return static_cast<jlong>(Common::LemonNex::GetOwnPresenceData().first);
+}
+
+jbyteArray Java_dev_lemon_lemon_1emu_NativeLibrary_getLemonNexPresenceData(JNIEnv* env,
+                                                                            jobject obj) {
+    const auto data = Common::LemonNex::GetOwnPresenceData().second;
+    jbyteArray out = env->NewByteArray(static_cast<jsize>(data.size()));
+    env->SetByteArrayRegion(out, 0, static_cast<jsize>(data.size()),
+                            reinterpret_cast<const jbyte*>(data.data()));
+    return out;
 }
 
 void Java_dev_lemon_lemon_1emu_NativeLibrary_playTimeManagerStart(JNIEnv* env, jobject obj) {

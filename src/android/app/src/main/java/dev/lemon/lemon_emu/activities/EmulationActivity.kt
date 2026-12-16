@@ -62,6 +62,7 @@ import dev.lemon.lemon_emu.features.settings.model.Settings
 import dev.lemon.lemon_emu.model.EmulationViewModel
 import dev.lemon.lemon_emu.model.Game
 import dev.lemon.lemon_emu.network.NetPlayManager
+import dev.lemon.lemon_emu.online.OnlineSession
 import dev.lemon.lemon_emu.utils.InputHandler
 import dev.lemon.lemon_emu.utils.Log
 import dev.lemon.lemon_emu.utils.MemoryUtil
@@ -128,6 +129,9 @@ class EmulationActivity : AppCompatActivity(), SensorEventListener, InputManager
         ThemeHelper.setTheme(this)
 
         super.onCreate(savedInstanceState)
+        // A game opened straight from a shortcut or a frontend never passes through the library:
+        // friends still have to see us online and playing.
+        OnlineSession.start()
 
         NativeConfig.reloadGlobalConfig()
 

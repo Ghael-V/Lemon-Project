@@ -1631,7 +1631,7 @@
     <string name="settings_console">Console</string>
     <string name="settings_console_description">Language, region, clock, audio and user profiles</string>
     <string name="settings_online">Online</string>
-    <string name="settings_online_description">Nextendo Network and airplane mode</string>
+    <string name="settings_online_description">Airplane mode</string>
     <string name="settings_content">Content and data</string>
     <string name="settings_content_description">Game folders, keys and firmware, saves and storage paths</string>
     <string name="settings_lemon">Lemon</string>
@@ -1652,17 +1652,6 @@
     <string name="settings_local_multiplayer">Local multiplayer</string>
     <string name="share_logs">Share logs</string>
     <string name="share_logs_description">Send the emulator, GPU or crash log when reporting a problem</string>
-    <string name="nextendo_network">Nextendo Network</string>
-    <string name="nextendo_network_description">Online play on community servers</string>
-    <string name="nextendo_enable">Online play with Nextendo Network</string>
-    <string name="nextendo_enable_description">Sends the games\' online traffic to the Nextendo Network servers instead of Nintendo\'s. Needs a Nextendo account.</string>
-    <string name="nextendo_sign_in">Sign in</string>
-    <string name="nextendo_sign_in_description">Opens nextendo.network in your browser. Lemon never sees your password.</string>
-    <string name="nextendo_sign_in_failed">Could not sign in to Nextendo Network (%1$s)</string>
-    <string name="nextendo_sign_out">Sign out</string>
-    <string name="nextendo_signed_in_as">Signed in as %1$s</string>
-    <string name="nextendo_unavailable">This build of Lemon is not registered with Nextendo Network yet.</string>
-    <string name="nextendo_no_game_token">Could not connect to Nextendo Network. Online play won\'t work this session; check your connection and restart the game.</string>
 
     <string name="enable_overlay">Enable Overlay Applet</string>
     <string name="enable_overlay_description">Enables Horizon\'s built-in overlay applet. Press and hold the home button for 1 second to show it.</string>
@@ -2278,8 +2267,15 @@ along with this program. If not, see https://www.gnu.org/licenses/gpl-3.0.html
 
     <!-- Lemon Online -->
     <string name="online_title">Lemon Online</string>
-    <string name="online_intro">Play with friends over the internet in any game that has local wireless play. Create a room and share its code, or join one with a code: Lemon Online carries the game\'s local wireless mode over the internet, as if you were all in the same room.</string>
-    <string name="online_nickname">Your name in rooms</string>
+    <string name="online_intro">Lemon Online connects you with your friends in two ways: games with their own online mode play it on Lemon\'s servers, and any game with local wireless play reaches your friends anywhere through the Simulated Local Network. Your friends and your name are the same for both.</string>
+    <string name="online_nickname">Your name online</string>
+    <string name="online_change_name">Change</string>
+    <string name="online_name_from_profile">Friends, rooms and online games see the name of the active profile. Change it or pick another profile in Profiles.</string>
+    <string name="online_games_title">Online games</string>
+    <string name="online_games_body">Open the game and choose its own online mode: there is nothing to set up. Your Lemon Online friends who play the same game show up in it.</string>
+    <string name="online_games_supported">Supported games</string>
+    <string name="online_lan_title">Simulated Local Network</string>
+    <string name="online_lan_body">For any game with local wireless play: create a room and share its code, or join one. The game believes the other consoles are right next to it.</string>
     <string name="online_create_room">Create a room</string>
     <string name="online_players">Players</string>
     <string name="online_password_optional">Password (optional)</string>
@@ -2300,7 +2296,7 @@ along with this program. If not, see https://www.gnu.org/licenses/gpl-3.0.html
     <string name="online_cheats_blocked">No cheats in this room: yours are switched off while you are in it.</string>
     <string name="online_cheats_blocked_toast">Cheats are off: your online room does not allow them</string>
     <string name="online_enable_title">Turn on Lemon Online</string>
-    <string name="online_enable_body">Lemon Online needs no account. This device gets a friend code and a secret key worked out from an identifier that never leaves it. The service keeps only your friend code, a fingerprint of that key, the name you choose and, later on, your friends and the players you block. Nothing is sent until you turn it on, and you can delete it all from this screen at any time.</string>
+    <string name="online_enable_body">Lemon Online needs no account. This device gets a friend code and a secret key worked out from an identifier that never leaves it. The service keeps only your friend code, a fingerprint of that key, the name of your active profile, a player number for online games and, later on, your friends and the players you block. In online games, other players reach you through Lemon\'s servers and never see your IP address. Nothing is sent until you turn it on, and you can delete it all from this screen at any time.</string>
     <string name="online_enable_button">Turn on</string>
     <string name="online_enable_busy">Preparing your identity…</string>
     <string name="online_privacy_policy">Privacy policy</string>
@@ -2347,6 +2343,15 @@ along with this program. If not, see https://www.gnu.org/licenses/gpl-3.0.html
     <string name="online_invite_game_missing">You are in the room, but %1$s is not in your library: add it to play together.</string>
     <string name="online_room_now_yours">The host left the room: it is yours now. If you leave it, it closes for everyone.</string>
     <string name="online_room_handed_over">You were away for a while: the room passed to another player.</string>
+    <string name="lemon_nex">Lemon NEX (development)</string>
+    <string name="lemon_nex_description">Our own servers for the games\' online play. Developer builds only.</string>
+    <string name="lemon_nex_enable">Use Lemon\'s online servers</string>
+    <string name="lemon_nex_enable_description">Games play online on our own servers. Takes priority over any other online service.</string>
+    <string name="lemon_nex_dev_session">Development session</string>
+    <string name="lemon_nex_dev_session_description">Games get a test account of this device\'s own, without signing in.</string>
+    <string name="lemon_nex_server_ip">Server address</string>
+    <string name="lemon_nex_nat_ip">NAT check address</string>
+    <string name="lemon_nex_nat_ip_description">Must differ from the server\'s: the games need two addresses.</string>
     <string name="online_invite_friends">Invite friends</string>
     <string name="online_invite">Invite</string>
     <string name="online_invited">Invited</string>

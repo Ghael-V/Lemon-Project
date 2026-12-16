@@ -31,7 +31,7 @@ import dev.lemon.lemon_emu.features.settings.model.UShortSetting
 import dev.lemon.lemon_emu.features.settings.SettingsActions
 import dev.lemon.lemon_emu.features.settings.SettingsCategories
 import dev.lemon.lemon_emu.features.settings.model.view.*
-import dev.lemon.lemon_emu.nextendo.NextendoAccount
+import dev.lemon.lemon_emu.lemonnex.LemonNex
 import dev.lemon.lemon_emu.utils.GpuDriverHelper
 import dev.lemon.lemon_emu.utils.InputHandler
 import dev.lemon.lemon_emu.utils.LosslessScalingHelper
@@ -213,7 +213,6 @@ class SettingsFragmentPresenter(
             MenuTag.SECTION_DEBUG -> addDebugSettings(sl)
             MenuTag.SECTION_FREEDRENO -> addFreedrenoSettings(sl)
             MenuTag.SECTION_APPLETS -> addAppletSettings(sl)
-            MenuTag.SECTION_NEXTENDO -> addNextendoSettings(sl)
             MenuTag.SECTION_CUSTOM_PATHS -> addCustomPathsSettings(sl)
         }
         return sl
@@ -709,11 +708,13 @@ class SettingsFragmentPresenter(
         }
     }
 
-    // En linea: Nextendo Network, local multiplayer and the console airplane mode.
+    // En linea: the console airplane mode, and Lemon NEX's developer tools in developer builds.
     private fun addOnlineSettings(sl: ArrayList<SettingsItem>) {
         if (!NativeConfig.isPerGameConfigLoaded()) {
-            sl.add(HeaderSetting(R.string.nextendo_network))
-            addNextendoSettings(sl)
+            if (LemonNex.devToolsBuild) {
+                sl.add(HeaderSetting(R.string.lemon_nex))
+                addLemonNexSettings(sl)
+            }
 
             sl.add(HeaderSetting(R.string.settings_console))
         }
@@ -1116,61 +1117,40 @@ class SettingsFragmentPresenter(
             add(BooleanSetting.ENABLE_OVERLAY.key)
         }
     }
-    private fun addNextendoSettings(sl: ArrayList<SettingsItem>) {
-        sl.apply {
-            add(BooleanSetting.ENABLE_NEXTENDO.key)
-            val username = NextendoAccount.username()
-            when {
-                !NextendoAccount.isAvailable -> add(
-                    RunnableSetting(
-                        titleId = R.string.nextendo_sign_in,
-                        descriptionId = R.string.nextendo_unavailable,
-                        isRunnable = false
-                    ) {}
-                )
-
-                username == null -> add(
-                    RunnableSetting(
-                        titleId = R.string.nextendo_sign_in,
-                        descriptionId = R.string.nextendo_sign_in_description,
-                        isRunnable = activity != null,
-                        iconId = R.drawable.ic_account_circle
-                    ) {
-                        val currentActivity = activity ?: return@RunnableSetting
-                        NextendoAccount.signIn(currentActivity) { error ->
-                            currentActivity.runOnUiThread {
-                                if (error != null) {
-                                    Toast.makeText(
-                                        currentActivity,
-                                        currentActivity.getString(
-                                            R.string.nextendo_sign_in_failed,
-                                            error
-                                        ),
-                                        Toast.LENGTH_LONG
-                                    ).show()
-                                }
-                                loadSettingsList(true)
-                            }
-                        }
-                    }
-                )
-
-                else -> add(
-                    RunnableSetting(
-                        titleId = R.string.nextendo_sign_out,
-                        descriptionString = context.getString(
-                            R.string.nextendo_signed_in_as,
-                            username
-                        ),
-                        isRunnable = !NativeLibrary.isRunning(),
-                        iconId = R.drawable.ic_account_circle
-                    ) {
-                        NextendoAccount.signOut()
-                        loadSettingsList(true)
-                    }
-                )
+    /** Developer builds only: Lemon NEX, our own servers for the games' online play. */
+    private fun addLemonNexSettings(sl: ArrayList<SettingsItem>) {
+        val devSession = object : AbstractBooleanSetting {
+            override val key = "lemon_nex_dev_session"
+            override fun getBoolean(needsGlobal: Boolean) = LemonNex.devSession
+            override fun setBoolean(value: Boolean) {
+                LemonNex.devSession = value
             }
+            override val defaultValue = false
+            override fun getValueAsString(needsGlobal: Boolean) = getBoolean(needsGlobal).toString()
+            override fun reset() = setBoolean(defaultValue)
         }
+        sl.add(
+            SwitchSetting(
+                BooleanSetting.LEMON_NEX_ENABLED,
+                titleId = R.string.lemon_nex_enable,
+                descriptionId = R.string.lemon_nex_enable_description
+            )
+        )
+        sl.add(
+            SwitchSetting(
+                devSession,
+                titleId = R.string.lemon_nex_dev_session,
+                descriptionId = R.string.lemon_nex_dev_session_description
+            )
+        )
+        sl.add(StringInputSetting(StringSetting.LEMON_NEX_SERVER_IP, titleId = R.string.lemon_nex_server_ip))
+        sl.add(
+            StringInputSetting(
+                StringSetting.LEMON_NEX_NAT_IP,
+                titleId = R.string.lemon_nex_nat_ip,
+                descriptionId = R.string.lemon_nex_nat_ip_description
+            )
+        )
     }
 
     private fun addInputPlayer(sl: ArrayList<SettingsItem>, playerIndex: Int) {

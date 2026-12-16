@@ -208,6 +208,22 @@ void WindowSystem::OnExitRequested() {
     }
 }
 
+bool WindowSystem::ReturnToHomeMenu() {
+    std::scoped_lock lk{m_lock};
+    // Only a game with the Home menu behind it, and not already showing it.
+    if (m_home_menu == nullptr || m_application == nullptr ||
+        m_foreground_requested_applet == m_home_menu) {
+        return false;
+    }
+
+    // A HOME press: the Home menu takes the foreground itself and the game waits in the
+    // background, to be closed from there. Ending the game from here instead makes the Home
+    // menu report that it closed due to an error, as it did not ask for it.
+    LOG_INFO(Service_AM, "Exit: returning to the Home menu");
+    SendButtonAppletMessageLocked(AppletMessage::DetectShortPressingHomeButton);
+    return true;
+}
+
 void WindowSystem::SendButtonAppletMessageLocked(AppletMessage message) {
     const auto is_blocked = [message](const Applet& applet) {
         if (message == AppletMessage::DetectShortPressingHomeButton &&

@@ -30,10 +30,6 @@ private:
     void ResolverSetOptionRequest(HLERequestContext& ctx);
 };
 
-/// Nextendo Network: the Nintendo host whose lookup was redirected to this address, so TLS can
-/// still present the right SNI when the game only hands over the address. Empty if none.
-std::string GetRedirectedHostForIp(const std::string& ip);
-
 class DNS_PRIV final : public ServiceFramework<DNS_PRIV> {
 public:
     explicit DNS_PRIV(Core::System& system_);

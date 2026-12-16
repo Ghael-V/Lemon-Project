@@ -32,6 +32,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import dev.lemon.lemon_emu.NativeLibrary
+import dev.lemon.lemon_emu.online.OnlineSession
 import dev.lemon.lemon_emu.R
 import dev.lemon.lemon_emu.adapters.FirmwareAvatarAdapter
 import dev.lemon.lemon_emu.databinding.FragmentEditUserDialogBinding
@@ -319,6 +320,8 @@ class EditUserDialogFragment : Fragment() {
         if (isEditMode) {
             if (NativeLibrary.updateUserUsername(currentUUID, username)) {
                 saveImageIfNeeded()
+                // Lemon Online shows the active profile's name.
+                OnlineSession.syncNickname()
                 findNavController().popBackStack()
             } else {
                 showError(getString(R.string.profile_update_failed))

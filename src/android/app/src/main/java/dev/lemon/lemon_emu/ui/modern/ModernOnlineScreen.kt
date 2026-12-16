@@ -65,9 +65,9 @@ class OnlineActions(
     val onJoin: (code: String, password: String) -> Unit,
     val onLeave: () -> Unit,
     val onCopyCode: (String) -> Unit,
-    val onNickname: (String) -> Unit,
+    val onOpenProfiles: () -> Unit,
     val onServer: (String) -> Unit,
-    val onEnable: (nickname: String) -> Unit,
+    val onEnable: () -> Unit,
     val onDeleteData: () -> Unit,
     val onPrivacyPolicy: () -> Unit,
     val onAddFriend: (code: String) -> Unit,
@@ -146,7 +146,6 @@ fun ModernOnlineScreen(state: OnlineUiState, actions: OnlineActions) {
 
 @Composable
 private fun LobbyContent(state: OnlineUiState, actions: OnlineActions) {
-    var nickname by remember { mutableStateOf(state.nickname) }
     var players by remember { mutableIntStateOf(8) }
     var createPassword by remember { mutableStateOf("") }
     var allowCheats by remember { mutableStateOf(false) }
@@ -174,14 +173,19 @@ private fun LobbyContent(state: OnlineUiState, actions: OnlineActions) {
     }
 
     Section(stringResource(R.string.online_nickname)) {
-        OnlineTextField(nickname, {
-            nickname = it
-            actions.onNickname(it)
-        })
+        ProfileName(state, actions)
     }
 
     FriendsSection(state, actions)
 
+    GroupHeader(stringResource(R.string.online_games_title), stringResource(R.string.online_games_body))
+    Section(stringResource(R.string.online_games_supported)) {
+        for (game in ONLINE_GAMES) {
+            BasicText("• $game", style = LemonType.Body.copy(fontSize = 15.sp))
+        }
+    }
+
+    GroupHeader(stringResource(R.string.online_lan_title), stringResource(R.string.online_lan_body))
     Section(stringResource(R.string.online_create_room)) {
         FieldLabel(stringResource(R.string.online_players))
         PlayerCountPicker(players) { players = it }
@@ -678,21 +682,19 @@ private fun PersonRow(
 /** First run: what Lemon Online keeps, and nothing goes to the service until the button. */
 @Composable
 private fun ConsentContent(state: OnlineUiState, actions: OnlineActions) {
-    var nickname by remember { mutableStateOf(state.nickname) }
-
     BasicText(stringResource(R.string.online_intro), style = LemonType.Body.copy(fontSize = 15.sp))
 
     Section(stringResource(R.string.online_enable_title)) {
         BasicText(stringResource(R.string.online_enable_body), style = LemonType.Body.copy(fontSize = 15.sp))
         FieldLabel(stringResource(R.string.online_nickname))
-        OnlineTextField(nickname, { nickname = it })
+        ProfileName(state, actions)
         OnlineButtonRow {
             LemonButton(
                 text = stringResource(R.string.online_privacy_policy),
                 onClick = actions.onPrivacyPolicy
             )
             LemonButton(text = stringResource(R.string.online_enable_button), primary = true) {
-                if (!state.busy) actions.onEnable(nickname)
+                if (!state.busy) actions.onEnable()
             }
         }
         if (state.busy) {
@@ -792,6 +794,35 @@ private fun Section(title: String, content: @Composable ColumnScope.() -> Unit) 
         BasicText(title, style = LemonType.Button.copy(fontSize = 17.sp))
         content()
     }
+}
+
+/** Games whose own online mode plays on Lemon NEX (LemonNex.SUPPORTED_TITLES). */
+private val ONLINE_GAMES = listOf("Mario Kart 8 Deluxe")
+
+/** Opens one of the two parts of Lemon Online: a big title and a line on what it is for. */
+@Composable
+private fun GroupHeader(title: String, body: String) {
+    Column(
+        Modifier.fillMaxWidth().padding(top = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        BasicText(title, style = LemonType.Display.copy(fontSize = 24.sp))
+        BasicText(body, style = LemonType.Body.copy(fontSize = 15.sp))
+    }
+}
+
+/** The name others see is the active profile's: shown here, changed in Profiles. */
+@Composable
+private fun ProfileName(state: OnlineUiState, actions: OnlineActions) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        BasicText(
+            state.nickname,
+            style = LemonType.Display.copy(fontSize = 20.sp),
+            modifier = Modifier.weight(1f)
+        )
+        LemonButton(text = stringResource(R.string.online_change_name), onClick = actions.onOpenProfiles)
+    }
+    BasicText(stringResource(R.string.online_name_from_profile), style = LemonType.Body.copy(fontSize = 13.sp))
 }
 
 @Composable

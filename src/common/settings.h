@@ -943,12 +943,13 @@ struct Values {
     Setting<std::string> network_interface{linkage, std::string(), "network_interface",
                                            Category::Network};
     SwitchableSetting<bool> airplane_mode{linkage, false, "airplane_mode", Category::Network};
-    // Nextendo Network: send the games' Nintendo traffic to the community servers instead.
-    Setting<bool> enable_nextendo{linkage, false, "enable_nextendo", Category::Network};
-    Setting<std::string> nextendo_server_ip{linkage, "51.178.29.194", "nextendo_server_ip",
-                                            Category::Network};
-    Setting<std::string> nextendo_nat_ip{linkage, "164.132.111.120", "nextendo_nat_ip",
-                                         Category::Network};
+    // Lemon NEX (common/lemon_nex.h). Developer builds: use the development session and these
+    // servers instead of the Lemon Online account and our own (empty = ours).
+    Setting<bool> lemon_nex_enabled{linkage, false, "lemon_nex_enabled", Category::Network};
+    Setting<std::string> lemon_nex_server_ip{linkage, std::string(), "lemon_nex_server_ip",
+                                             Category::Network};
+    Setting<std::string> lemon_nex_nat_ip{linkage, std::string(), "lemon_nex_nat_ip",
+                                          Category::Network};
 
     // WebService
     Setting<std::string> web_api_url{linkage, "api.ynet-fun.xyz", "web_api_url",

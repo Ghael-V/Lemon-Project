@@ -1296,7 +1296,7 @@
     <string name="settings_console">Consola</string>
     <string name="settings_console_description">Idioma, región, hora, audio y perfiles de usuario</string>
     <string name="settings_online">En línea</string>
-    <string name="settings_online_description">Nextendo Network y modo avión</string>
+    <string name="settings_online_description">Modo avión</string>
     <string name="settings_content">Contenido y datos</string>
     <string name="settings_content_description">Carpetas de juegos, claves y firmware, partidas guardadas y rutas</string>
     <string name="settings_lemon">Lemon</string>
@@ -1317,17 +1317,6 @@
     <string name="settings_local_multiplayer">Multijugador local</string>
     <string name="share_logs">Compartir registros</string>
     <string name="share_logs_description">Envía el registro del emulador, de la GPU o de cierres al reportar un problema</string>
-    <string name="nextendo_network">Nextendo Network</string>
-    <string name="nextendo_network_description">Juego en línea en servidores de la comunidad</string>
-    <string name="nextendo_enable">Juego en línea con Nextendo Network</string>
-    <string name="nextendo_enable_description">Envía el tráfico en línea de los juegos a los servidores de Nextendo Network en lugar de a los de Nintendo. Necesita una cuenta de Nextendo.</string>
-    <string name="nextendo_sign_in">Iniciar sesión</string>
-    <string name="nextendo_sign_in_description">Abre nextendo.network en el navegador. Lemon nunca ve tu contraseña.</string>
-    <string name="nextendo_sign_in_failed">No se pudo iniciar sesión en Nextendo Network (%1$s)</string>
-    <string name="nextendo_sign_out">Cerrar sesión</string>
-    <string name="nextendo_signed_in_as">Sesión iniciada como %1$s</string>
-    <string name="nextendo_unavailable">Esta versión de Lemon aún no está registrada en Nextendo Network.</string>
-    <string name="nextendo_no_game_token">No se pudo conectar con Nextendo Network. El juego en línea no funcionará en esta sesión; revisa tu conexión y vuelve a abrir el juego.</string>
 
     <string name="enable_overlay">Habilitar el applet de superposición</string>
     <string name="enable_overlay_description">Activa el applet integrado superpuesto de Horizon. Mantenga pulsado el botón de inicio durante 1 segundo para que aparezca.</string>
@@ -1615,8 +1604,15 @@
 
     <!-- Lemon Online -->
     <string name="online_title">Lemon Online</string>
-    <string name="online_intro">Juega por internet con tus amigos a cualquier juego que tenga modo inalámbrico local. Crea una sala y comparte su código, o entra en una con un código: Lemon Online lleva el modo inalámbrico local del juego por internet, como si estuvierais en la misma habitación.</string>
-    <string name="online_nickname">Tu nombre en las salas</string>
+    <string name="online_intro">Lemon Online te conecta con tus amigos de dos formas: los juegos con modo en línea propio lo juegan en los servidores de Lemon, y cualquier juego con modo inalámbrico local llega a tus amigos estén donde estén con la Red Local Simulada. Tus amigos y tu nombre son los mismos para las dos.</string>
+    <string name="online_nickname">Tu nombre en línea</string>
+    <string name="online_change_name">Cambiar</string>
+    <string name="online_name_from_profile">Amigos, salas y juegos en línea ven el nombre del perfil activo. Cámbialo o elige otro perfil en Perfiles.</string>
+    <string name="online_games_title">Juegos en línea</string>
+    <string name="online_games_body">Abre el juego y elige su propio modo en línea: no hay nada que configurar. Tus amigos de Lemon Online que jueguen al mismo juego aparecen en él.</string>
+    <string name="online_games_supported">Juegos compatibles</string>
+    <string name="online_lan_title">Red Local Simulada</string>
+    <string name="online_lan_body">Para cualquier juego con modo inalámbrico local: crea una sala y comparte su código, o entra en una. El juego cree que las demás consolas están a su lado.</string>
     <string name="online_create_room">Crear una sala</string>
     <string name="online_players">Jugadores</string>
     <string name="online_password_optional">Contraseña (opcional)</string>
@@ -1637,7 +1633,7 @@
     <string name="online_cheats_blocked">En esta sala no se permiten trucos: los tuyos se apagan mientras estés en ella.</string>
     <string name="online_cheats_blocked_toast">Trucos desactivados: tu sala online no los permite</string>
     <string name="online_enable_title">Activar Lemon Online</string>
-    <string name="online_enable_body">Lemon Online no necesita cuenta. Este dispositivo recibe un código de amigo y una clave secreta calculados a partir de un identificador que nunca sale de él. El servicio solo guarda tu código de amigo, una huella de esa clave, el nombre que elijas y, más adelante, tus amigos y los jugadores que bloquees. No se envía nada hasta que lo actives, y puedes borrarlo todo desde esta pantalla cuando quieras.</string>
+    <string name="online_enable_body">Lemon Online no necesita cuenta. Este dispositivo recibe un código de amigo y una clave secreta calculados a partir de un identificador que nunca sale de él. El servicio solo guarda tu código de amigo, una huella de esa clave, el nombre de tu perfil activo, un número de jugador para los juegos en línea y, más adelante, tus amigos y los jugadores que bloquees. En los juegos en línea, los demás jugadores te llegan a través de los servidores de Lemon y nunca ven tu dirección IP. No se envía nada hasta que lo actives, y puedes borrarlo todo desde esta pantalla cuando quieras.</string>
     <string name="online_enable_button">Activar</string>
     <string name="online_enable_busy">Preparando tu identidad…</string>
     <string name="online_privacy_policy">Política de privacidad</string>
@@ -1684,6 +1680,15 @@
     <string name="online_invite_game_missing">Ya estás en la sala, pero %1$s no está en tu biblioteca: añádelo para jugar juntos.</string>
     <string name="online_room_now_yours">El anfitrión se ha ido: ahora la sala es tuya. Si sales de ella, se cierra para todos.</string>
     <string name="online_room_handed_over">Estuviste fuera un rato: la sala ha pasado a otro jugador.</string>
+    <string name="lemon_nex">Lemon NEX (desarrollo)</string>
+    <string name="lemon_nex_description">Nuestros propios servidores para el juego en línea. Solo en compilaciones de desarrollo.</string>
+    <string name="lemon_nex_enable">Usar los servidores en línea de Lemon</string>
+    <string name="lemon_nex_enable_description">Los juegos juegan en línea en nuestros propios servidores. Tiene prioridad sobre cualquier otro servicio en línea.</string>
+    <string name="lemon_nex_dev_session">Sesión de desarrollo</string>
+    <string name="lemon_nex_dev_session_description">Los juegos reciben una cuenta de pruebas propia de este dispositivo, sin iniciar sesión.</string>
+    <string name="lemon_nex_server_ip">Dirección del servidor</string>
+    <string name="lemon_nex_nat_ip">Dirección de la prueba NAT</string>
+    <string name="lemon_nex_nat_ip_description">Tiene que ser distinta de la del servidor: los juegos necesitan dos direcciones.</string>
     <string name="online_invite_friends">Invitar amigos</string>
     <string name="online_invite">Invitar</string>
     <string name="online_invited">Invitado</string>

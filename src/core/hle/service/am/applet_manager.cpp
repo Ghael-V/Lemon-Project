@@ -256,6 +256,11 @@ void AppletManager::Reset() {
     m_pending_process.reset();
 }
 
+bool AppletManager::ReturnToHomeMenu() {
+    std::scoped_lock lk{m_lock};
+    return m_window_system && m_window_system->ReturnToHomeMenu();
+}
+
 void AppletManager::OperationModeChanged() {
     std::scoped_lock lk{m_lock};
     if (m_window_system) {

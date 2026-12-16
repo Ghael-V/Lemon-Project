@@ -27,7 +27,7 @@ private:
     void GetApplicationServerEnvironmentType(HLERequestContext& ctx);
 };
 
-/// Applies the substitutions nsd makes to a service FQDN ("%" -> environment, account hosts).
+/// Applies the substitution nsd makes to a service FQDN ("%" -> the retail environment).
 std::string ResolveNsdFqdn(const std::string& fqdn_in);
 
 } // namespace Service::Sockets

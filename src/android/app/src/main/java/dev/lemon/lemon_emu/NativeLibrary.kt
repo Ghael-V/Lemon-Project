@@ -165,12 +165,28 @@ object NativeLibrary {
     external fun run(path: String?, programIndex: Int, frontendInitiated: Boolean)
 
     /**
-     * Hands the signed-in Nextendo Network account to the emulated account service. Kept in
-     * memory only; the PID and the token are credentials and must never be logged.
+     * Hands the Lemon NEX session to the emulated account service. Kept in memory only; the PID
+     * and the token identify the player and must never be logged.
      */
-    external fun setNextendoSession(pid: Long, username: String, nexToken: String)
+    external fun setLemonNexSession(pid: Long, username: String, token: String)
 
-    external fun clearNextendoSession()
+    external fun clearLemonNexSession()
+
+    /** The friends the games' friend service lists: same length arrays, one entry per friend. */
+    external fun setLemonNexFriends(
+        pids: LongArray,
+        nicknames: Array<String>,
+        online: BooleanArray,
+        sameGame: BooleanArray,
+        /** Each friend's game presence data (192 bytes), or an empty array. */
+        presenceData: Array<ByteArray>
+    )
+
+    /** Changes each time the running game publishes new presence data for its friends. */
+    external fun getLemonNexPresenceCount(): Long
+
+    /** The running game's latest presence data for its friends (192 bytes, zeros if none). */
+    external fun getLemonNexPresenceData(): ByteArray
 
     // Surface Handling
     external fun surfaceChanged(surf: Surface?)
@@ -312,6 +328,13 @@ object NativeLibrary {
      * Stops emulation.
      */
     external fun stopEmulation()
+
+    /**
+     * If the running game was started from the Home menu (qlaunch) and the Home menu is not
+     * showing, brings it forward as a HOME press does and returns true; the game waits behind it
+     * and is closed from there. Otherwise returns false and changes nothing.
+     */
+    external fun returnToHomeMenu(): Boolean
 
     /**
      * Returns true if emulation is running (or is paused).

@@ -7,9 +7,11 @@ import android.content.Context
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.util.Base64
 import android.widget.Toast
 import androidx.core.content.edit
 import dev.lemon.lemon_emu.BuildConfig
+import dev.lemon.lemon_emu.NativeLibrary
 import dev.lemon.lemon_emu.R
 import dev.lemon.lemon_emu.LemonApplication
 import dev.lemon.lemon_emu.utils.Log
@@ -17,11 +19,14 @@ import kotlin.concurrent.thread
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import dev.lemon.lemon_emu.online.OnlineApi.Companion.toInvite
@@ -74,6 +79,8 @@ object OnlineSession {
     private const val DEFAULT_SERVER = "https://online-staging.lemon-emu.org/v1"
     private const val MAX_NICKNAME_BYTES = 24
     private const val MAX_IDENTITY_ATTEMPTS = 5
+    private const val PRESENCE_DATA_SIZE = 0xC0
+    private const val PRESENCE_DATA_POLL_MS = 1000L
 
     private val _room = MutableStateFlow<Room?>(null)
     val room: StateFlow<Room?> = _room
@@ -111,6 +118,10 @@ object OnlineSession {
     private var presence: OnlinePresence? = null
     private var playingTitleId: String? = null
     private var playingTitleName: String? = null
+
+    // What the running game publishes for its friends (base64), and the job that follows it.
+    private var ownPresenceData = ""
+    private var presenceDataWatch: Job? = null
     private val mainHandler = Handler(Looper.getMainLooper())
 
     /** In a room that doesn't allow cheats: the game's cheat menus stay closed. */
@@ -119,6 +130,9 @@ object OnlineSession {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val nicknameChanges = MutableStateFlow<String?>(null)
+
+    /** Changes each time [syncNickname] finds a new profile name. */
+    val nicknameUpdates: StateFlow<String?> = nicknameChanges
 
     // How we got in, kept only in memory so a refused ticket can be replaced once.
     private var joinCode: String? = null
@@ -138,12 +152,90 @@ object OnlineSession {
         }
         set(value) = prefs.edit { putString(PREF_SERVER, value.trim()) }
 
-    var nickname: String
-        get() = prefs.getString(PREF_NICKNAME, null) ?: Build.MODEL.orEmpty().ifBlank { "Player" }
-        set(value) {
-            prefs.edit { putString(PREF_NICKNAME, value) }
-            nicknameChanges.value = value
+    /**
+     * The name friends and rooms see: the active profile's (Settings > Profiles), so there is one
+     * name to keep. The last one the service got is the fallback while profiles can't be read.
+     */
+    val nickname: String
+        get() = profileName() ?: prefs.getString(PREF_NICKNAME, null)
+            ?: Build.MODEL.orEmpty().ifBlank { "Player" }
+
+    private fun profileName(): String? = runCatching {
+        NativeLibrary.getCurrentUser()?.let { NativeLibrary.getUserUsername(it) }
+    }.getOrNull()?.trim()?.ifEmpty { null }
+
+    /**
+     * Tells the service when the profile's name is not the one it has: on start, and after a
+     * profile is renamed or another one becomes the active one.
+     */
+    fun syncNickname() {
+        val name = profileName() ?: return
+        if (name == prefs.getString(PREF_NICKNAME, null)) return
+        prefs.edit { putString(PREF_NICKNAME, name) }
+        nicknameChanges.value = name
+    }
+
+    /** The Lemon NEX account, kept in memory only: the token is a credential. */
+    @Volatile
+    private var nexAccount: NexToken? = null
+
+    /**
+     * The Lemon NEX account for a game about to boot, or null when Lemon Online is off or the
+     * service can't give one. Blocking: call it off the UI thread. A token with under an hour
+     * left is replaced, as the protocol asks.
+     */
+    fun nexSession(): NexToken? {
+        // From the prefs: a game opened from a shortcut runs before anything starts this session.
+        if (!prefs.getBoolean(PREF_ENABLED, false) || storedIdentity() == null) return null
+        nexAccount?.let { if (it.expiresAt - System.currentTimeMillis() / 1000 > 3600) return it }
+        return try {
+            authed { it.nexToken() }.also { nexAccount = it }
+        } catch (e: OnlineException) {
+            Log.warning("[Online] no Lemon NEX account: ${e.code} (${e.httpStatus})")
+            null
         }
+    }
+
+    /** True while the running game plays on Lemon NEX: only then does it get the friends. */
+    @Volatile
+    var nexFriendsWanted = false
+
+    /**
+     * Blocking: fetches the friends before a game that plays online boots, then publishes them.
+     */
+    fun loadNexFriends() {
+        nexFriendsWanted = true
+        try {
+            _friends.value = authed { it.friends() }
+        } catch (e: OnlineException) {
+            Log.warning("[Online] friends not loaded for the game: ${e.code} (${e.httpStatus})")
+        }
+        publishNexFriends()
+    }
+
+    /**
+     * Hands the friends with a Lemon NEX PID to the games' friend service, marking those who play
+     * the game running here. Called at boot and whenever the friends or their presence change.
+     */
+    fun publishNexFriends() {
+        val title = playingTitleId
+        val friends = _friends.value.friends.filter { it.nexPid != 0L }
+        NativeLibrary.setLemonNexFriends(
+            friends.map { it.nexPid }.toLongArray(),
+            friends.map { safeNickname(it.nickname) }.toTypedArray(),
+            friends.map { it.state != "offline" }.toBooleanArray(),
+            friends.map {
+                it.state == "playing" && title != null && it.titleId.equals(title, ignoreCase = true)
+            }.toBooleanArray(),
+            friends.map { decodePresenceData(it.appData) }.toTypedArray()
+        )
+    }
+
+    private fun decodePresenceData(data: String): ByteArray {
+        if (data.isEmpty()) return ByteArray(0)
+        return runCatching { Base64.decode(data, Base64.NO_WRAP) }.getOrNull()
+            ?.takeIf { it.size == PRESENCE_DATA_SIZE } ?: ByteArray(0)
+    }
 
     /** The 12-digit friend code once Lemon Online is on. */
     val friendCode: String?
@@ -166,6 +258,10 @@ object OnlineSession {
         if (_enabled.value) openPresence()
         scope.launch {
             OnlineRoom.errors.collect { onConnectionError(it) }
+        }
+        // A running game sees its friends' presence change live.
+        scope.launch {
+            _friends.collect { if (nexFriendsWanted) publishNexFriends() }
         }
         // Cheats follow the room: off while in one that doesn't allow them, back when leaving it.
         scope.launch {
@@ -194,6 +290,7 @@ object OnlineSession {
                 }
             }
         }
+        syncNickname()
     }
 
     fun clearNotice() {
@@ -201,9 +298,9 @@ object OnlineSession {
     }
 
     /** The consent screen's button: work out the identity and register it with the service. */
-    fun enable(name: String) {
+    fun enable() {
         if (_busy.value) return
-        prefs.edit { putString(PREF_NICKNAME, name) }
+        prefs.edit { putString(PREF_NICKNAME, nickname) }
         _busy.value = true
         _notice.value = null
         thread(name = "OnlineEnable") {
@@ -254,6 +351,7 @@ object OnlineSession {
         presence?.close()
         presence = null
         _friends.value = FriendLists()
+        nexAccount = null
         // The attempt number stays: the codes before it belong to other devices.
         prefs.edit {
             remove(PREF_ENABLED)
@@ -267,11 +365,35 @@ object OnlineSession {
 
     /** Called when a game starts (with its title) and when it stops (nulls). */
     fun setPlaying(titleId: String?, titleName: String?) {
+        // Resuming the same game keeps what it shares with friends; another game starts afresh.
+        if (titleId != playingTitleId || titleId == null) {
+            ownPresenceData = ""
+            presenceDataWatch?.cancel()
+            presenceDataWatch = if (titleId != null) watchPresenceData() else null
+        }
         playingTitleId = titleId
         playingTitleName = titleName
         // The app with a game running is the one friends should see.
         if (titleId != null) presence?.resume()
         sendPresence()
+    }
+
+    /**
+     * Follows what the running game publishes for its friends (MK8D: the room it hosts) and passes
+     * it on with our presence. The game sets it through its friend service, so it is polled.
+     */
+    private fun watchPresenceData() = scope.launch {
+        var seen = NativeLibrary.getLemonNexPresenceCount()
+        while (isActive) {
+            delay(PRESENCE_DATA_POLL_MS)
+            val count = NativeLibrary.getLemonNexPresenceCount()
+            if (count == seen) continue
+            seen = count
+            val data = NativeLibrary.getLemonNexPresenceData()
+            ownPresenceData = if (data.all { it == 0.toByte() }) "" else
+                Base64.encodeToString(data, Base64.NO_WRAP)
+            sendPresence()
+        }
     }
 
     private fun sendPresence() {
@@ -284,6 +406,7 @@ object OnlineSession {
                 .put("title_id", playingTitleId.orEmpty())
                 .put("title_name", playingTitleName.orEmpty())
                 .put("room_id", _room.value?.id ?: JSONObject.NULL)
+                .put("app_data", if (playing) ownPresenceData else "")
         )
     }
 
@@ -321,7 +444,10 @@ object OnlineSession {
                         nickname = event.optString("nickname").ifEmpty { it.nickname },
                         state = event.optString("state", "offline"),
                         titleName = event.optString("title_name"),
-                        roomId = event.optString("room_id")
+                        roomId = event.optString("room_id"),
+                        titleId = event.optString("title_id"),
+                        nexPid = event.optLong("nex_pid").takeIf { pid -> pid != 0L } ?: it.nexPid,
+                        appData = event.optString("app_data")
                     )
                 })
             }
