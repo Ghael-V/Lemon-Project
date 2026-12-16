@@ -652,32 +652,37 @@ void BufferCacheRuntime::ReserveNullBuffer() {
 void BufferCacheRuntime::BindGsScratchStorageBuffer() {
     constexpr VkDeviceSize size = VkDeviceSize{Shader::GS_SCRATCH_NUM_SLOTS} * sizeof(u32);
     if (!gs_scratch_buffer) {
-        VkBufferCreateInfo create_info{
-            .sType = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO,
-            .pNext = nullptr,
-            .flags = 0,
-            .size = size,
-            .usage = VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT,
-            .sharingMode = VK_SHARING_MODE_EXCLUSIVE,
-            .queueFamilyIndexCount = 0,
-            .pQueueFamilyIndices = nullptr,
-        };
-        gs_scratch_buffer = memory_allocator.CreateBuffer(create_info, MemoryUsage::DeviceLocal);
         // Generation 0 is never used by a draw: zeroed slots are unclaimed.
-        scheduler.RequestOutsideRenderPassOperationContext();
-        scheduler.Record([buffer = *gs_scratch_buffer](vk::CommandBuffer cmdbuf) {
-            cmdbuf.FillBuffer(buffer, 0, VK_WHOLE_SIZE, 0);
-            static constexpr VkMemoryBarrier BARRIER{
-                .sType = VK_STRUCTURE_TYPE_MEMORY_BARRIER,
-                .pNext = nullptr,
-                .srcAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT,
-                .dstAccessMask = VK_ACCESS_SHADER_READ_BIT | VK_ACCESS_SHADER_WRITE_BIT,
-            };
-            cmdbuf.PipelineBarrier(VK_PIPELINE_STAGE_TRANSFER_BIT,
-                                   VK_PIPELINE_STAGE_ALL_COMMANDS_BIT, 0, BARRIER);
-        });
+        gs_scratch_buffer = CreateZeroedStorageBuffer(size);
     }
     guest_descriptor_queue.AddBuffer(*gs_scratch_buffer, 0, size);
+}
+
+vk::Buffer BufferCacheRuntime::CreateZeroedStorageBuffer(VkDeviceSize size) {
+    VkBufferCreateInfo create_info{
+        .sType = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO,
+        .pNext = nullptr,
+        .flags = 0,
+        .size = size,
+        .usage = VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT,
+        .sharingMode = VK_SHARING_MODE_EXCLUSIVE,
+        .queueFamilyIndexCount = 0,
+        .pQueueFamilyIndices = nullptr,
+    };
+    vk::Buffer buffer = memory_allocator.CreateBuffer(create_info, MemoryUsage::DeviceLocal);
+    scheduler.RequestOutsideRenderPassOperationContext();
+    scheduler.Record([handle = *buffer](vk::CommandBuffer cmdbuf) {
+        cmdbuf.FillBuffer(handle, 0, VK_WHOLE_SIZE, 0);
+        static constexpr VkMemoryBarrier BARRIER{
+            .sType = VK_STRUCTURE_TYPE_MEMORY_BARRIER,
+            .pNext = nullptr,
+            .srcAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT,
+            .dstAccessMask = VK_ACCESS_SHADER_READ_BIT | VK_ACCESS_SHADER_WRITE_BIT,
+        };
+        cmdbuf.PipelineBarrier(VK_PIPELINE_STAGE_TRANSFER_BIT, VK_PIPELINE_STAGE_ALL_COMMANDS_BIT,
+                               0, BARRIER);
+    });
+    return buffer;
 }
 
 vk::Buffer BufferCacheRuntime::CreateNullBuffer() {

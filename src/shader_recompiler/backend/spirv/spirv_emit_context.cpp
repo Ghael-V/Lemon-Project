@@ -292,9 +292,7 @@ void DefineConstBuffers(EmitContext& ctx, const Info& info, Id UniformDefinition
     }
 }
 
-void DefineSsbos(EmitContext& ctx, StorageTypeDefinition& type_def,
-                 Id StorageDefinitions::*member_type, const Info& info, u32 binding, Id type,
-                 u32 stride) {
+void DefineStorageType(EmitContext& ctx, StorageTypeDefinition& type_def, Id type, u32 stride) {
     const Id array_type{ctx.TypeRuntimeArray(type)};
     ctx.Decorate(array_type, spv::Decoration::ArrayStride, stride);
 
@@ -302,9 +300,15 @@ void DefineSsbos(EmitContext& ctx, StorageTypeDefinition& type_def,
     ctx.Decorate(struct_type, spv::Decoration::Block);
     ctx.MemberDecorate(struct_type, 0, spv::Decoration::Offset, 0U);
 
-    const Id struct_pointer{ctx.TypePointer(spv::StorageClass::StorageBuffer, struct_type)};
-    type_def.array = struct_pointer;
+    type_def.array = ctx.TypePointer(spv::StorageClass::StorageBuffer, struct_type);
     type_def.element = ctx.TypePointer(spv::StorageClass::StorageBuffer, type);
+}
+
+void DefineSsbos(EmitContext& ctx, StorageTypeDefinition& type_def,
+                 Id StorageDefinitions::*member_type, const Info& info, u32 binding, Id type,
+                 u32 stride) {
+    DefineStorageType(ctx, type_def, type, stride);
+    const Id struct_pointer{type_def.array};
 
     u32 index{};
     for (const StorageBufferDescriptor& desc : info.storage_buffers_descriptors) {
@@ -365,7 +369,6 @@ Id CasFunction(EmitContext& ctx, Operation operation, Id value_type) {
 Id CasLoop(EmitContext& ctx, Operation operation, Id array_pointer, Id element_pointer,
            Id value_type, Id memory_type, spv::Scope scope) {
     const bool is_shared{scope == spv::Scope::Workgroup};
-    const bool is_struct{!is_shared || ctx.profile.support_explicit_workgroup_layout};
     const Id cas_func{CasFunction(ctx, operation, value_type)};
     const Id zero{ctx.u32_zero_value};
     const Id scope_id{ctx.Const(static_cast<u32>(scope))};
@@ -380,7 +383,7 @@ Id CasLoop(EmitContext& ctx, Operation operation, Id array_pointer, Id element_p
     const Id func{ctx.OpFunction(value_type, spv::FunctionControlMask::MaskNone, func_type)};
     const Id index{ctx.OpFunctionParameter(ctx.U32[1])};
     const Id op_b{ctx.OpFunctionParameter(value_type)};
-    const Id base{is_shared ? ctx.shared_memory_u32 : ctx.OpFunctionParameter(array_pointer)};
+    const Id base{is_shared ? Id{} : ctx.OpFunctionParameter(array_pointer)};
     ctx.AddLabel();
     ctx.OpBranch(loop_header);
     ctx.AddLabel(loop_header);
@@ -389,8 +392,8 @@ Id CasLoop(EmitContext& ctx, Operation operation, Id array_pointer, Id element_p
     ctx.OpBranch(continue_block);
 
     ctx.AddLabel(continue_block);
-    const Id word_pointer{is_struct ? ctx.OpAccessChain(element_pointer, base, zero, index)
-                                    : ctx.OpAccessChain(element_pointer, base, index)};
+    const Id word_pointer{is_shared ? ctx.SharedWordPointer(index)
+                                    : ctx.OpAccessChain(element_pointer, base, zero, index)};
     if (value_type.value == ctx.F32[2].value) {
         const Id u32_value{ctx.OpLoad(ctx.U32[1], word_pointer)};
         const Id value{ctx.OpUnpackHalf2x16(ctx.F32[2], u32_value)};
@@ -472,8 +475,12 @@ EmitContext::EmitContext(const Profile& profile_, const RuntimeInfo& runtime_inf
     DefineCommonConstants();
     DefineInterfaces(program);
     DefineLocalMemory(program);
-    DefineSharedMemory(program);
-    DefineSharedMemoryFunctions(program);
+    shared_memory_in_buffer = program.info.shared_memory_buffer_stride != 0;
+    explicit_shared_layout = profile.support_explicit_workgroup_layout && !shared_memory_in_buffer;
+    if (!shared_memory_in_buffer) {
+        DefineSharedMemory(program);
+        DefineSharedMemoryFunctions(program);
+    }
     DefineConstantBuffers(program.info, uniform_binding);
     DefineConstantBufferIndirectFunctions(program.info);
     DefineStorageBuffers(program.info, storage_binding);
@@ -481,6 +488,11 @@ EmitContext::EmitContext(const Profile& profile_, const RuntimeInfo& runtime_inf
     DefineImageBuffers(program.info, image_binding);
     DefineTextures(program.info, texture_binding, bindings.texture_scaling_index);
     DefineImages(program.info, image_binding, bindings.image_scaling_index);
+    if (shared_memory_in_buffer) {
+        // After the guest's storage buffers, whose types it shares, in the last binding.
+        DefineSharedMemoryBuffer(program, storage_binding);
+        DefineSharedMemoryFunctions(program);
+    }
     DefineAttributeMemAccess(program.info);
     DefineGlobalMemoryFunctions(program.info);
     DefineRescalingInput(program.info);
@@ -526,6 +538,17 @@ Id EmitContext::BitOffset16(const IR::Value& offset) {
         return Const(((offset.U32() / 2) % 2) * 16);
     }
     return OpBitwiseAnd(U32[1], OpShiftLeftLogical(U32[1], Def(offset), Const(3u)), Const(16u));
+}
+
+Id EmitContext::SharedWordPointer(Id index) {
+    if (shared_memory_in_buffer) {
+        const Id word{OpIAdd(U32[1], OpLoad(U32[1], shared_memory_base), index)};
+        return OpAccessChain(shared_u32, shared_memory_u32, u32_zero_value, word);
+    }
+    if (explicit_shared_layout) {
+        return OpAccessChain(shared_u32, shared_memory_u32, u32_zero_value, index);
+    }
+    return OpAccessChain(shared_u32, shared_memory_u32, index);
 }
 
 void EmitContext::DefineCommonTypes(const Info& info) {
@@ -616,7 +639,7 @@ void EmitContext::DefineSharedMemory(const IR::Program& program) {
 
         return std::make_tuple(variable, element_pointer, pointer);
     }};
-    if (profile.support_explicit_workgroup_layout) {
+    if (explicit_shared_layout) {
         AddExtension("SPV_KHR_workgroup_memory_explicit_layout");
         AddCapability(spv::Capability::WorkgroupMemoryExplicitLayoutKHR);
         if (program.info.uses_int8) {
@@ -642,7 +665,132 @@ void EmitContext::DefineSharedMemory(const IR::Program& program) {
     shared_u32 = TypePointer(spv::StorageClass::Workgroup, U32[1]);
     shared_memory_u32 = AddGlobalVariable(shared_memory_u32_type, spv::StorageClass::Workgroup);
     interfaces.push_back(shared_memory_u32);
+}
 
+void EmitContext::DefineSharedMemoryBuffer(const IR::Program& program, u32& binding) {
+    AddExtension("SPV_KHR_storage_buffer_storage_class");
+    if (!Sirit::ValidId(storage_types.U32.array)) {
+        DefineStorageType(*this, storage_types.U32, U32[1], sizeof(u32));
+    }
+    shared_u32 = storage_types.U32.element;
+    shared_memory_u32_type = storage_types.U32.array;
+    shared_memory_u32 = AddGlobalVariable(shared_memory_u32_type, spv::StorageClass::StorageBuffer);
+    Decorate(shared_memory_u32, spv::Decoration::Binding, binding);
+    Decorate(shared_memory_u32, spv::Decoration::DescriptorSet, 0U);
+    Name(shared_memory_u32, "shared_memory_buffer");
+    ++binding;
+
+    const Id workgroup_u32{TypePointer(spv::StorageClass::Workgroup, U32[1])};
+    const Id slot{AddGlobalVariable(workgroup_u32, spv::StorageClass::Workgroup)};
+    const Id live_invocations{AddGlobalVariable(workgroup_u32, spv::StorageClass::Workgroup)};
+    shared_memory_base = AddGlobalVariable(private_u32, spv::StorageClass::Private);
+    if (profile.supported_spirv >= 0x00010400) {
+        interfaces.push_back(shared_memory_u32);
+        interfaces.push_back(slot);
+        interfaces.push_back(live_invocations);
+        interfaces.push_back(shared_memory_base);
+    }
+    const auto constant{[this](auto value) { return Const(static_cast<u32>(value)); }};
+    const Id device_scope{constant(spv::Scope::Device)};
+    const Id workgroup_scope{constant(spv::Scope::Workgroup)};
+    const Id slot_state_pointer_type{storage_types.U32.element};
+    const Id void_function{TypeFunction(void_id)};
+
+    // Slot claim words come first in the buffer, zero while the slot is free. The first
+    // invocation of the workgroup takes a free one, starting from a slot picked by the workgroup
+    // id so that workgroups running together don't all try the same ones. It waits while every
+    // slot is taken: workgroups that hold one are running, so they free it soon.
+    claim_shared_memory_func =
+        OpFunction(void_id, spv::FunctionControlMask::MaskNone, void_function);
+    AddLabel();
+    const Id local_id{OpLoad(U32[3], local_invocation_id)};
+    const Id local_any{OpBitwiseOr(U32[1], OpCompositeExtract(U32[1], local_id, 0U),
+                                   OpBitwiseOr(U32[1], OpCompositeExtract(U32[1], local_id, 1U),
+                                               OpCompositeExtract(U32[1], local_id, 2U)))};
+    const Id claim_label{OpLabel()};
+    const Id loop_header{OpLabel()};
+    const Id loop_body{OpLabel()};
+    const Id loop_continue{OpLabel()};
+    const Id loop_merge{OpLabel()};
+    const Id claimed_label{OpLabel()};
+    OpSelectionMerge(claimed_label, spv::SelectionControlMask::MaskNone);
+    OpBranchConditional(OpIEqual(U1, local_any, u32_zero_value), claim_label, claimed_label);
+
+    AddLabel(claim_label);
+    const Id group_id{OpLoad(U32[3], workgroup_id)};
+    const Id group_y{OpIMul(U32[1], OpCompositeExtract(U32[1], group_id, 1U), Const(61U))};
+    const Id group_z{OpIMul(U32[1], OpCompositeExtract(U32[1], group_id, 2U), Const(251U))};
+    const Id first_try{
+        OpIAdd(U32[1], OpCompositeExtract(U32[1], group_id, 0U), OpIAdd(U32[1], group_y, group_z))};
+    OpStore(slot, first_try);
+    OpBranch(loop_header);
+
+    AddLabel(loop_header);
+    OpLoopMerge(loop_merge, loop_continue, spv::LoopControlMask::MaskNone);
+    OpBranch(loop_body);
+
+    AddLabel(loop_body);
+    const Id try_slot{
+        OpBitwiseAnd(U32[1], OpLoad(U32[1], slot), Const(SHARED_MEMORY_BUFFER_SLOTS - 1))};
+    const Id try_pointer{
+        OpAccessChain(slot_state_pointer_type, shared_memory_u32, u32_zero_value, try_slot)};
+    // Acquire: the previous holder's accesses to the slot happen before ours.
+    const Id claim_semantics{constant(spv::MemorySemanticsMask::AcquireRelease |
+                                      spv::MemorySemanticsMask::UniformMemory)};
+    const Id previous{OpAtomicCompareExchange(U32[1], try_pointer, device_scope, claim_semantics,
+                                              u32_zero_value, Const(1U), u32_zero_value)};
+    OpBranchConditional(OpIEqual(U1, previous, u32_zero_value), loop_merge, loop_continue);
+
+    AddLabel(loop_continue);
+    OpStore(slot, OpIAdd(U32[1], try_slot, Const(1U)));
+    OpBranch(loop_header);
+
+    AddLabel(loop_merge);
+    OpStore(slot, try_slot);
+    const auto& size{program.workgroup_size};
+    OpStore(live_invocations, Const(size[0] * size[1] * size[2]));
+    OpBranch(claimed_label);
+
+    AddLabel(claimed_label);
+    OpControlBarrier(workgroup_scope, workgroup_scope,
+                     constant(spv::MemorySemanticsMask::AcquireRelease |
+                              spv::MemorySemanticsMask::WorkgroupMemory));
+    const u32 stride_words{program.info.shared_memory_buffer_stride / 4};
+    const Id slice_offset{OpIMul(U32[1], OpLoad(U32[1], slot), Const(stride_words))};
+    OpStore(shared_memory_base, OpIAdd(U32[1], slice_offset, Const(SHARED_MEMORY_BUFFER_SLOTS)));
+    OpReturn();
+    OpFunctionEnd();
+
+    // Each invocation counts itself out. The last one frees the slot, and the release makes the
+    // accesses of the whole workgroup happen before the next holder's.
+    release_shared_memory_func =
+        OpFunction(void_id, spv::FunctionControlMask::MaskNone, void_function);
+    AddLabel();
+    const Id release_label{OpLabel()};
+    const Id released_label{OpLabel()};
+    const Id remaining{OpAtomicIDecrement(U32[1], live_invocations, workgroup_scope,
+                                          constant(spv::MemorySemanticsMask::AcquireRelease |
+                                                   spv::MemorySemanticsMask::UniformMemory |
+                                                   spv::MemorySemanticsMask::WorkgroupMemory))};
+    OpSelectionMerge(released_label, spv::SelectionControlMask::MaskNone);
+    OpBranchConditional(OpIEqual(U1, remaining, Const(1U)), release_label, released_label);
+
+    AddLabel(release_label);
+    const Id held_pointer{OpAccessChain(slot_state_pointer_type, shared_memory_u32, u32_zero_value,
+                                        OpLoad(U32[1], slot))};
+    OpAtomicStore(
+        held_pointer, device_scope,
+        constant(spv::MemorySemanticsMask::Release | spv::MemorySemanticsMask::UniformMemory),
+        u32_zero_value);
+    OpBranch(released_label);
+
+    AddLabel(released_label);
+    OpReturn();
+    OpFunctionEnd();
+}
+
+// 8 and 16-bit stores into the words of shared memory, without explicit layout.
+void EmitContext::DefineSharedStoreFunctions(const IR::Program& program) {
     const Id func_type{TypeFunction(void_id, U32[1], U32[1])};
     const auto make_function{[&](u32 mask, u32 size) {
         const Id loop_header{OpLabel()};
@@ -664,7 +812,7 @@ void EmitContext::DefineSharedMemory(const IR::Program& program) {
         OpBranch(continue_block);
 
         AddLabel(continue_block);
-        const Id word_pointer{OpAccessChain(shared_u32, shared_memory_u32, word_offset)};
+        const Id word_pointer{SharedWordPointer(word_offset)};
         const Id old_value{OpLoad(U32[1], word_pointer)};
         const Id new_value{OpBitFieldInsert(U32[1], old_value, insert_value, bit_offset, count)};
         const Id atomic_res{OpAtomicCompareExchange(U32[1], word_pointer, Const(1U), u32_zero_value,
@@ -686,6 +834,9 @@ void EmitContext::DefineSharedMemory(const IR::Program& program) {
 }
 
 void EmitContext::DefineSharedMemoryFunctions(const IR::Program& program) {
+    if (program.shared_memory_size != 0 && !explicit_shared_layout) {
+        DefineSharedStoreFunctions(program);
+    }
     if (program.info.uses_shared_increment) {
         increment_cas_shared = CasLoop(*this, Operation::Increment, shared_memory_u32_type,
                                        shared_u32, U32[1], U32[1], spv::Scope::Workgroup);

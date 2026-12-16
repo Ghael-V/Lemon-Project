@@ -48,6 +48,16 @@ constexpr u32 GS_SCRATCH_NUM_SLOTS = 1U << 22;
 /// the same time on the GPU don't claim the same slots.
 constexpr u32 GS_SCRATCH_DRAW_STRIDE = 1U << 18;
 
+/// Workgroups that can hold a slice of the storage buffer that backs shared memory at the same
+/// time (Info::shared_memory_buffer_stride). Any more that run at once wait for a free slice.
+constexpr u32 SHARED_MEMORY_BUFFER_SLOTS = 128;
+
+/// Size of the storage buffer that backs shared memory: one claim word per slot, zero while it is
+/// free, then the slots, `stride` bytes each.
+constexpr u64 SharedMemoryBufferSize(u32 stride) {
+    return u64{SHARED_MEMORY_BUFFER_SLOTS} * (sizeof(u32) + stride);
+}
+
 enum class TexturePixelFormat {
     A8B8G8R8_UNORM,
     A8B8G8R8_SNORM,
@@ -328,6 +338,10 @@ struct Info {
     /// (storage buffer descriptor gs_scratch_ssbo) so they run once per primitive.
     bool uses_gs_scratch{};
     u32 gs_scratch_ssbo{};
+    /// Compute shader that asks for more shared memory than the host gives a workgroup: it lives
+    /// in a storage buffer bound after all the other descriptors (SharedMemoryBufferSize). Each
+    /// running workgroup claims one slice, this many bytes long. Zero when not used.
+    u32 shared_memory_buffer_stride{};
 
     IR::Type used_constant_buffer_types{};
     IR::Type used_storage_buffer_types{};

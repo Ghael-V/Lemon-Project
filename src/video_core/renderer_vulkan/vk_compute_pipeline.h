@@ -70,6 +70,8 @@ private:
     vk::PipelineLayout pipeline_layout;
     vk::DescriptorUpdateTemplate descriptor_update_template;
     vk::Pipeline pipeline;
+    /// Backs shared memory when it is too big for the device (Shader::Info).
+    vk::Buffer shared_memory_buffer;
 
     std::condition_variable build_condvar;
     std::mutex build_mutex;
