@@ -96,13 +96,11 @@ void DrawManager::DrawArrayInstanced(PrimitiveTopology topology, u32 vertex_firs
     draw_state.vertex_buffer.first = vertex_first;
     draw_state.vertex_buffer.count = vertex_count;
 
-    if (!subsequent) {
-        draw_state.instance_count = 1;
-    }
-
-    draw_state.base_instance = draw_state.instance_count - 1;
-    draw_state.draw_mode = DrawMode::Instance;
-    draw_state.instance_count++;
+    // Each method draws one instance right away: FIRST is instance 0, every SUBSEQUENT the next
+    // one. This must not touch the deferred instance state of DRAW_BEGIN/END, or the next draw
+    // begin would draw this range again with all instances counted so far.
+    array_instance_index = subsequent ? array_instance_index + 1 : 0;
+    draw_state.base_instance = array_instance_index;
     ProcessDraw(false, 1);
 }
 
