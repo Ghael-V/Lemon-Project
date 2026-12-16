@@ -74,6 +74,8 @@ object LemonNex {
         val account = if (supported) OnlineSession.nexSession() else null
         if (account == null) {
             NativeLibrary.clearLemonNexSession()
+            OnlineSession.nexFriendsWanted = false
+            NativeLibrary.setLemonNexFriends(LongArray(0), emptyArray(), BooleanArray(0), BooleanArray(0))
             return
         }
         NativeLibrary.setLemonNexSession(
@@ -81,6 +83,8 @@ object LemonNex {
             OnlineSession.safeNickname(OnlineSession.nickname),
             account.token
         )
+        // The game's friend list: Lemon Online friends who have played online.
+        OnlineSession.loadNexFriends()
         Log.info("[LemonNex] online play on Lemon NEX")
     }
 }

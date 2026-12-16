@@ -6,6 +6,7 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <vector>
 
 #include "common/common_types.h"
 
@@ -20,6 +21,14 @@ struct Session {
     u64 pid{};
     std::string username;
     std::string token; ///< Our NEX session token, carried in the id token's "lnex" claim.
+};
+
+/// A Lemon Online friend as the games' friend service shows them.
+struct Friend {
+    u64 pid{};            ///< Their Lemon NEX PID: what games see as their account id.
+    std::string nickname;
+    bool online{};
+    bool same_game{};     ///< Playing the game that is running here.
 };
 
 /// True while the frontend has handed over a session: the game then plays online on our servers.
@@ -40,6 +49,10 @@ std::string ExpandNsdHost(std::string host);
 
 /// Remembers which host a redirected address stands for, so a TLS connection that only knows
 /// the address can still name the host (SNI).
+/// Set by the frontend: the friends who have a Lemon NEX PID. Replaces the previous list.
+void SetFriends(std::vector<Friend> friends);
+std::vector<Friend> GetFriends();
+
 void RememberRedirect(const std::string& address, std::string host);
 
 /// The host a redirected address stands for, or empty.

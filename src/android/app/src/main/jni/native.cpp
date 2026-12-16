@@ -2062,6 +2062,35 @@ void Java_dev_ironlemon_ironlemon_1emulator_NativeLibrary_clearLemonNexSession(J
     Common::LemonNex::ClearSession();
 }
 
+void Java_dev_ironlemon_ironlemon_1emulator_NativeLibrary_setLemonNexFriends(
+    JNIEnv* env, jobject obj, jlongArray pids, jobjectArray nicknames, jbooleanArray online,
+    jbooleanArray same_game) {
+    const jsize count = env->GetArrayLength(pids);
+    if (env->GetArrayLength(nicknames) != count || env->GetArrayLength(online) != count ||
+        env->GetArrayLength(same_game) != count) {
+        return;
+    }
+    std::vector<jlong> pid_values(count);
+    std::vector<jboolean> online_values(count);
+    std::vector<jboolean> same_game_values(count);
+    env->GetLongArrayRegion(pids, 0, count, pid_values.data());
+    env->GetBooleanArrayRegion(online, 0, count, online_values.data());
+    env->GetBooleanArrayRegion(same_game, 0, count, same_game_values.data());
+    std::vector<Common::LemonNex::Friend> friends;
+    friends.reserve(count);
+    for (jsize i = 0; i < count; ++i) {
+        auto* nickname = static_cast<jstring>(env->GetObjectArrayElement(nicknames, i));
+        friends.push_back({
+            .pid = static_cast<u64>(pid_values[i]),
+            .nickname = Common::Android::GetJString(env, nickname),
+            .online = online_values[i] != JNI_FALSE,
+            .same_game = same_game_values[i] != JNI_FALSE,
+        });
+        env->DeleteLocalRef(nickname);
+    }
+    Common::LemonNex::SetFriends(std::move(friends));
+}
+
 // The console profile the games run with (Settings: current_user): its name is the player's
 // name online too.
 static std::optional<Common::UUID> ActiveProfile(Service::Account::ProfileManager& manager) {

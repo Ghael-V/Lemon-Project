@@ -140,6 +140,14 @@ object NativeLibrary {
 
     external fun clearLemonNexSession()
 
+    /** The friends the games' friend service lists: same length arrays, one entry per friend. */
+    external fun setLemonNexFriends(
+        pids: LongArray,
+        nicknames: Array<String>,
+        online: BooleanArray,
+        sameGame: BooleanArray
+    )
+
     /** The name of the console profile games run with; null while it can't be read. */
     external fun getActiveProfileName(): String?
 

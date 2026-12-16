@@ -21,6 +21,7 @@ constexpr const char* DefaultNatIp = "159.173.142.58";
 std::mutex g_mutex;
 std::optional<Session> g_session;
 std::atomic_bool g_active{false};
+std::vector<Friend> g_friends;
 std::map<std::string, std::string> g_hosts_by_address;
 
 std::string Lowercase(std::string_view text) {
@@ -91,6 +92,17 @@ std::string ExpandNsdHost(std::string host) {
         host.replace(pos, 1, "lp1");
     }
     return host;
+}
+
+void SetFriends(std::vector<Friend> friends) {
+    std::erase_if(friends, [](const Friend& f) { return f.pid == 0; });
+    std::scoped_lock lock{g_mutex};
+    g_friends = std::move(friends);
+}
+
+std::vector<Friend> GetFriends() {
+    std::scoped_lock lock{g_mutex};
+    return g_friends;
 }
 
 void RememberRedirect(const std::string& address, std::string host) {
