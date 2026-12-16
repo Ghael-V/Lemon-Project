@@ -17,6 +17,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.transition.MaterialSharedAxis
 import dev.lemon.lemon_emu.NativeLibrary
+import dev.lemon.lemon_emu.online.OnlineSession
 import dev.lemon.lemon_emu.R
 import dev.lemon.lemon_emu.adapters.ProfileAdapter
 import dev.lemon.lemon_emu.databinding.FragmentProfileManagerBinding
@@ -115,6 +116,8 @@ class ProfileManagerFragment : Fragment() {
     private fun selectProfile(profile: UserProfile) {
         if (NativeLibrary.setCurrentUser(profile.uuid)) {
             loadProfiles()
+            // Lemon Online shows the active profile's name.
+            OnlineSession.syncNickname()
         }
     }
 
@@ -160,6 +163,7 @@ class ProfileManagerFragment : Fragment() {
         }
 
         if (NativeLibrary.removeUser(profile.uuid)) {
+            OnlineSession.syncNickname()
             loadProfiles()
         }
     }

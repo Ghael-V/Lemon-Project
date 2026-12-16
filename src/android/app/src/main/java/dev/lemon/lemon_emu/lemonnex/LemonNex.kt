@@ -8,14 +8,16 @@ import androidx.core.content.edit
 import dev.lemon.lemon_emu.BuildConfig
 import dev.lemon.lemon_emu.LemonApplication
 import dev.lemon.lemon_emu.NativeLibrary
+import dev.lemon.lemon_emu.online.OnlineSession
 import dev.lemon.lemon_emu.features.settings.model.BooleanSetting
 import dev.lemon.lemon_emu.utils.Log
 import java.security.SecureRandom
 
 /**
- * Lemon NEX: Lemon's own servers for the games' online play (LemonNetwork, lemon-nex). For now
- * only in developer builds, with a development session: every device gets a test account of its
- * own, so two devices are two players. Later the session comes from Lemon Online.
+ * Lemon NEX: Lemon's own servers for the games' online play (LemonNetwork, lemon-nex). With
+ * Lemon Online on, a supported game boots with this player's Lemon NEX account and plays online
+ * with nothing to set up. Developer builds can use a development session instead: every device
+ * gets a test account of its own, so two devices are two players.
  *
  * The PID and the token identify the player: never log or display them.
  */
@@ -52,20 +54,33 @@ object LemonNex {
         return pid
     }
 
+    /** The games lemon-nex serves, by title ID. Developer builds try any game. */
+    private val SUPPORTED_TITLES = setOf(
+        "0100152000022000" // Mario Kart 8 Deluxe
+    )
+
     /** Hands the session to the emulated account service. Runs on the emulation thread. */
     fun prepareForBoot() {
-        if (!BooleanSetting.LEMON_NEX_ENABLED.getBoolean()) {
-            NativeLibrary.clearLemonNexSession()
-            return
-        }
-        if (devSession) {
+        if (devToolsBuild && BooleanSetting.LEMON_NEX_ENABLED.getBoolean() && devSession) {
             val pid = devPid()
             // The development server accepts any token; this one is this device's own.
             NativeLibrary.setLemonNexSession(pid, DEV_USERNAME, "lnxdev.$pid")
             Log.info("[LemonNex] development session in use")
             return
         }
-        NativeLibrary.clearLemonNexSession()
-        Log.warning("[LemonNex] on without a session: games will not log in")
+        val title = OnlineSession.playingTitle
+        val supported = title != null &&
+            (devToolsBuild || SUPPORTED_TITLES.any { it.equals(title, ignoreCase = true) })
+        val account = if (supported) OnlineSession.nexSession() else null
+        if (account == null) {
+            NativeLibrary.clearLemonNexSession()
+            return
+        }
+        NativeLibrary.setLemonNexSession(
+            account.pid,
+            OnlineSession.safeNickname(OnlineSession.nickname),
+            account.token
+        )
+        Log.info("[LemonNex] online play on Lemon NEX")
     }
 }

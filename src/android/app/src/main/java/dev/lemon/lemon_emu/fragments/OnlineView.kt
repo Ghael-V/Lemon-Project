@@ -19,6 +19,8 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.fragment.findNavController
 import dev.lemon.lemon_emu.HomeNavigationDirections
 import dev.lemon.lemon_emu.R
+import dev.lemon.lemon_emu.features.settings.SettingsActions
+import dev.lemon.lemon_emu.features.settings.ui.SettingsSubscreen
 import dev.lemon.lemon_emu.model.GamesViewModel
 import dev.lemon.lemon_emu.online.OnlineInvite
 import dev.lemon.lemon_emu.online.OnlineRoom
@@ -52,9 +54,11 @@ internal fun Fragment.onlineView(inGame: Boolean = false, onBack: () -> Unit): C
             onJoin = { code, password -> OnlineSession.join(code, password.ifEmpty { null }) },
             onLeave = { OnlineSession.leave() },
             onCopyCode = { copyRoomCode(it) },
-            onNickname = { OnlineSession.nickname = it },
+            onOpenProfiles = {
+                SettingsActions.openSubscreen(requireContext(), SettingsSubscreen.PROFILE_MANAGER)
+            },
             onServer = { OnlineSession.serverUrl = it },
-            onEnable = { OnlineSession.enable(it) },
+            onEnable = { OnlineSession.enable() },
             onDeleteData = { OnlineSession.deleteData() },
             onPrivacyPolicy = {
                 startActivity(
@@ -91,6 +95,8 @@ internal fun Fragment.onlineView(inGame: Boolean = false, onBack: () -> Unit): C
             val privacy by OnlineSession.privacy.collectAsState()
             val invites by OnlineSession.invites.collectAsState()
             val lobby by OnlineSession.lobby.collectAsState()
+            // Read so a rename in Profiles shows up here.
+            val nicknameUpdate by OnlineSession.nicknameUpdates.collectAsState()
             ModernOnlineScreen(
                 OnlineUiState(
                     room = room,
@@ -98,7 +104,7 @@ internal fun Fragment.onlineView(inGame: Boolean = false, onBack: () -> Unit): C
                     members = members,
                     busy = busy,
                     notice = notice,
-                    nickname = OnlineSession.nickname,
+                    nickname = nicknameUpdate.let { OnlineSession.nickname },
                     server = OnlineSession.serverUrl,
                     enabled = enabled,
                     friendCode = OnlineSession.friendCode,

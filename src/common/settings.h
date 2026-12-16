@@ -943,7 +943,8 @@ struct Values {
     Setting<std::string> network_interface{linkage, std::string(), "network_interface",
                                            Category::Network};
     SwitchableSetting<bool> airplane_mode{linkage, false, "airplane_mode", Category::Network};
-    // Lemon NEX: our own servers for the games' online play (common/lemon_nex.h).
+    // Lemon NEX (common/lemon_nex.h). Developer builds: use the development session and these
+    // servers instead of the Lemon Online account and our own (empty = ours).
     Setting<bool> lemon_nex_enabled{linkage, false, "lemon_nex_enabled", Category::Network};
     Setting<std::string> lemon_nex_server_ip{linkage, std::string(), "lemon_nex_server_ip",
                                              Category::Network};
