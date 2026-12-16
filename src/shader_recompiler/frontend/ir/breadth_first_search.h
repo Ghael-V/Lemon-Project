@@ -6,6 +6,7 @@
 #include <optional>
 #include <type_traits>
 #include <queue>
+#include <utility>
 
 #include <boost/container/small_vector.hpp>
 
@@ -13,8 +14,9 @@
 
 namespace Shader::IR {
 
-template <typename Pred>
-auto BreadthFirstSearch(const Value& value, Pred&& pred)
+/// Like BreadthFirstSearch below, but only follows the arguments for which follow(arg) is true.
+template <typename Pred, typename Follow>
+auto BreadthFirstSearch(const Value& value, Pred&& pred, Follow&& follow)
     -> std::invoke_result_t<Pred, const Inst*> {
     if (value.IsImmediate()) {
         // Nothing to do with immediates
@@ -37,7 +39,7 @@ auto BreadthFirstSearch(const Value& value, Pred&& pred)
         // Visit the right most arguments first
         for (size_t arg = inst->NumArgs(); arg--;) {
             const Value arg_value{inst->Arg(arg)};
-            if (arg_value.IsImmediate()) {
+            if (arg_value.IsImmediate() || !follow(arg_value)) {
                 continue;
             }
             // Queue instruction if it hasn't been visited
@@ -50,6 +52,12 @@ auto BreadthFirstSearch(const Value& value, Pred&& pred)
     }
     // SSA tree has been traversed and the result hasn't been found
     return std::nullopt;
+}
+
+template <typename Pred>
+auto BreadthFirstSearch(const Value& value, Pred&& pred)
+    -> std::invoke_result_t<Pred, const Inst*> {
+    return BreadthFirstSearch(value, std::forward<Pred>(pred), [](const Value&) { return true; });
 }
 
 } // namespace Shader::IR
