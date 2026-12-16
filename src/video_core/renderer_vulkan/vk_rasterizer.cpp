@@ -226,7 +226,9 @@ RasterizerVulkan::RasterizerVulkan(Core::Frontend::EmuWindow& emu_window_, Tegra
                      descriptor_buffer_ring, render_pass_cache, buffer_cache, texture_cache,
                      gpu.ShaderNotify()),
       accelerate_dma(buffer_cache, texture_cache, scheduler),
-      fence_manager(*this, gpu, texture_cache, buffer_cache, query_cache, device, scheduler) {
+      fence_manager(*this, gpu, texture_cache, buffer_cache, query_cache, device, scheduler),
+      dispatch_clamp_pass(device, scheduler, descriptor_pool, compute_pass_descriptor_queue,
+                          memory_allocator) {
     scheduler.SetQueryCache(query_cache);
 }
 
@@ -794,13 +796,40 @@ void RasterizerVulkan::DispatchCompute() {
     if (!pipeline) {
         return;
     }
+    const auto& qmd{kepler_compute->launch_description};
+    const auto indirect_address = kepler_compute->GetIndirectComputeAddress();
+    const std::array<u32, 3> dim{qmd.grid_dim_x, qmd.grid_dim_y, qmd.grid_dim_z};
+    if (!indirect_address) {
+        // Group counts above maxComputeWorkGroupCount are undefined behaviour in Vulkan and can
+        // lose the device (Adreno allows 65535 per dimension). Nothing sensible can be run.
+        const std::array<u32, 3> max_dim{device.GetMaxComputeWorkGroupCount()};
+        if (dim[0] > max_dim[0] || dim[1] > max_dim[1] || dim[2] > max_dim[2]) {
+            if (!dispatch_over_limit_logged) {
+                dispatch_over_limit_logged = true;
+                LOG_WARNING(Render_Vulkan,
+                            "Skipping compute dispatch of {}x{}x{} groups, the device allows "
+                            "{}x{}x{}",
+                            dim[0], dim[1], dim[2], max_dim[0], max_dim[1], max_dim[2]);
+            }
+            return;
+        }
+    }
     std::scoped_lock lock{texture_cache.mutex, buffer_cache.mutex};
+
+    // The counts of an indirect dispatch are in GPU memory, often written by an earlier dispatch:
+    // limit them there. That pass binds its own compute pipeline, so it goes before Configure.
+    std::pair<VkBuffer, VkDeviceSize> indirect_args{};
+    if (indirect_address) {
+        static constexpr auto sync_info = VideoCommon::ObtainBufferSynchronize::FullSynchronize;
+        const auto post_op = VideoCommon::ObtainBufferOperation::DiscardWrite;
+        const auto [buffer, offset] =
+            buffer_cache.ObtainBuffer(*indirect_address, 12, sync_info, post_op);
+        indirect_args = dispatch_clamp_pass.Clamp(buffer->Handle(), offset);
+    }
     if (!pipeline->Configure(*kepler_compute, *gpu_memory, scheduler, buffer_cache,
                              texture_cache)) {
         return;
     }
-
-    const auto& qmd{kepler_compute->launch_description};
 
     // Closes the Dispatch -> Draw gap: READ_BARRIER above only protects this dispatch's own
     // reads from earlier writes. Nothing downstream previously protected a later draw (or
@@ -830,13 +859,8 @@ void RasterizerVulkan::DispatchCompute() {
                                vk::PIPELINE_STAGE_GRAPHICS_COMPUTE_TRANSFER, 0, WRITE_BARRIER);
     };
 
-    auto indirect_address = kepler_compute->GetIndirectComputeAddress();
     if (indirect_address) {
-        // DispatchIndirect
-        static constexpr auto sync_info = VideoCommon::ObtainBufferSynchronize::FullSynchronize;
-        const auto post_op = VideoCommon::ObtainBufferOperation::DiscardWrite;
-        const auto [buffer, offset] =
-            buffer_cache.ObtainBuffer(*indirect_address, 12, sync_info, post_op);
+        // DispatchIndirect, from the clamped counts
         scheduler.RequestOutsideRenderPassOperationContext();
         // Mirrors the READ_BARRIER the direct Dispatch() path below already has - this dispatch's
         // shader can read images/buffers a preceding draw (or transfer) just wrote (e.g. a
@@ -854,19 +878,14 @@ void RasterizerVulkan::DispatchCompute() {
             cmdbuf.PipelineBarrier(vk::PIPELINE_STAGE_GRAPHICS_COMPUTE_TRANSFER,
                                    VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT, 0, READ_BARRIER);
         });
-        scheduler.Record([pipeline, indirect_buffer = buffer->Handle(),
-                          indirect_offset = offset](vk::CommandBuffer cmdbuf) {
+        scheduler.Record([pipeline, indirect_buffer = indirect_args.first,
+                          indirect_offset = indirect_args.second](vk::CommandBuffer cmdbuf) {
             if (!pipeline->IsBound()) {
                 return;
             }
             cmdbuf.DispatchIndirect(indirect_buffer, indirect_offset);
         });
         scheduler.Record(record_write_barrier);
-        return;
-    }
-    const std::array<u32, 3> dim{qmd.grid_dim_x, qmd.grid_dim_y, qmd.grid_dim_z};
-    const std::array<u32, 3> max_dim{device.GetMaxComputeWorkGroupCount()};
-    if (dim[0] > max_dim[0] || dim[1] > max_dim[1] || dim[2] > max_dim[2]) {
         return;
     }
     scheduler.RequestOutsideRenderPassOperationContext();
