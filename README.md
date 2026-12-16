@@ -46,6 +46,11 @@
   </a>
 </p>
 
+> **New in 1.8: Lemon Online.** Mario Kart 8 Deluxe is online again, on Lemon's own servers: open the game, choose
+> Online Play and race. Your Lemon Online friends show up in its Friends mode, and any game's local multiplayer still
+> reaches them anywhere through the Simulated Local Network. More on the
+> [Lemon Online page](https://lemon-emu.org/online.html).
+
 <p align="center">
   <a href="#about">About</a> |
   <a href="#features">Features</a> |
@@ -82,8 +87,10 @@ Everything below is specific to Lemon, on top of the Switch emulation it inherit
 - **Lemon FG** — Lemon's own frame generation, built in: a 1/4-resolution motion search and a warp in Vulkan
   compute that insert generated frames between the real ones, with HUD and the followed character kept in place.
   No Lossless Scaling code; an Engine option can run Lossless Scaling instead from the user's own `Lossless.dll`.
-- **Online play on Nextendo Network** — sign in from Settings → Online (in the browser, Lemon never sees the
-  password) and supported games play online on Nextendo's servers; Mario Kart 8 Deluxe races work.
+- **Lemon Online** — one friend list and one name for two ways to play together. **Online games**: Mario Kart 8
+  Deluxe's own online mode (worldwide races, battles, Friends mode) on Lemon's own game servers, with the race traffic
+  relayed so players never see each other's IP. **Simulated Local Network**: any game's local wireless play carried
+  over the internet through rooms. No account: each device gets a friend code.
 - **Mali GPUs** — BCn textures, which Mali cannot sample, are recompressed to ASTC (BC4/BC5 to EAC) on the GPU instead of being
   stored uncompressed (Funko Fusion: 958 MB → 179 MB), and BC6H (HDR) textures are decoded on the GPU. The driver
   downloader offers experimental PanVK builds for the Mali-G615, Mali-G720 and Mali-G52, each only to its own GPU.
