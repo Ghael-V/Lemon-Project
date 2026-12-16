@@ -3,6 +3,9 @@
 
 package dev.ironlemon.ironlemon_emulator.ui
 
+import androidx.compose.runtime.CompositionLocalProvider
+import dev.ironlemon.ironlemon_emulator.online.OnlineSession
+import dev.ironlemon.ironlemon_emulator.ui.modern.LocalFriendsPlaying
 import dev.ironlemon.ironlemon_emulator.ui.modern.showPerformancePresetDialog
 import dev.ironlemon.ironlemon_emulator.utils.PerformancePresets
 import android.content.Intent
@@ -76,20 +79,34 @@ class ModernGamesFragment : Fragment() {
             val actions = remember { buildActions() }
 
             val scan by GameHelper.scanProgress.collectAsState()
+            val online by OnlineSession.enabled.collectAsState()
+            val friendLists by OnlineSession.friends.collectAsState()
+            val libraryTitles = remember(games) {
+                games.mapNotNull { runCatching { it.programIdHex.uppercase() }.getOrNull() }.toSet()
+            }
+            // Friends in a game you also have: the ones you could join.
+            val friendsPlaying = when {
+                !online -> 0
+                else -> friendLists.friends.count {
+                    it.state == "playing" && it.titleId.uppercase() in libraryTitles
+                }
+            }
             Box(Modifier.fillMaxSize()) {
                 PullToRefresh(
                     refreshing = reloading,
                     onRefresh = { gamesViewModel.reloadGames(false) },
                     modifier = Modifier.fillMaxSize()
                 ) {
-                    ModernLibraryScreen(
-                        games = games,
-                        loading = reloading,
-                        preferences = preferences,
-                        initialSelectedPath = lastPlayedPath,
-                        showQLaunch = NativeLibrary.isFirmwareAvailable(),
-                        actions = actions
-                    )
+                    CompositionLocalProvider(LocalFriendsPlaying provides friendsPlaying) {
+                        ModernLibraryScreen(
+                            games = games,
+                            loading = reloading,
+                            preferences = preferences,
+                            initialSelectedPath = lastPlayedPath,
+                            showQLaunch = NativeLibrary.isFirmwareAvailable(),
+                            actions = actions
+                        )
+                    }
                 }
                 // A library scan can take minutes with many games (or one big compressed one):
                 // say so, in the middle while there is nothing to show yet, at the bottom otherwise.

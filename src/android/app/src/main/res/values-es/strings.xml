@@ -1028,6 +1028,10 @@
 
     <!-- Lemon Online -->
     <string name="online_title">Lemon Online</string>
+    <plurals name="online_friends_playing">
+        <item quantity="one">%d amigo está jugando a un juego que tienes</item>
+        <item quantity="other">%d amigos están jugando a un juego que tienes</item>
+    </plurals>
     <string name="online_intro">Lemon Online te conecta con tus amigos de dos formas: los juegos con modo en línea propio lo juegan en los servidores de Lemon, y cualquier juego con modo inalámbrico local llega a tus amigos estén donde estén con la Red Local Simulada. Tus amigos y tu nombre son los mismos para las dos.</string>
     <string name="online_nickname">Tu nombre en línea</string>
     <string name="online_change_name">Cambiar</string>

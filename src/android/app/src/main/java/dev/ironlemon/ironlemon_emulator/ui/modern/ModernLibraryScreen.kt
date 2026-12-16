@@ -3,6 +3,11 @@
 
 package dev.ironlemon.ironlemon_emulator.ui.modern
 
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.shape.CircleShape
 import android.content.SharedPreferences
 import android.content.res.Configuration
 import androidx.compose.animation.Crossfade
@@ -76,6 +81,9 @@ import androidx.compose.ui.window.PopupProperties
 import dev.ironlemon.ironlemon_emulator.R
 import dev.ironlemon.ironlemon_emulator.model.Game
 import dev.ironlemon.ironlemon_emulator.utils.GameStatsUtils
+
+/** Lemon Online friends playing a game this library has right now; 0 shows no badge. */
+val LocalFriendsPlaying = compositionLocalOf { 0 }
 
 /** Everything the library can ask the host fragment to do. */
 class LibraryActions(
@@ -466,7 +474,7 @@ internal fun TopBar(
         actions.onStatistics?.let { onStatistics ->
             IronLemonIconButton(R.drawable.ic_bar_chart, stringResource(R.string.statistics), onClick = onStatistics)
         }
-        IronLemonIconButton(R.drawable.ic_multiplayer, stringResource(R.string.online_title), onClick = actions.onOnline)
+        OnlineButton(LocalFriendsPlaying.current, actions.onOnline)
         IronLemonIconButton(R.drawable.ic_settings, stringResource(R.string.preferences_settings), onClick = actions.onSettings)
     }
     val searchBar = @Composable { modifier: Modifier ->
@@ -687,6 +695,37 @@ private fun IronLemonSheet(title: String, items: List<SheetItem>, onDismiss: () 
                 ) {
                     BasicText(item.label, style = IronLemonType.Button)
                 }
+            }
+        }
+    }
+}
+
+/** The Online button, with a badge counting the friends you could join. */
+@Composable
+private fun OnlineButton(friendsPlaying: Int, onClick: () -> Unit) {
+    val title = stringResource(R.string.online_title)
+    val label = if (friendsPlaying <= 0) {
+        title
+    } else {
+        "$title. " + pluralStringResource(R.plurals.online_friends_playing, friendsPlaying, friendsPlaying)
+    }
+    Box {
+        IronLemonIconButton(R.drawable.ic_multiplayer, label, onClick = onClick)
+        if (friendsPlaying > 0) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .offset(x = 4.dp, y = (-4).dp)
+                    .defaultMinSize(minWidth = 18.dp, minHeight = 18.dp)
+                    .clip(CircleShape)
+                    .background(IronLemonColors.Lemon)
+                    .padding(horizontal = 4.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                BasicText(
+                    text = friendsPlaying.coerceAtMost(9).toString() + if (friendsPlaying > 9) "+" else "",
+                    style = IronLemonType.Label.copy(color = IronLemonColors.OnLemon)
+                )
             }
         }
     }
