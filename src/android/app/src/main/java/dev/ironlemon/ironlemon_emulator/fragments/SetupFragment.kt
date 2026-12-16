@@ -363,7 +363,8 @@ class SetupFragment : Fragment() {
         if (savedInstanceState != null) {
             val nextIsVisible = savedInstanceState.getBoolean(KEY_NEXT_VISIBILITY)
             val backIsVisible = savedInstanceState.getBoolean(KEY_BACK_VISIBILITY)
-            hasBeenWarned = savedInstanceState.getBooleanArray(KEY_HAS_BEEN_WARNED)!!
+            hasBeenWarned = savedInstanceState.getBooleanArray(KEY_HAS_BEEN_WARNED)
+                ?: BooleanArray(pages.size)
 
             nextVisible = nextIsVisible
             backVisible = backIsVisible
@@ -385,7 +386,11 @@ class SetupFragment : Fragment() {
             outState.putBoolean(KEY_NEXT_VISIBILITY, nextVisible)
             outState.putBoolean(KEY_BACK_VISIBILITY, backVisible)
         }
-        outState.putBooleanArray(KEY_HAS_BEEN_WARNED, hasBeenWarned)
+        // The state can be saved before onViewCreated() ran (activity stopped while this
+        // fragment was still being created), so the array may not exist yet.
+        if (::hasBeenWarned.isInitialized) {
+            outState.putBooleanArray(KEY_HAS_BEEN_WARNED, hasBeenWarned)
+        }
     }
 
     override fun onDestroyView() {
