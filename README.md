@@ -46,7 +46,7 @@
   </a>
 </p>
 
-> **New in 1.8: Lemon Online.** Mario Kart 8 Deluxe is online again, on Lemon's own servers: open the game, choose
+> **New in 2.0: Lemon Online.** Mario Kart 8 Deluxe is online again, on Lemon's own servers: open the game, choose
 > Online Play and race. Your Lemon Online friends show up in its Friends mode, and any game's local multiplayer still
 > reaches them anywhere through the Simulated Local Network. More on the
 > [Lemon Online page](https://lemon-emu.org/online.html).
@@ -162,7 +162,7 @@ Full release notes (including Nightly/Experimental prereleases) are on the
 As of v0.3, Nightly and Experimental have been merged into `main` and retired as separate channels — one
 consolidated build going forward instead of splitting fixes across three branches.
 
-- **v1.8.0** — **Mario Kart 8 Deluxe online on Lemon's own servers** (Lemon NEX): worldwide races and the game's
+- **v2.0.0** — **Mario Kart 8 Deluxe online on Lemon's own servers** (Lemon NEX): worldwide races and the game's
   Friends mode with Lemon Online friends, nothing to set up once Lemon Online is on. The game sees the Lemon Online
   friends list, their player cards and the rooms they host; our servers are trusted by their key. One friends list
   and one name (the active profile's) for rooms and games. **Nextendo removed** (the service closed). Exit takes a

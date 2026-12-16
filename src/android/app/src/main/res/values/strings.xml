@@ -605,7 +605,7 @@
     <string name="update_checking">Checking for updates…</string>
     <string name="update_none">No newer version found, or the update server could not be reached.</string>
     <string name="update_open_page">Open download page</string>
-    <string name="whats_new_title">What\'s new in Lemon 1.8</string>
+    <string name="whats_new_title">What\'s new in Lemon 2.0</string>
     <string name="whats_new_body">• Mario Kart 8 Deluxe online on Lemon\'s own servers: worldwide races, and rooms with your Lemon Online friends in its Friends mode. Turn Lemon Online on and play, nothing to set up.\n• One list of friends for Lemon Online rooms and for the games, and one name: your profile\'s.\n• Nextendo is gone: the service closed.\n• Exit takes a game started from the Home menu back to the Home menu.\n• Fixes for Trails in the Sky 1st Chapter (flickering on Adreno), Metal Gear Rising and Metroid, and for memory lost each time a game restarts.</string>
     <string name="whats_new_got_it">Got it</string>
     <string name="whats_new_read_more">Read more</string>
