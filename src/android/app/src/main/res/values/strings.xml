@@ -1227,7 +1227,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
     <string name="alphabetical">Alphabetical</string>
     <string name="cancel">Cancel</string>
     <string name="filter_favorites">Favorites</string>
-    <string name="freedreno_per_game_title">Freedreno Settings</string>
+    <string name="freedreno_per_game_title">Driver environment variables</string>
     <string name="hours_abbr">h</string>
     <string name="lemon_all_games">All games</string>
     <string name="lemon_game_folders">Game folders</string>
@@ -1757,4 +1757,16 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
     <string name="external_export_saves_message">%1$s asks for a copy of the save data of %2$s.</string>
     <string name="external_allow">Allow</string>
     <string name="external_another_app">Another app</string>
+    <string name="driver_env_title">Driver environment variables</string>
+    <string name="driver_env_advanced">Advanced</string>
+    <string name="driver_env_presets">Presets</string>
+    <string name="driver_env_variables">Variables</string>
+    <string name="driver_env_none">No variables set.</string>
+    <string name="driver_env_per_game_note">This game\'s own variables. While it has none, it uses the global ones.</string>
+    <string name="driver_env_add_title">Add a variable</string>
+    <string name="driver_env_name">Name (e.g. TU_DEBUG, PANVK_DEBUG)</string>
+    <string name="driver_env_value">Value</string>
+    <string name="driver_env_add">Add</string>
+    <string name="driver_env_invalid_name">A name uses only letters, digits and _, and doesn\'t start with a digit.</string>
+    <string name="driver_env_info">Options for the Mesa GPU drivers: Turnip on Adreno, PanVK on Mali. They don\'t affect the system driver. Changes are saved at once. The driver reads them when it loads, so if they change after a game has run, Iron Lemon restarts by itself when you open the next game. Docs: docs.mesa3d.org/drivers/freedreno.html and docs.mesa3d.org/drivers/panfrost.html</string>
 </resources>

@@ -598,7 +598,7 @@
     <string name="alphabetical">Alfabético</string>
     <string name="cancel">Cancelar</string>
     <string name="filter_favorites">Favoritos</string>
-    <string name="freedreno_per_game_title">Ajustes de Freedreno</string>
+    <string name="freedreno_per_game_title">Variables de entorno del driver</string>
     <string name="hours_abbr">h</string>
     <string name="lemon_all_games">Todos los juegos</string>
     <string name="lemon_game_folders">Carpetas de juegos</string>
@@ -1224,4 +1224,16 @@
     <string name="external_export_saves_message">%1$s pide una copia de la partida de %2$s.</string>
     <string name="external_allow">Permitir</string>
     <string name="external_another_app">Otra app</string>
+    <string name="driver_env_title">Variables de entorno del driver</string>
+    <string name="driver_env_advanced">Avanzado</string>
+    <string name="driver_env_presets">Preajustes</string>
+    <string name="driver_env_variables">Variables</string>
+    <string name="driver_env_none">No hay variables.</string>
+    <string name="driver_env_per_game_note">Variables propias de este juego. Mientras no tenga ninguna, usa las globales.</string>
+    <string name="driver_env_add_title">Añadir una variable</string>
+    <string name="driver_env_name">Nombre (p. ej. TU_DEBUG, PANVK_DEBUG)</string>
+    <string name="driver_env_value">Valor</string>
+    <string name="driver_env_add">Añadir</string>
+    <string name="driver_env_invalid_name">Un nombre solo lleva letras, números y _, y no empieza por un número.</string>
+    <string name="driver_env_info">Opciones para los drivers de GPU de Mesa: Turnip en Adreno y PanVK en Mali. No afectan al driver del sistema. Los cambios se guardan al momento. El driver las lee al cargarse, así que si cambian después de haber jugado, Iron Lemon se reinicia solo al abrir el siguiente juego. Documentación: docs.mesa3d.org/drivers/freedreno.html y docs.mesa3d.org/drivers/panfrost.html</string>
 </resources>

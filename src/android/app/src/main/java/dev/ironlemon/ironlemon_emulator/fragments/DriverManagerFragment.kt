@@ -50,6 +50,7 @@ import com.google.android.material.transition.MaterialSharedAxis
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import dev.ironlemon.ironlemon_emulator.HomeNavigationDirections
 import dev.ironlemon.ironlemon_emulator.R
 import dev.ironlemon.ironlemon_emulator.features.settings.model.StringSetting
 import dev.ironlemon.ironlemon_emulator.model.Driver
@@ -61,6 +62,7 @@ import dev.ironlemon.ironlemon_emulator.ui.modern.IronLemonIconButton
 import dev.ironlemon.ironlemon_emulator.ui.modern.IronLemonPage
 import dev.ironlemon.ironlemon_emulator.ui.modern.IronLemonType
 import dev.ironlemon.ironlemon_emulator.ui.modern.lemonInteractive
+import dev.ironlemon.ironlemon_emulator.utils.DriverEnvironment
 import dev.ironlemon.ironlemon_emulator.utils.FileUtil
 import dev.ironlemon.ironlemon_emulator.utils.GpuDriverHelper
 import dev.ironlemon.ironlemon_emulator.utils.NativeConfig
@@ -103,6 +105,12 @@ class DriverManagerFragment : Fragment() {
                 onSelect = ::selectDriver,
                 onDelete = ::deleteDriver,
                 onUseGlobal = ::useGlobalDriver,
+                showAdvanced = DriverEnvironment.isSupported(),
+                onAdvanced = {
+                    findNavController().navigate(
+                        HomeNavigationDirections.actionGlobalDriverEnvironmentFragment(args.game)
+                    )
+                },
                 onInstall = { getDriver.launch(arrayOf("application/zip")) },
                 onDownload = {
                     DriverDownloadDialogFragment()
@@ -252,6 +260,8 @@ private fun DriverManagerScreen(
     onSelect: (Int) -> Unit,
     onDelete: (Int) -> Unit,
     onUseGlobal: () -> Unit,
+    showAdvanced: Boolean,
+    onAdvanced: () -> Unit,
     onInstall: () -> Unit,
     onDownload: () -> Unit
 ) {
@@ -264,6 +274,14 @@ private fun DriverManagerScreen(
                     text = stringResource(R.string.use_global_setting),
                     height = 44.dp,
                     onClick = onUseGlobal
+                )
+            }
+            // The driver's environment variables (Turnip, PanVK): this game's when opened for one.
+            if (showAdvanced) {
+                IronLemonButton(
+                    text = stringResource(R.string.driver_env_advanced),
+                    height = 44.dp,
+                    onClick = onAdvanced
                 )
             }
             IronLemonIconButton(
