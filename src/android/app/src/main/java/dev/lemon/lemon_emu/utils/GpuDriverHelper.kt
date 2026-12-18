@@ -288,6 +288,21 @@ object GpuDriverHelper {
         }
     }
 
+    /** Mali (mali_kbase): the other GPU custom drivers load on (Mesa PanVK). */
+    fun isMaliGpu(): Boolean {
+        return try {
+            supportsCustomDriverLoading() && !hasKgslDevice()
+        } catch (e: Throwable) {
+            false
+        }
+    }
+
+    /**
+     * The driver environment variables screen: on every GPU custom drivers load on, since the
+     * variables are read by those Mesa drivers (Turnip on Adreno, PanVK on Mali).
+     */
+    fun supportsDriverEnvironment(): Boolean = isAdrenoGpu() || isMaliGpu()
+
     // Parse the custom driver metadata to retrieve the name.
     val installedCustomDriverData: GpuDriverMetadata
         get() = GpuDriverMetadata(File(driverInstallationPath + META_JSON_FILENAME))

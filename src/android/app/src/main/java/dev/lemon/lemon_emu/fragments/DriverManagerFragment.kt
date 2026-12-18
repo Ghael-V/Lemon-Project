@@ -9,6 +9,7 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.edit
+import androidx.core.os.bundleOf
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
@@ -69,23 +70,37 @@ class DriverManagerFragment : Fragment() {
         homeViewModel.setStatusBarShadeVisibility(visible = false)
 
         driverViewModel.onOpenDriverManager(args.game)
+        // Advanced: the driver environment variables (Turnip on Adreno, PanVK on Mali); this
+        // game's own when the manager is opened for a game.
+        if (GpuDriverHelper.supportsDriverEnvironment()) {
+            binding.toolbarDrivers.inflateMenu(R.menu.menu_driver_manager_advanced)
+        }
+        binding.toolbarDrivers.setOnMenuItemClickListener {
+            when (it.itemId) {
+                R.id.menu_driver_use_global -> {
+                    StringSetting.DRIVER_PATH.global = true
+                    driverViewModel.updateDriverList()
+                    (binding.listDrivers.adapter as DriverAdapter)
+                        .replaceList(driverViewModel.driverList.value)
+                    driverViewModel.showClearButton(false)
+                    true
+                }
+
+                R.id.menu_driver_advanced -> {
+                    binding.root.findNavController().navigate(
+                        R.id.freedrenoSettingsFragment,
+                        bundleOf("game" to args.game)
+                    )
+                    true
+                }
+
+                else -> false
+            }
+        }
+
         if (NativeConfig.isPerGameConfigLoaded()) {
             binding.toolbarDrivers.inflateMenu(R.menu.menu_driver_manager)
             driverViewModel.showClearButton(!StringSetting.DRIVER_PATH.global)
-            binding.toolbarDrivers.setOnMenuItemClickListener {
-                when (it.itemId) {
-                    R.id.menu_driver_use_global -> {
-                        StringSetting.DRIVER_PATH.global = true
-                        driverViewModel.updateDriverList()
-                        (binding.listDrivers.adapter as DriverAdapter)
-                            .replaceList(driverViewModel.driverList.value)
-                        driverViewModel.showClearButton(false)
-                        true
-                    }
-
-                    else -> false
-                }
-            }
 
             driverViewModel.showClearButton.collect(viewLifecycleOwner) {
                 binding.toolbarDrivers.menu.findItem(R.id.menu_driver_use_global).isVisible = it

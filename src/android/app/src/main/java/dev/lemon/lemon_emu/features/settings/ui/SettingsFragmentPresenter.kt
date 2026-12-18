@@ -32,7 +32,6 @@ import dev.lemon.lemon_emu.features.settings.SettingsActions
 import dev.lemon.lemon_emu.features.settings.SettingsCategories
 import dev.lemon.lemon_emu.features.settings.model.view.*
 import dev.lemon.lemon_emu.lemonnex.LemonNex
-import dev.lemon.lemon_emu.utils.GpuDriverHelper
 import dev.lemon.lemon_emu.utils.InputHandler
 import dev.lemon.lemon_emu.utils.LosslessScalingHelper
 import dev.lemon.lemon_emu.utils.NativeConfig
@@ -572,16 +571,6 @@ class SettingsFragmentPresenter(
                         SettingsSubscreen.DRIVER_MANAGER
                     )
                 )
-                if (GpuDriverHelper.isAdrenoGpu()) {
-                    add(
-                        SubmenuSetting(
-                            titleId = R.string.freedreno_settings_title,
-                            descriptionId = R.string.gpu_driver_settings,
-                            iconId = R.drawable.ic_graphics,
-                            menuKey = MenuTag.SECTION_FREEDRENO
-                        )
-                    )
-                }
             }
 
             add(HeaderSetting(R.string.advanced))

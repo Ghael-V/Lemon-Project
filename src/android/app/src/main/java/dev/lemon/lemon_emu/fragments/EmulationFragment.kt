@@ -406,7 +406,7 @@ class EmulationFragment : Fragment(), SurfaceHolder.Callback {
         // An AI change can only be blamed for a crash when the game runs on its own config.
         AiConfigStore.launchUsesCustomConfig = shouldUseCustom
         try {
-            if (GpuDriverHelper.isAdrenoGpu()) {
+            if (GpuDriverHelper.supportsDriverEnvironment()) {
                 val programIdHex = game!!.programIdHex
                 if (NativeFreedrenoConfig.loadPerGameConfigWithGlobalFallback(programIdHex)) {
                     Log.info("[EmulationFragment] Loaded per-game Freedreno config for $programIdHex")

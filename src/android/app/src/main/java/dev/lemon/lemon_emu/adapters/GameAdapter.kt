@@ -311,7 +311,7 @@ class GameAdapter(private val activity: AppCompatActivity) :
             val isFavorite = preferences.getBoolean(game.keyIsFavorite, false)
 
             popup.menu.add(0, playId, 0, R.string.play)
-            if (GpuDriverHelper.isAdrenoGpu()) {
+            if (GpuDriverHelper.supportsDriverEnvironment()) {
                 popup.menu.add(0, driverId, 1, R.string.freedreno_per_game_title)
             }
             popup.menu.add(0, propertiesId, 2, R.string.per_game_settings)
