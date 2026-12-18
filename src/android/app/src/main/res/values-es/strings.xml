@@ -1637,7 +1637,7 @@
     <string name="online_cheats_blocked">En esta sala no se permiten trucos: los tuyos se apagan mientras estés en ella.</string>
     <string name="online_cheats_blocked_toast">Trucos desactivados: tu sala online no los permite</string>
     <string name="online_enable_title">Activar Lemon Online</string>
-    <string name="online_enable_body">Lemon Online no necesita cuenta. Este dispositivo recibe un código de amigo y una clave secreta calculados a partir de un identificador que nunca sale de él. El servicio solo guarda tu código de amigo, una huella de esa clave, el nombre de tu perfil activo, un número de jugador para los juegos en línea, tu último VR de Mario Kart 8 Deluxe para el ranking público de lemon-emu.org (puedes ocultarte), lo que envías desde Super Mario Maker 2 (tu perfil de Maker, los niveles que subes, tus partidas y valoraciones, que ven los demás jugadores) y, más adelante, tus amigos y los jugadores que bloquees. En los juegos en línea, los demás jugadores te llegan a través de los servidores de Lemon y nunca ven tu dirección IP. No se envía nada hasta que lo actives, y puedes borrarlo todo desde esta pantalla cuando quieras.</string>
+    <string name="online_enable_body">Lemon Online no necesita cuenta. Este dispositivo recibe un código de amigo y una clave secreta calculados a partir de un identificador que nunca sale de él. El servicio solo guarda tu código de amigo, una huella de esa clave, el nombre de tu perfil activo, un número de jugador para los juegos en línea, tu último VR de Mario Kart 8 Deluxe, lo que envías desde Super Mario Maker 2 (tu perfil de creador, los niveles que subes, tus partidas y valoraciones, que ven los demás jugadores), con tu VR, tu nombre de creador y tus niveles también en los rankings públicos de lemon-emu.org (puedes ocultarte), y, más adelante, tus amigos y los jugadores que bloquees. En los juegos en línea, los demás jugadores te llegan a través de los servidores de Lemon y nunca ven tu dirección IP. No se envía nada hasta que lo actives, y puedes borrarlo todo desde esta pantalla cuando quieras.</string>
     <string name="online_enable_button">Activar</string>
     <string name="online_enable_busy">Preparando tu identidad…</string>
     <string name="online_privacy_policy">Política de privacidad</string>
@@ -1660,10 +1660,10 @@
     <string name="online_appear_offline_hint">Tus amigos te ven desconectado.</string>
     <string name="online_hide_game">Ocultar a qué juego</string>
     <string name="online_hide_game_hint">Tus amigos te ven en línea, pero no el juego.</string>
-    <string name="online_hide_ranking">Ocultarme del ranking de MK8D</string>
-    <string name="online_hide_ranking_hint">El ranking público de Mario Kart 8 Deluxe en lemon-emu.org muestra tu nombre, tu VR y el último día que tu juego lo comunicó (al buscar una carrera mundial). Oculto, no apareces y tu VR no se guarda.</string>
+    <string name="online_hide_ranking">Ocultarme de los rankings de lemon-emu.org</string>
+    <string name="online_hide_ranking_hint">Los rankings públicos de lemon-emu.org muestran tu nombre con tu VR de Mario Kart 8 Deluxe y el último día que tu juego lo comunicó (al buscar una carrera mundial), y tu nombre de creador y tus niveles de Super Mario Maker 2 con sus «Me gusta». Oculto, no apareces en ninguno y tu VR no se guarda. Dentro de los juegos, los demás jugadores te siguen viendo como siempre.</string>
     <string name="online_delete_ranking">Borrar mis datos del ranking</string>
-    <string name="online_delete_ranking_confirm">Se borran tu VR y el día en que se comunicó del ranking de Mario Kart 8 Deluxe, y quedas oculto en él. Tus amigos y tu cuenta se mantienen.</string>
+    <string name="online_delete_ranking_confirm">Se borran tu VR y el día en que se comunicó del ranking de Mario Kart 8 Deluxe, y quedas oculto en todos los rankings de lemon-emu.org. Tus amigos y tu cuenta se mantienen.</string>
     <string name="online_ranking_deleted">Tus datos del ranking se han borrado</string>
     <string name="online_blocked">Bloqueados</string>
     <string name="online_blocked_from_lobby">Bloqueado desde el lobby (sin mostrar su código)</string>
