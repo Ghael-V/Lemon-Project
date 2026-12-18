@@ -37,6 +37,21 @@ object GpuDriverHelper {
     @Volatile
     private var gpuDriverLoaded = false
 
+    /**
+     * The driver environment variables in effect when a custom driver was loaded in this process,
+     * or null when none is loaded. Mesa drivers read their variables once per process (Turnip's
+     * tu_env_init_once, PanVK's panvk_debug_init_once) and the driver stays loaded between games,
+     * so a game whose variables differ needs a new process: see EmulationFragment.
+     */
+    @Volatile
+    var driverEnvironmentInUse: String? = null
+        private set
+
+    /** The driver variables now set (the global ones or this game's), in a comparable form. */
+    fun currentDriverEnvironment(): String =
+        NativeFreedrenoConfig.getFreedrenoEnvNames().sorted()
+            .joinToString("\n") { "$it=${NativeFreedrenoConfig.getFreedrenoEnv(it)}" }
+
     fun initializeDriverParameters() {
         try {
             // Initialize the file redirection directory.
@@ -98,6 +113,12 @@ object GpuDriverHelper {
             fileRedirectionPath
         )
         gpuDriverLoaded = true
+        // Only a custom driver is a Mesa driver that reads them; the system driver ignores them.
+        driverEnvironmentInUse = try {
+            if (installedCustomDriverData.libraryName != null) currentDriverEnvironment() else null
+        } catch (e: Throwable) {
+            null
+        }
     }
 
     fun getDrivers(): MutableList<Pair<String, GpuDriverMetadata>> {
@@ -287,6 +308,21 @@ object GpuDriverHelper {
             false
         }
     }
+
+    /** Mali (mali_kbase): the other GPU custom drivers load on (Mesa PanVK). */
+    fun isMaliGpu(): Boolean {
+        return try {
+            supportsCustomDriverLoading() && !hasKgslDevice()
+        } catch (e: Throwable) {
+            false
+        }
+    }
+
+    /**
+     * The driver environment variables screen: on every GPU custom drivers load on, since the
+     * variables are read by those Mesa drivers (Turnip on Adreno, PanVK on Mali).
+     */
+    fun supportsDriverEnvironment(): Boolean = isAdrenoGpu() || isMaliGpu()
 
     // Parse the custom driver metadata to retrieve the name.
     val installedCustomDriverData: GpuDriverMetadata

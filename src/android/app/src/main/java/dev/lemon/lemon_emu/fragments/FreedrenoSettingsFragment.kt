@@ -22,6 +22,8 @@ import dev.lemon.lemon_emu.databinding.FragmentFreedrenoSettingsBinding
 import dev.lemon.lemon_emu.model.Game
 import dev.lemon.lemon_emu.utils.NativeFreedrenoConfig
 import dev.lemon.lemon_emu.utils.FreedrenoPresets
+import dev.lemon.lemon_emu.utils.GpuDriverHelper
+import dev.lemon.lemon_emu.utils.PanvkPresets
 import dev.lemon.lemon_emu.utils.ViewUtils.updateMargins
 
 
@@ -95,7 +97,10 @@ class FreedrenoSettingsFragment : Fragment() {
             adapter = presetAdapter
             layoutManager = LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
         }
-        presetAdapter.submitList(FreedrenoPresets.ALL_PRESETS)
+        // The presets of the driver this GPU loads: PanVK on Mali, Turnip on Adreno.
+        presetAdapter.submitList(
+            if (GpuDriverHelper.isMaliGpu()) PanvkPresets.ALL_PRESETS else FreedrenoPresets.ALL_PRESETS
+        )
 
         // Setup current settings adapter (vertical list)
         settingsAdapter = FreedrenoVariableAdapter(requireContext()) { variable, onDelete ->
@@ -109,23 +114,10 @@ class FreedrenoSettingsFragment : Fragment() {
     }
 
     private fun loadCurrentSettings() {
-        // Load all currently set environment variables
-        val variables = mutableListOf<FreedrenoVariable>()
-
-        // Common variables to check
-        val commonVars = listOf(
-            "TU_DEBUG", "FD_MESA_DEBUG", "IR3_SHADER_DEBUG",
-            "FD_RD_DUMP", "FD_RD_DUMP_FRAMES", "FD_RD_DUMP_TESTNAME",
-            "TU_BREADCRUMBS", "FD_DEV_FEATURES"
-        )
-
-        for (varName in commonVars) {
-            if (NativeFreedrenoConfig.isFreedrenoEnvSet(varName)) {
-                val value = NativeFreedrenoConfig.getFreedrenoEnv(varName)
-                variables.add(FreedrenoVariable(varName, value))
-            }
-        }
-
+        // Every variable in the config, whatever driver it is for (it used to list a fixed set
+        // of Turnip names only, so a PanVK or other Mesa variable was set but never shown).
+        val variables = NativeFreedrenoConfig.getFreedrenoEnvNames()
+            .map { FreedrenoVariable(it, NativeFreedrenoConfig.getFreedrenoEnv(it)) }
         settingsAdapter.submitList(variables)
     }
 

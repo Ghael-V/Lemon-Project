@@ -406,12 +406,15 @@ class EmulationFragment : Fragment(), SurfaceHolder.Callback {
         // An AI change can only be blamed for a crash when the game runs on its own config.
         AiConfigStore.launchUsesCustomConfig = shouldUseCustom
         try {
-            if (GpuDriverHelper.isAdrenoGpu()) {
+            if (GpuDriverHelper.supportsDriverEnvironment()) {
                 val programIdHex = game!!.programIdHex
                 if (NativeFreedrenoConfig.loadPerGameConfigWithGlobalFallback(programIdHex)) {
                     Log.info("[EmulationFragment] Loaded per-game Freedreno config for $programIdHex")
                 } else {
                     Log.info("[EmulationFragment] Using global Freedreno config for $programIdHex")
+                }
+                if (relaunchForDriverEnvironment()) {
+                    return
                 }
             }
         } catch (e: Exception) {
@@ -422,6 +425,28 @@ class EmulationFragment : Fragment(), SurfaceHolder.Callback {
             return@EmulationState driverViewModel.isInteractionAllowed.value &&
                 !isStoppingForRomSwap
         }
+    }
+
+    /**
+     * Mesa drivers read their environment variables once per process and the driver stays loaded
+     * between games (checked on an Odin 3: a second game's TU_DEBUG was ignored). When this game's
+     * variables differ from the ones the driver was loaded with, relaunch Lemon in a new process
+     * straight into this game, with the library under it, so they take effect. A new process has
+     * no driver loaded yet, so this can't repeat.
+     */
+    private fun relaunchForDriverEnvironment(): Boolean {
+        val inUse = GpuDriverHelper.driverEnvironmentInUse ?: return false
+        if (GpuDriverHelper.currentDriverEnvironment() == inUse) {
+            return false
+        }
+        val activity = requireActivity()
+        val library = activity.packageManager.getLaunchIntentForPackage(activity.packageName)
+            ?: return false
+        library.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+        Log.info("[EmulationFragment] Driver variables differ from the loaded driver's: relaunching")
+        activity.startActivities(arrayOf(library, Intent(activity.intent)))
+        android.os.Process.killProcess(android.os.Process.myPid())
+        return true
     }
 
     /**

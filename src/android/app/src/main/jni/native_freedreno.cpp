@@ -354,6 +354,26 @@ Java_dev_lemon_lemon_1emu_utils_NativeFreedrenoConfig_getFreedrenoEnvSummary(
     return env->NewStringUTF(summary.c_str());
 }
 
+// Every variable in the config (any driver's: Turnip, PanVK or another Mesa variable), so the
+// list on screen shows all of them, not only a fixed set of Turnip names.
+JNIEXPORT jobjectArray JNICALL
+Java_dev_lemon_lemon_1emu_utils_NativeFreedrenoConfig_getFreedrenoEnvNames(
+    JNIEnv* env, [[maybe_unused]] jobject obj) {
+    jclass string_class = env->FindClass("java/lang/String");
+    const jsize count = g_config ? static_cast<jsize>(g_config->env_vars.size()) : 0;
+    jobjectArray names = env->NewObjectArray(count, string_class, nullptr);
+    if (!g_config) {
+        return names;
+    }
+    jsize i = 0;
+    for (const auto& [key, value] : g_config->env_vars) {
+        jstring name = env->NewStringUTF(key.c_str());
+        env->SetObjectArrayElement(names, i++, name);
+        env->DeleteLocalRef(name);
+    }
+    return names;
+}
+
 JNIEXPORT void JNICALL
 Java_dev_lemon_lemon_1emu_utils_NativeFreedrenoConfig_setCurrentProgramId(
     JNIEnv* env, [[maybe_unused]] jobject obj, jstring jprogramId) {

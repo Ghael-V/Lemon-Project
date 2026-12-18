@@ -45,6 +45,10 @@ object NativeFreedrenoConfig {
     @Synchronized
     external fun getFreedrenoEnvSummary(): String
 
+    /** Names of every variable in the loaded config, whatever driver they are for. */
+    @Synchronized
+    external fun getFreedrenoEnvNames(): Array<String>
+
     @Synchronized
     external fun setCurrentProgramId(programId: String)
 
@@ -169,6 +173,72 @@ object FreedrenoPresets {
         SHADER_DEBUG,
         GPU_HANG_TRACE,
         DEV_FEATURES_UBWC_HINT,
+        PERFORMANCE_DEFAULT
+    )
+}
+
+/**
+ * Presets for Mesa PanVK, the Vulkan driver for Mali GPUs (custom drivers on Mali).
+ *
+ * See https://docs.mesa3d.org/drivers/panfrost.html. The flags are PanVK's own (PANVK_DEBUG),
+ * checked against Mesa's panvk_instance.c.
+ */
+object PanvkPresets {
+
+    /** PanVK refuses Bifrost GPUs (G31/G51/G52/G71/G72/G76) unless this is set. */
+    val ENABLE_BIFROST = FreedrenoPreset(
+        name = "Enable on Bifrost (G52, G72...)",
+        description = "Lets PanVK run on older Mali GPUs it calls not well-tested",
+        icon = "ic_dev_features",
+        variables = mapOf(
+            "PAN_I_WANT_A_BROKEN_VULKAN_DRIVER" to "1"
+        )
+    )
+
+    val DEBUG_NO_AFBC = FreedrenoPreset(
+        name = "Debug - No AFBC",
+        description = "Disable AFBC compression (try it on corrupted textures)",
+        icon = "ic_debug_ubwc",
+        variables = mapOf(
+            "PANVK_DEBUG" to "noafbc"
+        )
+    )
+
+    val DEBUG_LINEAR = FreedrenoPreset(
+        name = "Debug - Linear images",
+        description = "Store every image linear, without tiling (slower)",
+        icon = "ic_debug_bin",
+        variables = mapOf(
+            "PANVK_DEBUG" to "linear"
+        )
+    )
+
+    val DEBUG_SYNC = FreedrenoPreset(
+        name = "Debug - Sync",
+        description = "Wait for the GPU after every submit, to find hangs (slower)",
+        icon = "ic_hang_trace",
+        variables = mapOf(
+            "PANVK_DEBUG" to "sync"
+        )
+    )
+
+    val DEBUG_STARTUP = FreedrenoPreset(
+        name = "Debug - Startup log",
+        description = "Log why PanVK accepts or rejects the GPU at startup",
+        icon = "ic_debug_cpu",
+        variables = mapOf(
+            "PANVK_DEBUG" to "startup"
+        )
+    )
+
+    val PERFORMANCE_DEFAULT = FreedrenoPresets.PERFORMANCE_DEFAULT
+
+    val ALL_PRESETS = listOf(
+        ENABLE_BIFROST,
+        DEBUG_NO_AFBC,
+        DEBUG_LINEAR,
+        DEBUG_SYNC,
+        DEBUG_STARTUP,
         PERFORMANCE_DEFAULT
     )
 }

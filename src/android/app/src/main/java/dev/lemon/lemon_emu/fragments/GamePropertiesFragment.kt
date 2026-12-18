@@ -505,7 +505,7 @@ class GamePropertiesFragment : Fragment() {
                 )
             )
 
-            if (GpuDriverHelper.isAdrenoGpu()) {
+            if (GpuDriverHelper.supportsDriverEnvironment()) {
                 add(
                     SubmenuProperty(
                         R.string.freedreno_per_game_title,
