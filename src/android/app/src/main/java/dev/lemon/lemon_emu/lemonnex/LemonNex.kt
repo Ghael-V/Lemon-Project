@@ -56,7 +56,8 @@ object LemonNex {
 
     /** The games lemon-nex serves, by title ID. Developer builds try any game. */
     private val SUPPORTED_TITLES = setOf(
-        "0100152000022000" // Mario Kart 8 Deluxe
+        "0100152000022000", // Mario Kart 8 Deluxe
+        "01009B90006DC000" // Super Mario Maker 2
     )
 
     /** Hands the session to the emulated account service. Runs on the emulation thread. */

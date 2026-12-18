@@ -18,6 +18,8 @@ namespace {
 // Where Lemon NEX lives. The settings can point a developer build somewhere else.
 constexpr const char* DefaultServerIp = "51.210.86.231";
 constexpr const char* DefaultNatIp = "159.173.142.58";
+// Our DNS names: one per game server (g<id>.nex...), and one for all of them.
+constexpr std::string_view NexDomain = "nex.lemon-emu.org";
 
 std::mutex g_mutex;
 std::optional<Session> g_session;
@@ -43,8 +45,17 @@ bool UnderNintendoNet(std::string_view host) {
            host[host.size() - domain.size() - 1] == '.';
 }
 
-std::string OrDefault(std::string value, const char* fallback) {
-    return value.empty() ? std::string{fallback} : value;
+// "g22306d00" for "g22306d00-lp1.s.n.srv.nintendo.net": the game server id, or empty.
+std::string_view GameServerId(std::string_view host) {
+    const size_t dash = host.find('-');
+    if (dash == std::string_view::npos || dash < 2 || host[0] != 'g') {
+        return {};
+    }
+    const std::string_view id = host.substr(0, dash);
+    const bool hex = std::all_of(id.begin() + 1, id.end(), [](char c) {
+        return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f');
+    });
+    return hex ? id : std::string_view{};
 }
 
 } // Anonymous namespace
@@ -79,19 +90,35 @@ std::optional<Session> GetSession() {
     return g_session;
 }
 
-std::optional<std::string> RedirectFor(std::string_view host_in) {
-    if (!IsEnabled()) {
-        return std::nullopt;
-    }
+std::vector<std::string> RedirectCandidates(std::string_view host_in,
+                                            std::string_view server_setting,
+                                            std::string_view nat_setting) {
     const std::string host = Lowercase(host_in);
     if (!UnderNintendoNet(host)) {
-        return std::nullopt;
+        return {};
     }
     // The game's NAT check needs a second responder on another address.
     if (host.starts_with("nncs2-")) {
-        return OrDefault(Settings::values.lemon_nex_nat_ip.GetValue(), DefaultNatIp);
+        return {std::string{nat_setting.empty() ? DefaultNatIp : nat_setting}};
     }
-    return OrDefault(Settings::values.lemon_nex_server_ip.GetValue(), DefaultServerIp);
+    if (!server_setting.empty()) {
+        return {std::string{server_setting}};
+    }
+    std::vector<std::string> out;
+    if (const std::string_view id = GameServerId(host); !id.empty()) {
+        out.push_back(std::string{id} + "." + std::string{NexDomain});
+    }
+    out.emplace_back(NexDomain);
+    out.emplace_back(DefaultServerIp);
+    return out;
+}
+
+std::vector<std::string> RedirectFor(std::string_view host) {
+    if (!IsEnabled()) {
+        return {};
+    }
+    return RedirectCandidates(host, Settings::values.lemon_nex_server_ip.GetValue(),
+                              Settings::values.lemon_nex_nat_ip.GetValue());
 }
 
 std::string ExpandNsdHost(std::string host) {

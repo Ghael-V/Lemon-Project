@@ -113,27 +113,38 @@ static bool IsBlockedHost(const std::string& host) {
 
 // Lemon NEX: our server answers for Nintendo's game servers. The answer keeps the host the game
 // asked for as its canonical name, and we remember which host each address stands for (TLS).
+// The candidates are tried in order (the game's own name, then our shared name, then the built-in
+// address): the first one that resolves answers.
 static std::variant<std::vector<Network::AddrInfo>, Network::GetAddrInfoError> ResolveForLemonNex(
-    const std::string& host, const std::string& address,
+    const std::string& host, const std::vector<std::string>& candidates,
     const std::optional<std::string>& service) {
-    auto result = Network::GetAddressInfo(address, service);
-    if (auto* list = std::get_if<std::vector<Network::AddrInfo>>(&result)) {
+    std::variant<std::vector<Network::AddrInfo>, Network::GetAddrInfoError> result =
+        Network::GetAddrInfoError::NONAME;
+    for (const std::string& candidate : candidates) {
+        result = Network::GetAddressInfo(candidate, service);
+        auto* list = std::get_if<std::vector<Network::AddrInfo>>(&result);
+        if (list == nullptr || list->empty()) {
+            continue;
+        }
         for (Network::AddrInfo& addrinfo : *list) {
             addrinfo.canon_name = host;
             Common::LemonNex::RememberRedirect(Network::IPv4AddressToString(addrinfo.addr.ip),
                                                host);
         }
-        LOG_INFO(Network, "Lemon NEX: '{}' answered by our server", host);
+        LOG_INFO(Network, "Lemon NEX: '{}' answered by our server ({})", host, candidate);
+        return result;
     }
+    LOG_WARNING(Network, "Lemon NEX: none of our servers resolved for '{}'", host);
     return result;
 }
 
-// Our server stands in for this host while Lemon NEX is on.
-static std::optional<std::string> GetOnlineRedirect(const std::string& host) {
-    if (Common::LemonNex::IsEnabled()) {
-        return Common::LemonNex::RedirectFor(host);
+// Our servers stand in for this host while Lemon NEX is on.
+static std::optional<std::vector<std::string>> GetOnlineRedirect(const std::string& host) {
+    auto candidates = Common::LemonNex::RedirectFor(host);
+    if (candidates.empty()) {
+        return std::nullopt;
     }
-    return std::nullopt;
+    return candidates;
 }
 
 // Resolves the lookup's host, or our server standing in for it. A redirected answer keeps the
