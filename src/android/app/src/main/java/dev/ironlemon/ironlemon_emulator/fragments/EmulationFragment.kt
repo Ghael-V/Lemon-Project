@@ -5,6 +5,7 @@ package dev.ironlemon.ironlemon_emulator.fragments
 
 import dev.ironlemon.ironlemon_emulator.online.OnlineSession
 import dev.ironlemon.ironlemon_emulator.features.aiconfig.AiConfigStore
+import dev.ironlemon.ironlemon_emulator.utils.DriverEnvironment
 import dev.ironlemon.ironlemon_emulator.utils.PerGameOverlay
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -235,6 +236,12 @@ class EmulationFragment : Fragment(), SurfaceHolder.Callback {
             NativeConfig.unloadPerGameConfig()
         } else {
             NativeConfig.reloadGlobalConfig()
+        }
+
+        // The driver's environment variables for this game. If the driver of this process already
+        // read other ones, Iron Lemon starts again in a new process straight into the game.
+        if (DriverEnvironment.prepareLaunch(requireActivity(), game)) {
+            return
         }
 
         // Install the selected driver asynchronously as the game starts

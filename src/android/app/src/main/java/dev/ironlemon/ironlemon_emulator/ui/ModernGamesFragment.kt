@@ -7,6 +7,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import dev.ironlemon.ironlemon_emulator.online.OnlineSession
 import dev.ironlemon.ironlemon_emulator.ui.modern.LocalFriendsPlaying
 import dev.ironlemon.ironlemon_emulator.ui.modern.showPerformancePresetDialog
+import dev.ironlemon.ironlemon_emulator.utils.DriverEnvironment
 import dev.ironlemon.ironlemon_emulator.utils.PerformancePresets
 import android.content.Intent
 import android.os.Bundle
@@ -194,9 +195,11 @@ class ModernGamesFragment : Fragment() {
                 globalOption = true
             ) { preset -> PerformancePresets.applyFor(game, preset) }
         },
-        onDriverSettings = {},
+        onDriverSettings = { game ->
+            navigateFromLibrary(HomeNavigationDirections.actionGlobalDriverEnvironmentFragment(game))
+        },
         onAddShortcut = ::requestPinShortcut,
-        hasDriverOption = false,
+        hasDriverOption = DriverEnvironment.isSupported(),
         canPinShortcut = ShortcutManagerCompat.isRequestPinShortcutSupported(requireContext())
     )
 

@@ -164,6 +164,19 @@
         android:id="@+id/action_global_perGamePropertiesFragment"
         app:destination="@id/perGamePropertiesFragment" />
     <fragment
+        android:id="@+id/driverEnvironmentFragment"
+        android:name="dev.ironlemon.ironlemon_emulator.fragments.DriverEnvironmentFragment"
+        android:label="DriverEnvironmentFragment" >
+        <argument
+            android:name="game"
+            app:argType="dev.ironlemon.ironlemon_emulator.model.Game"
+            app:nullable="true"
+            android:defaultValue="@null" />
+    </fragment>
+    <action
+        android:id="@+id/action_global_driverEnvironmentFragment"
+        app:destination="@id/driverEnvironmentFragment" />
+    <fragment
         android:id="@+id/gameInfoFragment"
         android:name="dev.ironlemon.ironlemon_emulator.fragments.GameInfoFragment"
         android:label="GameInfoFragment" >
