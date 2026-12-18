@@ -46,7 +46,8 @@
   </a>
 </p>
 
-> **New in 2.0: Lemon Online.** Mario Kart 8 Deluxe is online again, on Lemon's own servers: open the game, choose
+> **New in 2.1: Super Mario Maker 2 online.** Course World is back on Lemon's own servers: upload courses, play
+> everyone else's, the Endless Challenge and Super Worlds. Mario Kart 8 Deluxe is online too: open the game, choose
 > Online Play and race. Your Lemon Online friends show up in its Friends mode, and any game's local multiplayer still
 > reaches them anywhere through the Simulated Local Network. More on the
 > [Lemon Online page](https://lemon-emu.org/online.html).
@@ -162,6 +163,11 @@ Full release notes (including Nightly/Experimental prereleases) are on the
 As of v0.3, Nightly and Experimental have been merged into `main` and retired as separate channels — one
 consolidated build going forward instead of splitting fixes across three branches.
 
+- **v2.1.0** — **Super Mario Maker 2 online on Lemon's own servers**: Course World (upload, search and play
+  courses, likes, first clears, world records, Maker profiles, leaderboards), the Endless Challenge and Super Worlds.
+  Each supported game connects to its own game server. **Driver environment variables** for Turnip and PanVK,
+  global or per game, in the driver manager's Advanced menu; a game whose variables changed relaunches so the
+  driver reads them. One switch hides you from every leaderboard on lemon-emu.org.
 - **v2.0.0** — **Mario Kart 8 Deluxe online on Lemon's own servers** (Lemon NEX): worldwide races and the game's
   Friends mode with Lemon Online friends, nothing to set up once Lemon Online is on. The game sees the Lemon Online
   friends list, their player cards and the rooms they host; our servers are trusted by their key. One friends list
