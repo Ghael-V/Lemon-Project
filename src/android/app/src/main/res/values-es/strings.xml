@@ -1205,7 +1205,7 @@
     <string name="freedreno_error_empty_name">El nombre de la variable no puede estar vacío</string>
     <string name="freedreno_error_setting_variable">Fallo al establecer la variable</string>
     <string name="freedreno_info_title">Acerca de las variables del driver</string>
-    <string name="freedreno_info_description">Opciones para los drivers de GPU de Mesa: Turnip en Adreno y PanVK en Mali. Solo afectan a esos drivers, no al driver del sistema. Pulsa Guardar para conservarlas. Algunas solo se aplican al cerrar y volver a abrir Lemon. Documentación: https://docs.mesa3d.org/drivers/freedreno.html y https://docs.mesa3d.org/drivers/panfrost.html</string>
+    <string name="freedreno_info_description">Opciones para los drivers de GPU de Mesa: Turnip en Adreno y PanVK en Mali. Solo afectan a esos drivers, no al driver del sistema. Pulsa Guardar para conservarlas. El driver las lee al cargarse, así que si cambian después de haber jugado, Lemon se reinicia solo al abrir el siguiente juego. Documentación: https://docs.mesa3d.org/drivers/freedreno.html y https://docs.mesa3d.org/drivers/panfrost.html</string>
     <string name="freedreno_per_game_title">Variables de entorno del driver</string>
     <string name="freedreno_per_game_description">Variables de entorno del driver de GPU para este juego (Turnip, PanVK)</string>
     <string name="freedreno_per_game_saved">Variables del driver guardadas para este juego</string>
