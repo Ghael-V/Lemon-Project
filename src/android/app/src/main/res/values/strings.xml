@@ -1595,7 +1595,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
     <string name="online_cheats_blocked">No cheats in this room: yours are switched off while you are in it.</string>
     <string name="online_cheats_blocked_toast">Cheats are off: your online room does not allow them</string>
     <string name="online_enable_title">Turn on Lemon Online</string>
-    <string name="online_enable_body">Lemon Online needs no account. This device gets a friend code and a secret key worked out from an identifier that never leaves it. The service keeps only your friend code, a fingerprint of that key, the name of your console profile, a player number for online games, your latest Mario Kart 8 Deluxe VR for the public leaderboard on lemon-emu.org (you can hide yourself), what you send from Super Mario Maker 2 (your Maker profile, the courses you upload, your plays and ratings, which other players see) and, later on, your friends and the players you block. In online games, other players reach you through Lemon\'s servers and never see your IP address. Nothing is sent until you turn it on, and you can delete it all from this screen at any time.</string>
+    <string name="online_enable_body">Lemon Online needs no account. This device gets a friend code and a secret key worked out from an identifier that never leaves it. The service keeps only your friend code, a fingerprint of that key, the name of your console profile, a player number for online games, your latest Mario Kart 8 Deluxe VR, what you send from Super Mario Maker 2 (your Maker profile, the courses you upload, your plays and ratings, which other players see), with your VR, Maker name and courses also on the public leaderboards on lemon-emu.org (you can hide yourself), and, later on, your friends and the players you block. In online games, other players reach you through Lemon\'s servers and never see your IP address. Nothing is sent until you turn it on, and you can delete it all from this screen at any time.</string>
     <string name="online_enable_button">Turn on</string>
     <string name="online_enable_busy">Preparing your identity…</string>
     <string name="online_privacy_policy">Privacy policy</string>
@@ -1618,10 +1618,10 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
     <string name="online_appear_offline_hint">Your friends see you as offline.</string>
     <string name="online_hide_game">Hide what I play</string>
     <string name="online_hide_game_hint">Your friends see you online, but not the game.</string>
-    <string name="online_hide_ranking">Hide me from the MK8D leaderboard</string>
-    <string name="online_hide_ranking_hint">The public Mario Kart 8 Deluxe leaderboard on lemon-emu.org shows your name, your VR and the last day your game reported it (when you search for a worldwide race). Hidden, you are not listed and your VR is not kept.</string>
+    <string name="online_hide_ranking">Hide me from the leaderboards on lemon-emu.org</string>
+    <string name="online_hide_ranking_hint">The public leaderboards on lemon-emu.org show your name with your Mario Kart 8 Deluxe VR and the last day your game reported it (when you search for a worldwide race), and your Super Mario Maker 2 Maker name and courses with their likes. Hidden, you are not listed on any of them and your VR is not kept. Inside the games, other players still see you as usual.</string>
     <string name="online_delete_ranking">Delete my leaderboard data</string>
-    <string name="online_delete_ranking_confirm">This deletes your VR and the day it was reported from the Mario Kart 8 Deluxe leaderboard, and keeps you hidden from it. Your friends and your account stay.</string>
+    <string name="online_delete_ranking_confirm">This deletes your VR and the day it was reported from the Mario Kart 8 Deluxe leaderboard, and keeps you hidden from every leaderboard on lemon-emu.org. Your friends and your account stay.</string>
     <string name="online_ranking_deleted">Your leaderboard data is deleted</string>
     <string name="online_blocked">Blocked</string>
     <string name="online_blocked_from_lobby">Blocked from the lobby (their code is not shown)</string>
