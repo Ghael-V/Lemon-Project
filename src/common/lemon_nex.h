@@ -47,10 +47,19 @@ void SetSession(Session session);
 void ClearSession();
 std::optional<Session> GetSession();
 
-/// The address that answers for this host while Lemon NEX is on: the NAT check host (nncs2-*)
-/// goes to the NAT address, every other host under nintendo.net to the server address. Nothing
-/// for other hosts, or when the address it needs is not set.
-std::optional<std::string> RedirectFor(std::string_view host);
+/// Where to look up this host while Lemon NEX is on, best first: each entry is a name or an
+/// address, and the first one that resolves answers. Empty when Lemon NEX is off or the host is
+/// not one of Nintendo's.
+std::vector<std::string> RedirectFor(std::string_view host);
+
+/// RedirectFor without the on/off check, for given settings (empty = the default).
+/// - The NAT check host (nncs2-*) goes to the NAT address.
+/// - A server address set in the settings answers for every other host (developer builds).
+/// - Otherwise a game server host (g<id>-...) goes to g<id>.nex.lemon-emu.org, then to
+///   nex.lemon-emu.org, then to the built-in address. Each game can then move to another
+///   machine with a DNS record, without a client update.
+std::vector<std::string> RedirectCandidates(std::string_view host, std::string_view server_setting,
+                                            std::string_view nat_setting);
 
 /// Fills in the environment of an NSD host name: '%' becomes "lp1", the retail environment.
 std::string ExpandNsdHost(std::string host);

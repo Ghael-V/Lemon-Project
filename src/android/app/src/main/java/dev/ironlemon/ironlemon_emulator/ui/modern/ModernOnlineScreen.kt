@@ -822,7 +822,7 @@ private fun Section(title: String, content: @Composable ColumnScope.() -> Unit) 
 }
 
 /** Games whose own online mode is played on our Lemon NEX servers. */
-private val ONLINE_GAMES = listOf("Mario Kart 8 Deluxe")
+private val ONLINE_GAMES = listOf("Mario Kart 8 Deluxe", "Super Mario Maker 2")
 
 /** Starts one of the two parts of Lemon Online: its name in large type, and what it is for. */
 @Composable
