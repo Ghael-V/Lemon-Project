@@ -7,6 +7,7 @@
 
 #include <algorithm>
 #include <chrono>
+#include <cmath>
 #include <cstddef>
 #include <fstream>
 #include <iostream>
@@ -65,7 +66,7 @@ using VideoCommon::FileEnvironment;
 using VideoCommon::GenericEnvironment;
 using VideoCommon::GraphicsEnvironment;
 
-constexpr u32 CACHE_VERSION = 18;
+constexpr u32 CACHE_VERSION = 19;
 constexpr size_t VULKAN_CACHE_FLUSH_PIPELINES = 128;
 constexpr size_t VULKAN_CACHE_FLUSH_MIN_SECONDS = 30;
 constexpr std::array<char, 8> VULKAN_CACHE_MAGIC_NUMBER{'y', 'u', 'z', 'u', 'v', 'k', 'c', 'h'};
@@ -247,6 +248,10 @@ Shader::RuntimeInfo MakeRuntimeInfo(std::span<const Shader::IR::Program> program
         info.convert_depth_mode = gl_ndc;
         break;
     case Shader::Stage::Fragment: {
+        if (key.state.depth_range_scale != 0 && !info.previous_stage_stores[Shader::IR::Attribute::ViewportIndex] &&
+            (key.state.depth_enabled || program.info.loads[Shader::IR::Attribute::PositionZ])) {
+            info.depth_range = std::array{std::bit_cast<float>(key.state.depth_range_scale), std::bit_cast<float>(key.state.depth_range_offset)};
+        }
         info.alpha_test_func = MaxwellToCompareFunction(
             key.state.UnpackComparisonOp(key.state.alpha_test_func.Value()));
         info.alpha_test_reference = std::bit_cast<float>(key.state.alpha_test_ref);
@@ -578,6 +583,38 @@ GraphicsPipeline* PipelineCache::CurrentGraphicsPipeline() {
         return nullptr;
     }
     graphics_key.state.Refresh(*maxwell3d, dynamic_features);
+    graphics_key.state.depth_range_scale = 0;
+    graphics_key.state.depth_range_offset = 0;
+    const auto& regs = maxwell3d->regs;
+    const auto polygon_offset = regs.polygon_offset_point_enable || regs.polygon_offset_line_enable || regs.polygon_offset_fill_enable;
+    const auto can_scale_depth_bias = [&] {
+        if (!polygon_offset || regs.depth_bias == 0.0f || device.IsExtDepthBiasControlSupported()) {
+            return true;
+        }
+        // Floating-point format-dependent bias changes with the primitive's depth exponent.
+        const auto format = MaxwellToVK::SurfaceFormat(
+            device, FormatType::Optimal, false,
+            VideoCore::Surface::PixelFormatFromDepthFormat(regs.zeta.format)).format;
+        return format == VK_FORMAT_D16_UNORM || format == VK_FORMAT_D16_UNORM_S8_UINT ||
+               format == VK_FORMAT_X8_D24_UNORM_PACK32 || format == VK_FORMAT_D24_UNORM_S8_UINT;
+    };
+    if (!device.IsExtDepthRangeUnrestrictedSupported() && regs.viewport_scale_offset_enabled &&
+        regs.anti_alias_samples_mode == Tegra::Texture::MsaaMode::Msaa1x1 && !graphics_key.state.early_z &&
+        can_scale_depth_bias()) {
+        const auto& viewport = regs.viewport_transform[0];
+        const float min_depth = viewport.translate_z - viewport.scale_z * graphics_key.state.ndc_minus_one_to_one.Value();
+        const float max_depth = viewport.translate_z + viewport.scale_z;
+        const float clamped_min = std::clamp(min_depth, 0.0f, 1.0f);
+        const float clamped_max = std::clamp(max_depth, 0.0f, 1.0f);
+        if ((min_depth != clamped_min || max_depth != clamped_max) && clamped_min != clamped_max) {
+            const float scale = (max_depth - min_depth) / (clamped_max - clamped_min);
+            const float offset = min_depth - scale * clamped_min;
+            if (std::isfinite(scale) && std::isfinite(offset)) {
+                graphics_key.state.depth_range_scale = std::bit_cast<u32>(scale);
+                graphics_key.state.depth_range_offset = std::bit_cast<u32>(offset);
+            }
+        }
+    }
 
     if (current_pipeline) {
         GraphicsPipeline* const next{current_pipeline->Next(graphics_key)};
@@ -884,6 +921,7 @@ std::unique_ptr<GraphicsPipeline> PipelineCache::CreateGraphicsPipeline(
     std::array<const Shader::Info*, Maxwell::MaxShaderStage> infos{};
     std::array<vk::ShaderModule, Maxwell::MaxShaderStage> modules;
     Shader::Info fragment_info;
+    float depth_range_scale{1.0f};
 
     const Shader::IR::Program* previous_stage{};
     Shader::Backend::Bindings binding;
@@ -905,6 +943,9 @@ std::unique_ptr<GraphicsPipeline> PipelineCache::CreateGraphicsPipeline(
             program.stage = Shader::Stage::Fragment;
             const auto runtime_info{
                 MakeRuntimeInfo(programs, key, program, previous_stage, device)};
+            if (runtime_info.depth_range) {
+                depth_range_scale = (*runtime_info.depth_range)[0];
+            }
             std::vector<u8> variant_key{
                 FragmentTranslationCache::MakeVariantKey(runtime_info, binding)};
             auto [slot, slot_lock] = fragment_translations.Acquire(key.unique_hashes[index]);
@@ -934,6 +975,9 @@ std::unique_ptr<GraphicsPipeline> PipelineCache::CreateGraphicsPipeline(
             infos[stage_index] = &fragment_info;
         } else {
             const auto runtime_info{MakeRuntimeInfo(programs, key, program, previous_stage, device)};
+            if (runtime_info.depth_range) {
+                depth_range_scale = (*runtime_info.depth_range)[0];
+            }
             ConvertLegacyToGeneric(program, runtime_info);
             code = EmitSPIRV(profile, runtime_info, program, binding);
         }
@@ -941,7 +985,7 @@ std::unique_ptr<GraphicsPipeline> PipelineCache::CreateGraphicsPipeline(
         modules[stage_index] = BuildShader(device, code);
 
         // Text log + .spv dump. Text log is gated by gpu_log_level != Off; .spv dump
-        // is independent and gated only by gpu_log_shader_dumps.
+        // is independent and gated only by gpu_log_shader_dumps
         const bool should_log = GPU::Logging::IsActive();
         const bool should_dump = Settings::values.gpu_log_shader_dumps.GetValue();
         if (should_log || should_dump) {
@@ -968,7 +1012,7 @@ std::unique_ptr<GraphicsPipeline> PipelineCache::CreateGraphicsPipeline(
     return std::make_unique<GraphicsPipeline>(
         scheduler, buffer_cache, texture_cache, vulkan_pipeline_cache, &shader_notify, device,
         descriptor_pool, guest_descriptor_queue, descriptor_buffer_ring, thread_worker, statistics,
-        render_pass_cache, key, std::move(modules), infos);
+        render_pass_cache, key, std::move(modules), infos, depth_range_scale);
 
 } catch (const Shader::Exception& exception) {
     auto hash = key.Hash();

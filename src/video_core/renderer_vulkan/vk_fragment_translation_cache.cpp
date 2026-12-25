@@ -213,6 +213,8 @@ std::vector<u8> FragmentTranslationCache::MakeVariantKey(const Shader::RuntimeIn
     }
     Append(bytes, info.convert_depth_mode);
     Append(bytes, info.force_early_z);
+    Append(bytes, info.depth_range.has_value());
+    Append(bytes, info.depth_range.value_or(std::array<float, 2>{}));
     Append(bytes, info.tess_primitive);
     Append(bytes, info.tess_spacing);
     Append(bytes, info.tess_clockwise);
