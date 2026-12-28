@@ -46,7 +46,11 @@
   </a>
 </p>
 
-> **New in 2.1: Super Mario Maker 2 online.** Course World is back on Lemon's own servers: upload courses, play
+> **New in 2.2: Super Mario Galaxy 1 and 2.** The first one no longer freezes on its title screen in some launches, and
+> the second runs much faster. Nintendo Switch Sports draws its graphics properly, and error messages and player
+> selection no longer depend on the firmware's own screens.
+>
+> **Super Mario Maker 2 online.** Course World is back on Lemon's own servers: upload courses, play
 > everyone else's, the Endless Challenge and Super Worlds. Mario Kart 8 Deluxe is online too: open the game, choose
 > Online Play and race. Your Lemon Online friends show up in its Friends mode, and any game's local multiplayer still
 > reaches them anywhere through the Simulated Local Network. More on the
@@ -163,6 +167,14 @@ Full release notes (including Nightly/Experimental prereleases) are on the
 As of v0.3, Nightly and Experimental have been merged into `main` and retired as separate channels — one
 consolidated build going forward instead of splitting fixes across three branches.
 
+- **v2.2.0** — **Super Mario Galaxy no longer freezes on its title screen**: a game waiting again right after a GPU
+  wait ended could go on without waiting and overwrite commands not yet read. **Super Mario Galaxy 2 at full speed**
+  (30 to 60 fps on an Adreno 830): image copies that count elements were taken as bytes. Nintendo Switch Sports
+  graphics and the blur of Link's Awakening and Echoes of Wisdom on drivers without unrestricted depth (Eden).
+  Occlusion results reach the game before their fence. Error and player select screens are Lemon's own by default
+  (firmware 23.5 broke them), the keyboard starts with the game's text, Opus memory for Miasma Breaker (Eden), and
+  native crashes leave their call stack in the log. Lemon-Ade 0.0.12 bundled. Simplified Chinese by JugarM. Bans
+  from Lemon Online are shown with their reason.
 - **v2.1.0** — **Super Mario Maker 2 online on Lemon's own servers**: Course World (upload, search and play
   courses, likes, first clears, world records, Maker profiles, leaderboards), the Endless Challenge and Super Worlds.
   Each supported game connects to its own game server. **Driver environment variables** for Turnip and PanVK,
