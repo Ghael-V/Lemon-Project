@@ -76,18 +76,26 @@ data class OnlineInvite(
     val titleId: String = ""
 )
 
+/**
+ * This account is banned from Lemon Online: [reason] is a code ("cheating", "rules"), [since] is in
+ * Unix seconds, [message] is the service's English text and [infoUrl] is where to ask about it.
+ */
+data class OnlineBan(val reason: String, val since: Long, val message: String, val infoUrl: String)
+
 /** Lemon NEX account: [expiresAt] in Unix seconds. */
 class NexToken(val pid: Long, val token: String, val expiresAt: Long)
 
 /**
  * An error the service answered with ({"error":{"code":...}}), or "network" when it couldn't be reached.
  * [roomId] is the room the error is about when the service names one (409 too_many_public_rooms: our own).
+ * [ban] comes with 403 banned.
  */
 class OnlineException(
     val code: String,
     val httpStatus: Int,
     val retryAfterSeconds: Int? = null,
-    val roomId: String? = null
+    val roomId: String? = null,
+    val ban: OnlineBan? = null
 ) :
     IOException("Lemon Online: $code ($httpStatus)")
 
@@ -123,7 +131,10 @@ class OnlineApi(private val baseUrl: String, private val auth: OnlineIdentity.Id
         return NexToken(json.getLong("pid"), json.getString("token"), json.getLong("expires_at"))
     }
 
-    /** The privacy switches as the service has them: appear_offline and hide_game. */
+    /**
+     * The privacy switches as the service has them (appear_offline, hide_game), and the "ban" object
+     * when this account is banned: the service still answers this call then.
+     */
     fun getMe(): JSONObject = send("GET", "/me", null)
 
     fun setPrivacy(appearOffline: Boolean? = null, hideGame: Boolean? = null, hideRanking: Boolean? = null) {
@@ -312,7 +323,8 @@ class OnlineApi(private val baseUrl: String, private val auth: OnlineIdentity.Id
                     code,
                     it.code,
                     it.header("Retry-After")?.toIntOrNull(),
-                    error?.optString("room_id")?.ifEmpty { null }
+                    error?.optString("room_id")?.ifEmpty { null },
+                    error?.optJSONObject("ban")?.toBan()
                 )
             }
             return if (text.isBlank()) JSONObject() else JSONObject(text)
@@ -333,6 +345,14 @@ class OnlineApi(private val baseUrl: String, private val auth: OnlineIdentity.Id
 
     companion object {
         private const val CLIENT = "ironlemon"
+
+        /** The ban object of GET /me and of every 403 banned. */
+        fun JSONObject.toBan() = OnlineBan(
+            reason = optString("reason"),
+            since = optLong("since"),
+            message = optString("message"),
+            infoUrl = optString("info_url")
+        )
 
         /** The invite object of GET /invites and of the presence socket's "invite" event. */
         fun JSONObject.toInvite() = OnlineInvite(

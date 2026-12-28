@@ -3,6 +3,7 @@
 
 package dev.ironlemon.ironlemon_emulator.fragments
 
+import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -61,6 +62,7 @@ internal fun Fragment.onlineView(inGame: Boolean = false, onBack: () -> Unit): C
                     Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.online_privacy_policy_url)))
                 )
             },
+            onBanInfo = { openBanInfo(it) },
             onAddFriend = { OnlineSession.addFriend(it) },
             onAnswerRequest = { code, accept -> OnlineSession.answerFriendRequest(code, accept) },
             onRemoveFriend = { OnlineSession.removeFriend(it) },
@@ -89,6 +91,7 @@ internal fun Fragment.onlineView(inGame: Boolean = false, onBack: () -> Unit): C
             val connection by OnlineRoom.state.collectAsState()
             val members by OnlineRoom.members.collectAsState()
             val enabled by OnlineSession.enabled.collectAsState()
+            val ban by OnlineSession.ban.collectAsState()
             val friends by OnlineSession.friends.collectAsState()
             val privacy by OnlineSession.privacy.collectAsState()
             val invites by OnlineSession.invites.collectAsState()
@@ -105,6 +108,7 @@ internal fun Fragment.onlineView(inGame: Boolean = false, onBack: () -> Unit): C
                     nickname = nicknameUpdate.let { OnlineSession.nickname },
                     server = OnlineSession.serverUrl,
                     enabled = enabled,
+                    ban = ban,
                     friendCode = OnlineSession.friendCode,
                     friends = friends,
                     privacy = privacy,
@@ -140,6 +144,17 @@ private fun Fragment.acceptInvite(invite: OnlineInvite, inGame: Boolean) {
         if (isAdded) {
             findNavController().navigate(HomeNavigationDirections.actionGlobalEmulationActivity(game, true))
         }
+    }
+}
+
+/** Opens the page the service gives for questions about a ban (the Discord); web pages only. */
+private fun Fragment.openBanInfo(url: String) {
+    val uri = Uri.parse(url)
+    if (uri.scheme != "https") return
+    try {
+        startActivity(Intent(Intent.ACTION_VIEW, uri))
+    } catch (e: ActivityNotFoundException) {
+        Toast.makeText(requireContext(), url, Toast.LENGTH_LONG).show()
     }
 }
 
