@@ -1,68 +1,72 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: Copyright 2026 Lemon-Project -->
+
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
 
-    <string name="notice_notification_channel_name">错误与注意事项</string>
+    <!-- General application strings -->
+    <string name="app_disclaimer">本软件用于运行 Nintendo Switch 游戏机上的游戏。本软件不包含任何游戏或密钥。&lt;br /&gt;&lt;br /&gt;开始之前，请在设备存储中找到你的 <![CDATA[<b> prod.keys </b>]]> 文件。</string>
+    <string name="notice_notification_channel_name">通知与错误</string>
     <string name="notice_notification_channel_description">当发生错误时显示通知。</string>
     <string name="notification_permission_not_granted">未授予通知权限！</string>
-    <string name="app_notification_channel_description">Lemon模拟器通知</string>
-    <string name="app_notification_running">Lemon正在运行</string>
+    <string name="app_notification_channel_description">Lemon Switch 模拟器通知</string>
+    <string name="app_notification_running">Lemon 正在运行</string>
     <string name="seconds">秒</string>
 
     <!-- Spinbox strings -->
     <string name="increment">增加</string>
     <string name="decrement">减少</string>
-    <string name="value_too_low">此值至少应为  %1$d</string>
-    <string name="value_too_high">此值至多应为  %1$d</string>
+    <string name="value_too_low">此值至少为 %1$d</string>
+    <string name="value_too_high">此值最多为 %1$d</string>
     <string name="invalid_value">无效的值</string>
-
-    <string name="using_per_game_config">使用各别游戏配置</string>
+    <string name="using_per_game_config">使用游戏专属设置</string>
 
     <!-- Input Overlay -->
     <string name="show_input_overlay">显示输入叠加层</string>
     <string name="show_input_overlay_description">在游戏模拟期间显示触控叠加层</string>
-    <string name="overlay_snap_to_grid">对齐到网格</string>
-    <string name="overlay_snap_to_grid_description">在编辑时将叠加层控件对齐到网格</string>
-    <string name="overlay_grid_size">网格尺寸</string>
-    <string name="overlay_grid_size_description">网格单元像素单位尺寸</string>
+    <string name="overlay_snap_to_grid">对齐网格</string>
+    <string name="overlay_snap_to_grid_description">在编辑时将屏幕虚拟按键对齐到网格</string>
+    <string name="overlay_grid_size">网格大小</string>
+    <string name="overlay_grid_size_description">网格单元的像素大小</string>
     <string name="input_overlay_behavior">行为</string>
     <string name="overlay_auto_hide">触控叠加层自动隐藏</string>
     <string name="overlay_auto_hide_description">在指定时间内未进行任何操作后，自动隐藏触控叠加层。</string>
     <string name="enable_input_overlay_auto_hide">启用触控叠加层自动隐藏</string>
-    <string name="hide_overlay_on_controller_input">当使用控制器控制输入时隐藏触控叠加层</string>
-    <string name="hide_overlay_on_controller_input_description">在使用实体控制器时自动隐藏触控叠加层，而当控制器断开连接时，触控叠加层则会重新显现。</string>
-    <string name="invert_confirm_back_controller_buttons">切换“确认/返回”控制器按钮功能</string>
+    <string name="hide_overlay_on_controller_input">手柄输入时隐藏叠加层</string>
+    <string name="hide_overlay_on_controller_input_description">使用实体手柄时自动隐藏触控叠加层。手柄断开连接后，叠加层会重新显示。</string>
+    <string name="button_layout">按键布局</string>
+    <string name="button_layout_description">在游戏中，任天堂会交换实体手柄的 A↔B 和 X↔Y，让每个按键对应 Switch 手柄上相同位置的按键。</string>
+    <string name="button_layout_standard">按标识</string>
+    <string name="button_layout_nintendo">任天堂</string>
+    <string name="invert_confirm_back_controller_buttons">反转“确认/返回”手柄按键</string>
     <string name="invert_confirm_back_controller_buttons_description">在与本应用的界面交互时，交换 Android 的“确认”与“返回”按钮的处理方式，以匹配 Switch 和 Xbox 的风格。</string>
-
     <string name="input_overlay_options">输入叠加层</string>
-    <string name="input_overlay_options_description">配置屏上控件</string>
+    <string name="input_overlay_options_description">配置屏幕虚拟按键</string>
     <string name="edit_overlay_layout">编辑触控叠加层布局</string>
-    <string name="edit_overlay_layout_description">调整屏上控件的的位置和大小</string>
-
+    <string name="edit_overlay_layout_description">调整屏幕虚拟按键的位置和大小</string>
 
     <!-- Stats Overlay settings -->
-    <string name="process_ram">进程内存占用: %1$d MB</string>
+    <string name="process_ram">进程内存占用：%1$d MB</string>
     <string name="shaders_prefix">正在编译</string>
-    <string name="shaders_suffix">着色器</string>
-    <string name="charging">(充电中)</string>
-
-    <string name="system_info_label">系统:</string>
-    <string name="show_stats_overlay">显示性能统计悬浮窗</string>
+    <string name="shaders_suffix">个着色器</string>
+    <string name="charging">（充电中）</string>
+    <string name="system_info_label">系统：</string>
+    <string name="show_stats_overlay">显示性能统计叠加层</string>
     <string name="stats_overlay_customization">自定义</string>
     <string name="stats_overlay_items">显示项</string>
-    <string name="stats_overlay_options">悬浮窗</string>
+    <string name="stats_overlay_options">性能统计叠加层</string>
     <string name="enable_stats_overlay_">启用性能统计叠加层</string>
     <string name="stats_overlay_options_description">配置性能统计叠加层中显示的信息</string>
     <string name="show_fps">显示帧率</string>
     <string name="show_fps_description">显示当前帧率</string>
-    <string name="show_frametime">显示 Frametime</string>
-    <string name="show_app_ram_usage">显示应用内存使用情况</string>
-    <string name="show_app_ram_usage_description">显示模拟器内存用量</string>
-    <string name="show_system_ram_usage">显示系统内存使用情况</string>
-    <string name="show_system_ram_usage_description">显示系统内存用量</string>
+    <string name="show_frametime">显示帧时间</string>
+    <string name="show_app_ram_usage">显示应用内存占用</string>
+    <string name="show_app_ram_usage_description">显示模拟器的内存占用</string>
+    <string name="show_system_ram_usage">显示系统内存占用</string>
+    <string name="show_system_ram_usage_description">显示系统的内存占用</string>
     <string name="show_bat_temperature">显示电池温度</string>
     <string name="bat_temperature_unit">电池温度单位</string>
     <string name="show_power_info">显示电池信息</string>
-    <string name="show_power_info_description">显示当前功耗和电池剩余容量</string>
+    <string name="show_power_info_description">显示当前功耗和电池剩余电量</string>
     <string name="show_shaders_building">显示着色器编译信息</string>
     <string name="show_shaders_building_description">显示当前正在编译的着色器数量</string>
     <string name="pipeline_worker_cores">管线工作线程</string>
@@ -80,31 +84,29 @@
 
     <!-- Device Overlay settings -->
     <string name="show_soc_overlay">显示设备信息叠加层</string>
-    <string name="enable_soc_overlay">启用设备叠加层</string>
-    <string name="soc_overlay_options">设备叠加层</string>
-    <string name="soc_overlay_options_description">配置设备叠加层中显示的信息</string>
-
+    <string name="enable_soc_overlay">启用设备信息叠加层</string>
+    <string name="soc_overlay_options">设备信息叠加层</string>
+    <string name="soc_overlay_options_description">配置设备信息叠加层中显示的信息</string>
     <string name="show_build_id">显示构建 ID</string>
     <string name="show_driver_version">显示驱动版本</string>
     <string name="show_device_model">显示设备型号</string>
-    <string name="show_gpu_model">显示GPU型号</string>
-    <string name="show_soc_model">显示SoC型号</string>
+    <string name="show_gpu_model">显示 GPU 型号</string>
+    <string name="show_soc_model">显示 SoC 型号</string>
     <string name="show_fw_version">显示固件版本</string>
 
     <!-- Eden\'s Veil -->
-    <string name="buffer_reorder_disable">禁用缓冲重排序</string>
-    <string name="buffer_reorder_disable_description">勾选时，禁用映射内存上传的重排序功能，允许将上传与特定绘制关联。在某些情况下可能会降低性能。</string>
-
+    <string name="buffer_reorder_disable">禁用缓冲区重排序</string>
+    <string name="buffer_reorder_disable_description">勾选时，将禁用映射内存上传的重排序；重排序可将上传与特定绘制关联起来。在某些情况下可能会降低性能。</string>
     <string name="use_sync_core">同步核心速度</string>
     <string name="use_sync_core_description">将核心时钟周期速度与最大速度百分比同步，从而在不改变游戏实际速度的情况下提升性能。</string>
-    <string name="cpuopt_unsafe_host_mmu">启用主机 MMU 模拟</string>
-    <string name="cpuopt_unsafe_host_mmu_description">此优化可加速来宾程序的内存访问。启用后，来宾内存读取/写入将直接在内存中执行并利用主机的 MMU。禁用此功能将强制所有内存访问使用软件 MMU 模拟。</string>
+    <string name="cpuopt_unsafe_host_mmu">启用宿主机 MMU 模拟</string>
+    <string name="cpuopt_unsafe_host_mmu_description">此优化可加速来宾程序的内存访问。启用后，来宾内存读取/写入将直接在内存中执行并利用宿主机的 MMU。禁用此功能将强制所有内存访问使用软件 MMU 模拟。</string>
     <string name="debug_knobs">调试开关</string>
     <string name="debug_knobs_description">仅用于开发用途。</string>
     <string name="debug_knobs_hint">0 到 65535</string>
 
     <!-- NVDEC Emulation -->
-    <string name="nvdec_emulation">NVDEC模拟</string>
+    <string name="nvdec_emulation">NVDEC 模拟</string>
     <string name="nvdec_emulation_description">如果在过场动画中出现崩溃就切换为 CPU。</string>
     <string name="nvdec_emulation_none">禁用</string>
 
@@ -120,7 +122,7 @@
     <string name="multiplayer_join_room">加入</string>
     <string name="multiplayer_public_room">浏览公开房间</string>
     <string name="multiplayer_username">用户名</string>
-    <string name="multiplayer_ip_address">IP地址</string>
+    <string name="multiplayer_ip_address">IP 地址</string>
     <string name="multiplayer_ip_port">端口</string>
     <string name="multiplayer_create_room_success">房间创建成功</string>
     <string name="multiplayer_join_room_success">成功加入房间</string>
@@ -128,26 +130,26 @@
     <string name="multiplayer_network_error">网络错误</string>
     <string name="multiplayer_lost_connection">连接丢失</string>
     <string name="multiplayer_name_collision">用户名已被占用</string>
-    <string name="multiplayer_mac_collision">MAC地址冲突</string>
-    <string name="multiplayer_console_id_collision">主机ID冲突</string>
+    <string name="multiplayer_mac_collision">MAC 地址冲突</string>
+    <string name="multiplayer_console_id_collision">主机 ID 冲突</string>
     <string name="multiplayer_wrong_version">版本不匹配</string>
     <string name="multiplayer_wrong_password">密码错误</string>
     <string name="multiplayer_could_not_connect">无法连接</string>
     <string name="multiplayer_room_is_full">房间已满</string>
-    <string name="multiplayer_host_banned">您已被禁止加入此房间</string>
+    <string name="multiplayer_host_banned">你已被此房间封禁</string>
     <string name="multiplayer_permission_denied">权限不足</string>
     <string name="multiplayer_no_such_user">用户不存在</string>
     <string name="multiplayer_already_in_room">已在房间中</string>
-    <string name="multiplayer_create_room_error">房间创建异常</string>
-    <string name="multiplayer_host_kicked">主机已踢出</string>
+    <string name="multiplayer_create_room_error">创建房间失败</string>
+    <string name="multiplayer_host_kicked">已被房主踢出</string>
     <string name="multiplayer_unknown_error">未知错误</string>
     <string name="multiplayer_room_uninitialized">房间未初始化</string>
     <string name="multiplayer_room_idle">房间空闲</string>
     <string name="multiplayer_room_joining">正在加入房间</string>
     <string name="multiplayer_room_joined">已加入房间</string>
     <string name="multiplayer_room_moderator">房间管理员</string>
-    <string name="multiplayer_member_join">%1$s 加入</string>
-    <string name="multiplayer_member_leave">%1$s 离开</string>
+    <string name="multiplayer_member_join">%1$s 已加入</string>
+    <string name="multiplayer_member_leave">%1$s 已离开</string>
     <string name="multiplayer_member_kicked">%1$s 被踢出</string>
     <string name="multiplayer_member_banned">%1$s 被封禁</string>
     <string name="multiplayer_address_unbanned">地址已解封</string>
@@ -163,7 +165,7 @@
     <string name="clear">清除</string>
     <string name="type_message">输入消息…</string>
     <string name="send_message">发送消息</string>
-    <string name="multiplayer_moderation">管理</string>
+    <string name="multiplayer_moderation">审核</string>
     <string name="multiplayer_moderation_title">封禁列表</string>
     <string name="multiplayer_no_bans">没有封禁的用户</string>
     <string name="multiplayer_unban_title">解封用户</string>
@@ -176,92 +178,135 @@
     <string name="multiplayer_player_count">：%1$d/%2$d</string>
     <string name="multiplayer_game">游戏</string>
     <string name="multiplayer_no_game_info">任意游戏</string>
-    <string name="multiplayer_password_protected">密码保护房间</string>
+    <string name="multiplayer_password_protected">有密码保护的房间</string>
     <string name="multiplayer_hide_full_rooms">隐藏满员房间</string>
     <string name="multiplayer_hide_empty_rooms">隐藏空房间</string>
     <string name="multiplayer_tap_refresh_to_check_again">点击刷新重试</string>
-    <string name="multiplayer_search_public_lobbies">搜索游戏大厅…</string>
+    <string name="multiplayer_search_public_lobbies">搜索大厅…</string>
     <string name="multiplayer_preferred_game_name">首选游戏</string>
-    <string name="multiplayer_lobby_type">游戏大厅类型</string>
-    <string name="multiplayer_room_name_error">长度需为3-20个字符</string>
-    <string name="multiplayer_required">需要</string>
-    <string name="multiplayer_token_required">需要Web令牌，请前往高级设置 -> 系统 -> 网络</string>
-    <string name="multiplayer_ip_error">IP格式无效</string>
-    <string name="multiplayer_username_error">必须为4至20个字符，且仅包含字母、数字、点号、连字符、下划线和空格</string>
-    <string name="multiplayer_nickname_invalid">用户名无效，请在系统→网络中检查设置</string>
-    <string name="multiplayer_token_error">必须为48个字符，且仅包含小写字母a-z</string>
-    <string name="multiplayer_port_error">端口需为1-65535</string>
+    <string name="multiplayer_lobby_type">大厅类型</string>
+    <string name="multiplayer_room_name_error">长度需在 3–20 个字符之间</string>
+    <string name="multiplayer_required">此项为必填项</string>
+    <string name="multiplayer_token_required">需要 Web 令牌，请前往“高级设置 > 系统 > 网络”</string>
+    <string name="multiplayer_ip_error">IP 格式无效</string>
+    <string name="multiplayer_username_error">必须为 4–20 个字符，且仅包含字母、数字、点号、连字符、下划线和空格</string>
+    <string name="multiplayer_nickname_invalid">用户名无效，请确保已在“系统 > 网络”中正确设置</string>
+    <string name="multiplayer_token_error">必须为 48 个字符，且仅包含小写字母 a-z</string>
+    <string name="multiplayer_port_error">端口需在 1–65535 之间</string>
     <string name="cancel">取消</string>
     <string name="ok">确定</string>
     <string name="refresh">刷新</string>
     <string name="room_list">房间列表</string>
     <string name="multiplayer_public_visibility">公开</string>
-    <string name="multiplayer_unlisted_visibility">未列出</string>
+    <string name="multiplayer_unlisted_visibility">不公开</string>
 
     <!-- Setup strings -->
     <string name="welcome">欢迎！</string>
     <string name="welcome_description">了解如何设置 &lt;b>Lemon&lt;/b> 并进行模拟。</string>
     <string name="get_started">开始</string>
-    <string name="keys">密钥文件</string>
-    <string name="keys_description">使用下方的按钮来选择你的 &lt;b>prod.keys&lt;/b> 文件。</string>
+    <string name="keys">密钥</string>
+    <string name="keys_description">选择你的 &lt;b>prod.keys&lt;/b> 文件</string>
     <string name="firmware">固件</string>
-    <string name="firmware_description">请使用下面的按钮选择您的 <b>firmware.zip</b> 文件。</string>
+    <string name="firmware_description">选择你的 &lt;b>firmware.zip&lt;/b> 文件</string>
     <string name="games">游戏</string>
-    <string name="games_description">使用下方的按钮选择你的&lt;b>游戏&lt;/b>文件夹。</string>
+    <string name="games_description">选择你的&lt;b>游戏&lt;/b>文件夹</string>
     <string name="done">完成</string>
-    <string name="done_description">你完成了全部设置。\n玩的开心！</string>
+    <string name="done_description">你已完成全部设置。\n玩得开心！</string>
     <string name="next">下一步</string>
     <string name="back">上一步</string>
     <string name="add_games">添加游戏</string>
     <string name="step_complete">完成！</string>
 
     <!-- Home strings -->
-
     <string name="alphabetical">字母顺序</string>
     <string name="view_list">列表</string>
     <string name="view_grid">网格</string>
     <string name="view_grid_compact">紧凑网格</string>
     <string name="view_carousel">轮播</string>
-    <string name="game_image_desc">为 %1$s 截图</string>
+    <string name="game_image_desc">%1$s 的截图</string>
     <string name="folder">文件夹</string>
     <string name="dont_show_again">不再显示</string>
-    <string name="add_directory_success">游戏目录新增成功</string>
+    <string name="support_prompt_title">喜欢 Lemon 吗？</string>
+    <string name="support_prompt_description">Lemon 是一个小型独立项目。如果你喜欢它，可以通过 Ko-fi 或请我喝杯咖啡来帮助项目继续运营，也可以加入 Discord 社区分享反馈、获取帮助。谢谢！</string>
+    <string name="not_now">暂不</string>
+    <string name="add_directory_success">已添加新游戏文件夹</string>
     <string name="enable_update_checks">检查更新</string>
-    <string name="enable_update_checks_description">启动时检查更新,并选择是否要下载并安装新的更新。</string>
+    <string name="enable_update_checks_description">启动时检查更新，并可选择下载并安装新版本。</string>
     <string name="update_available">有可用更新</string>
-    <string name="update_available_description">有一个新版本可用: %1$s\n\n您要下载它吗\?</string>
+    <string name="update_available_description">有可用新版本：%1$s\n\n要下载吗？</string>
     <string name="downloading_update">正在下载更新</string>
     <string name="update_download_failed">下载更新失败</string>
     <string name="update_installed_successfully">已成功安装更新</string>
-    <string name="update_install_failed">安装更新失败: %1$s</string>
+    <string name="update_install_failed">安装更新失败：%1$s</string>
     <string name="home_search">搜索</string>
     <string name="home_settings">设置</string>
     <string name="empty_gamelist">找不到游戏，或者尚未选择游戏文件夹。</string>
+    <string name="lemon_library">游戏库</string>
+    <string name="lemon_view_details">查看详情</string>
+    <string name="lemon_all_games">全部游戏</string>
+    <string name="lemon_game_folders">游戏文件夹</string>
+    <string name="lemon_manage_data">管理数据</string>
+    <string name="lemon_more_options">更多选项</string>
+    <string name="lemon_stat_games">游戏</string>
+    <string name="lemon_stat_playtime">总游玩时间</string>
+    <string name="lemon_stat_sessions">游玩次数</string>
+    <string name="lemon_perf_title">性能概况</string>
+    <string name="lemon_perf_resolution">分辨率</string>
+    <string name="lemon_perf_speed">速度限制</string>
+    <string name="lemon_perf_driver">GPU 驱动</string>
+    <string name="lemon_speed_unlimited">不限</string>
+    <string name="lemon_about_credits_title">致谢</string>
+    <string name="lemon_about_credits_body">建立在开源模拟社区的成果之上——从 yuzu 到此后出现的每一个项目。感谢大家。</string>
+    <string name="lemon_tab_data">数据与存档</string>
+    <string name="lemon_search_settings">搜索设置</string>
+    <string name="settings_search_no_results">没有找到匹配的设置</string>
+    <string name="lemon_welcome_title">欢迎使用 Lemon</string>
+    <string name="lemon_welcome_subtitle">在 Android 上畅玩 Switch，专为 Adreno 调校</string>
+    <string name="lemon_welcome_feature_driver">内置 Lemon-Ade GPU 驱动</string>
+    <string name="lemon_welcome_feature_lite">为性能较弱的 GPU 提供更轻量的设置</string>
+    <string name="lemon_welcome_feature_migrate">从 Eden 或 Citron 迁移你的存档</string>
+    <string name="lemon_welcome_feature_savestate">在任何游戏中即时存档</string>
+    <string name="lemon_welcome_start">开始</string>
+    <string name="lemon_ui_modern_title">全新界面</string>
+    <string name="lemon_ui_modern_description">重新设计的 Lemon 界面。关闭即可回到经典界面；返回游戏库时生效。</string>
     <string name="manage_game_folders">管理游戏文件夹</string>
-    <string name="select_games_folder_description">允许 Lemon 更新游戏列表</string>
+    <string name="select_games_folder_description">允许 Lemon 填充游戏列表</string>
     <string name="add_games_warning">跳过选择游戏文件夹？</string>
     <string name="add_games_warning_description">如果未选择游戏文件夹，游戏将不会显示在游戏列表中。</string>
     <string name="add_games_warning_help">https://yuzu-mirror.github.io/help/quickstart/#dumping-games</string>
     <string name="home_search_games">搜索游戏</string>
+    <string name="continue_playing">继续游玩</string>
     <string name="search_settings">搜索设置</string>
     <string name="install_prod_keys">安装 prod.keys 文件</string>
-    <string name="install_prod_keys_description">需要密钥文件来解密游戏</string>
+    <string name="install_prod_keys_description">解密正式版游戏所必需</string>
     <string name="install_prod_keys_warning">跳过添加密钥文件？</string>
-    <string name="install_prod_keys_warning_description">模拟零售版游戏需要有效的密钥。如果选择继续，仅有自制软件可以正常运行。</string>
+    <string name="install_prod_keys_warning_description">模拟正式版游戏需要有效的密钥。如果选择继续，只有自制软件才能正常运行。</string>
     <string name="install_prod_keys_warning_help">https://yuzu-mirror.github.io/help/quickstart/#guide-introduction</string>
     <string name="install_firmware_warning">跳过添加固件？</string>
     <string name="emulator_data">设置模拟器数据</string>
-    <string name="emulator_data_description">模拟器需要密钥才能运行建议使用固件,并且使用 QLaunch 小程序时需要固件</string>
+    <string name="emulator_data_description">模拟器需要密钥才能运行；建议使用固件，而使用 QLaunch 小程序时必须使用固件。</string>
     <string name="permissions">授予权限</string>
-    <string name="permissions_description">授予使用模拟器特定功能所需的权限</string>
+    <string name="permissions_description">授予可选权限，以便使用模拟器的特定功能。</string>
     <string name="install_firmware_warning_description">许多游戏需要访问固件才能正常运行。</string>
     <string name="install_firmware_warning_help">https://yuzu-mirror.github.io/help/quickstart/#guide-introduction</string>
     <string name="notifications">通知</string>
-    <string name="notifications_description">使用下方的按钮授予通知权限。</string>
+    <string name="notifications_description">授予通知权限。</string>
+    <string name="setup_step_of">第 %1$d 步，共 %2$d 步</string>
+    <string name="setup_required">必需</string>
+    <string name="setup_later">稍后</string>
+    <string name="library_view">视图</string>
+    <string name="library_view_carousel">轮播</string>
+    <string name="library_view_grid">网格</string>
+    <string name="library_view_list">列表</string>
+    <string name="pull_to_refresh">下拉刷新</string>
+    <string name="pull_release">松开刷新</string>
+    <string name="scan_listing">正在查找游戏…</string>
+    <string name="scan_loading">正在加载游戏… %1$d / %2$d</string>
+    <string name="scan_decoding">首次准备压缩游戏：%1$s / %2$s（仅需一次）</string>
     <string name="permission_denied">权限被拒绝</string>
-    <string name="permission_denied_description">您曾多次拒绝权限请求，现在您需要在系统设置中手动授予权限。</string>
+    <string name="permission_denied_description">你已多次拒绝此权限，现在需要在系统设置中手动授予权限。</string>
     <string name="about">关于</string>
-    <string name="about_description">开发版本、贡献者、以及更多</string>
+    <string name="about_description">构建版本、致谢及更多</string>
     <string name="system_information">系统信息</string>
     <string name="system_information_description">查看详细的设备信息</string>
     <string name="device_manufacturer">制造商</string>
@@ -276,116 +321,182 @@
     <string name="cpu_info">CPU 信息</string>
     <string name="gpu_information">GPU 信息</string>
     <string name="vulkan_driver_version">Vulkan 驱动版本</string>
-    <string name="error_getting_emulator_info">获取模拟器信息错误</string>
+    <string name="error_getting_emulator_info">获取模拟器信息失败</string>
     <string name="memory_info">内存信息</string>
     <string name="total_memory">总内存</string>
-    <string name="soc">SOC:</string>
-
+    <string name="soc">SoC：</string>
     <string name="warning_help">帮助</string>
     <string name="warning">警告</string>
     <string name="warning_skip">跳过</string>
     <string name="warning_cancel">取消</string>
     <string name="install_amiibo_keys">安装 Amiibo 密钥文件</string>
-    <string name="install_amiibo_keys_description">在遊戏中使用 Amiibo 时需要</string>
-    <string name="gpu_driver_fetcher">GPU驱动获取器</string>
+    <string name="install_amiibo_keys_description">在游戏中使用 Amiibo 时需要</string>
+    <string name="gpu_driver_fetcher">GPU 驱动获取器</string>
     <string name="gpu_driver_manager">GPU 驱动管理器</string>
-    <string name="install_gpu_driver_description">安装替代的驱动程序以获得更好的性能和精度</string>
+    <string name="install_gpu_driver_description">安装替代驱动，以获得更好的性能或精度</string>
+    <string name="post_processing">后处理效果</string>
+    <string name="post_processing_description">渲染后应用的 ReShade FX 效果</string>
+    <string name="post_processing_per_game_description">配置此游戏的效果链</string>
+    <string name="post_processing_add">添加效果</string>
+    <string name="post_processing_remove">移除</string>
+    <string name="post_processing_open_list">展开列表</string>
+    <string name="post_processing_close_list">收起列表</string>
+    <string name="post_processing_remove_all">移除所有效果</string>
+    <string name="post_processing_preset_locked">预设已启用。开始游戏前，请在“后处理效果”中编辑。</string>
+    <string name="post_processing_preset_modified">数值已不同于原始预设。</string>
+    <string name="post_processing_presets">预设</string>
+    <string name="post_processing_preset_new">新建预设</string>
+    <string name="post_processing_preset_new_description">将你已加载的效果及其当前数值保存为预设，以便之后选用。</string>
+    <string name="post_processing_preset_name_invalid">预设名称不能包含等号。</string>
+    <string name="post_processing_preset_none">无预设</string>
+    <string name="post_processing_preset_delete">删除预设</string>
+    <string name="post_processing_preset_reset">重置预设数值</string>
+    <string name="post_processing_reset">恢复默认</string>
+    <string name="post_processing_empty">未找到效果。请将 .fx 文件放入以下文件夹：</string>
     <string name="frame_gen">帧生成</string>
-    <string name="frame_gen_per_game_description">配置针对此游戏的帧生成设定</string>
-    <string name="frame_gen_multiplier">多帧生成</string>
-    <string name="frame_gen_multiplier_description">对于每个渲染帧，设定应显示的帧。数值越高，所消耗的 GPU 时间就越会成倍增多。如果设定超过显示器能力的帧数，将会降低模拟速度。</string>
+    <string name="frame_gen_per_game_description">配置此游戏的帧生成</string>
+    <string name="frame_gen_description">在渲染帧之间插入生成的帧，可使用内置的 Lemon FG 或 Lossless Scaling（需要自备 Lossless.dll）。启用期间强制使用 FIFO 呈现。</string>
+    <string name="frame_gen_engine">引擎</string>
+    <string name="frame_gen_engine_description">Lemon FG 是 Lemon 自研的帧生成：内置、无需额外安装，且不含任何 Lossless Scaling 代码。Lossless Scaling 会运行你自己那份 Lossless.dll 中的着色器；未安装时则使用 Lemon FG。</string>
+    <string name="frame_gen_engine_lemon">Lemon FG</string>
+    <string name="lemon_fg_included">Lemon FG 已内置</string>
+    <string name="lemon_fg_included_description">Lemon 自带帧生成功能 Lemon FG，无需安装。只有当你更想使用 Lossless Scaling 的帧生成时，才需要自备 Lossless.dll。</string>
+    <string name="lemon_fg_use">使用 Lemon FG</string>
+    <string name="lossless_scaling_load_anyway">加载 Lossless.dll</string>
+    <string name="frame_gen_engine_lossless">Lossless Scaling</string>
+    <string name="frame_gen_multiplier">帧生成倍率</string>
+    <string name="frame_gen_multiplier_description">每个渲染帧要显示多少帧。数值越高，消耗的 GPU 时间成比例增加。如果要求的帧数超过显示器能呈现的上限，就会降低模拟速度。</string>
     <string name="frame_gen_multiplier_2x">2x</string>
     <string name="frame_gen_multiplier_3x">3x</string>
     <string name="frame_gen_multiplier_4x">4x</string>
     <string name="frame_gen_target_rate">目标帧率</string>
-    <string name="frame_gen_target_rate_description">选取一个符合显示器实际能能力的帧率。增幅会自动调整以保持设定的帧率不变，并回调任何会导致游戏运行变慢的设定。</string>
-    <string name="frame_gen_target_rate_off">使用固定增幅</string>
+    <string name="frame_gen_target_rate_description">选择显示器实际能显示的帧率。倍率会自动升降以维持该帧率，并回退任何会导致游戏本身变慢的档位。</string>
+    <string name="frame_gen_target_rate_off">使用固定倍率</string>
     <string name="frame_gen_target_rate_60">60 FPS</string>
     <string name="frame_gen_target_rate_90">90 FPS</string>
     <string name="frame_gen_target_rate_120">120 FPS</string>
+    <string name="frame_gen_on">开</string>
+    <string name="frame_gen_off">关</string>
+    <string name="frame_gen_fixed">固定</string>
+    <string name="frame_gen_flow_auto">自动</string>
+    <string name="frame_gen_quick_description">开启或关闭帧生成，并选择帧生成倍率。</string>
+    <string name="frame_gen_target_rate_quick_description">生成帧，使帧率最高达到目标帧率。倍率会自动调整。</string>
+    <string name="frame_gen_flow_scale_quick_description">用于估计帧间运动的分辨率。数值越低，越节省 GPU 时间。</string>
     <string name="frame_gen_queue_target">帧队列目标</string>
     <string name="frame_gen_queue_target_description">在显示之前有多少已完成渲染的帧正在等待。较大的队列可以缓解 GPU 突发的压力，但会增加输入延迟。</string>
-    <string name="frame_gen_queue_target_0">最低延迟 (无缓冲)</string>
-    <string name="frame_gen_queue_target_1">平衡 (1 帧)</string>
-    <string name="frame_gen_queue_target_2">最平滑 (2 帧)</string>
-    <string name="frame_gen_flow_scale_auto">将运动预估与游戏匹配</string>
+    <string name="frame_gen_queue_target_0">最低延迟（无缓冲）</string>
+    <string name="frame_gen_queue_target_1">均衡（1 帧）</string>
+    <string name="frame_gen_queue_target_2">最流畅（2 帧）</string>
+    <string name="frame_gen_flow_scale_auto">按游戏实际分辨率估算运动</string>
     <string name="frame_gen_flow_scale_auto_description">在游戏实际渲染的分辨率下估算运动，而不是在放大后的输出上。不会影响精确性，因为放大并不会增加运动细节。</string>
-    <string name="frame_gen_flow_scale">运动预估分辨率</string>
-    <string name="frame_gen_flow_scale_description">光流通道的分辨率,以输出的比例表示。降低它是提升性能最经济的做法。</string>
+    <string name="frame_gen_flow_scale">运动估计分辨率</string>
+    <string name="frame_gen_flow_scale_description">光流处理的分辨率，以相对于输出分辨率的比例表示。降低它是提升性能最经济的方式。</string>
     <string name="frame_gen_unsupported">帧生成不可用</string>
+    <string name="frame_gen_unsupported_description">此 GPU 驱动既不支持 Lemon FG（需要计算着色器中的 subgroup 运算），也不支持 Lossless Scaling（需要 Vulkan 内存模型和半精度 float16）。</string>
+    <string name="lossless_scaling_setup_description">可选。自备 Lossless.dll，即可用 Lossless Scaling 的帧生成代替 Lemon FG。</string>
     <string name="lossless_scaling_install">安装 Lossless.dll</string>
-    <string name="lossless_scaling_install_description">帧生成需要您自己从 Lossless Scaling 获得合法的 Lossless.dll 副本</string>
-    <string name="lossless_scaling_replace_description">选择其它 Lossless.dll 副本</string>
+    <string name="lossless_scaling_install_description">帧生成需要你自己从 Lossless Scaling 获得合法的 Lossless.dll 副本</string>
+    <string name="lossless_scaling_replace_description">选择其他 Lossless.dll 副本</string>
     <string name="frame_generation_support">帧生成</string>
     <string name="frame_generation_supported">支持</string>
-    <string name="lossless_scaling">无损缩放</string>
+    <string name="frame_generation_unsupported">不支持（缺少 Vulkan 内存模型或 float16）</string>
+    <string name="lossless_scaling">Lossless Scaling</string>
+    <string name="lossless_scaling_description">自备 Lossless.dll 副本，即可用 Lossless Scaling 的帧生成代替 Lemon FG。</string>
     <string name="lossless_scaling_installed">已安装</string>
     <string name="lossless_scaling_not_installed">未安装</string>
     <string name="lossless_scaling_replace">替换</string>
     <string name="lossless_scaling_remove">移除</string>
-    <string name="lossless_scaling_remove_description">删除已安装的 Lossless.dll 及其准备好的着色器</string>
-    <string name="lossless_scaling_remove_confirmation">帧生成将停止工作,直到您重新安装 Lossless.dll。您的原始文件不会受到影响。</string>
+    <string name="lossless_scaling_remove_description">删除已安装的 Lossless.dll 及其已准备好的着色器</string>
+    <string name="lossless_scaling_remove_confirmation">帧生成将停止工作，直到你重新安装 Lossless.dll。你的原始文件不会受到影响。</string>
     <string name="lossless_scaling_missing">未安装 Lossless.dll</string>
-    <string name="lossless_scaling_missing_description">请从设置 › 无损缩放安装它以使用帧生成。</string>
+    <string name="lossless_scaling_missing_description">请在设置 > Lossless Scaling 中安装它，以使用帧生成。</string>
     <string name="lossless_scaling_locked">请先关闭游戏</string>
     <string name="lossless_scaling_locked_description">无法在游戏运行时更改 Lossless.dll。</string>
     <string name="lossless_scaling_remove_unavailable">没有可以移除的项目</string>
     <string name="lossless_scaling_remove_unavailable_description">尚未安装 Lossless.dll。</string>
-    <string name="lossless_scaling_installing">正在准备帧生成着色器...</string>
+    <string name="lossless_scaling_installing">正在准备帧生成着色器…</string>
     <string name="lossless_scaling_install_success">已成功安装 Lossless.dll</string>
-    <string name="lossless_scaling_install_failed">无法安装 Lossless.dll </string>
+    <string name="lossless_scaling_install_failed">无法安装 Lossless.dll</string>
     <string name="error_lossless_copy_failed">无法复制选定的文件。</string>
     <string name="error_lossless_unreadable">无法读取选定的文件。</string>
-    <string name="error_lossless_not_pe">选定的文件不是一个 Windows 动态链接库。请从您的 Lossless Scaling 安装目录中选择 Lossless.dll。</string>
-    <string name="error_lossless_missing_shaders">此副本的 Lossless.dll 中尚未包含帧生成着色器。请更新 Lossless Scaling 然后重试。</string>
-    <string name="error_lossless_translation_failed">无法翻译帧生成着色器。尚未支持此版本的 Lossless Scaling。</string>
-    <string name="error_lossless_cache_failed">已翻译的着色器无法写入到存储中。请确认其是否拥有足够的可用空间。</string>
+    <string name="error_lossless_not_pe">选定的文件不是 Windows 动态链接库。请从你的 Lossless Scaling 安装目录中选择 Lossless.dll。</string>
+    <string name="error_lossless_missing_shaders">这份 Lossless.dll 副本中不包含帧生成着色器。请更新 Lossless Scaling 后重试。</string>
+    <string name="error_lossless_translation_failed">无法转换帧生成着色器。尚未支持此版本的 Lossless Scaling。</string>
+    <string name="error_lossless_cache_failed">转换后的着色器无法写入存储。请检查是否有足够的可用空间。</string>
     <string name="advanced_settings">高级设置</string>
     <string name="settings_description">更改模拟器设置</string>
+    <string name="home_show_advanced">更多选项</string>
+    <string name="home_show_advanced_description">多人游戏、用户管理、后处理、日志等</string>
+    <string name="home_hide_advanced">收起选项</string>
+    <string name="home_hide_advanced_description">隐藏不常用的选项。</string>
     <string name="search_recently_played">最近游玩</string>
     <string name="search_recently_added">最近添加</string>
+    <string name="filter_favorites">收藏</string>
     <string name="open_user_folder">打开 Lemon 文件夹</string>
     <string name="open_user_folder_description">管理 Lemon 内部文件</string>
-    <string name="app_settings_description">更改 app 的外观</string>
+    <string name="app_settings_description">更改应用的行为和外观</string>
     <string name="no_file_manager">找不到可用的文件管理器</string>
     <string name="notification_no_directory_link">无法打开 Lemon 文件夹</string>
-    <string name="notification_no_directory_link_description">请使用文件管理器侧边栏中的内部存储手动定位用户文件夹。</string>
+    <string name="notification_no_directory_link_description">请使用文件管理器侧边栏手动定位用户文件夹。</string>
     <string name="manage_save_data">管理存档数据</string>
+    <string name="migrate_from_emulator">从其他模拟器迁移</string>
+    <string name="migrate_from_emulator_description">无需打开其他模拟器，即可从 Eden、Citron 或 yuzu 迁移存档（如果 Lemon 还没有密钥和固件，也会一并迁移）。</string>
+    <string name="migrate_from_emulator_setup_description">从其他模拟器过来？一步导入存档、密钥和固件。</string>
+    <string name="migrate_no_sources">未找到兼容的模拟器。支持 Eden、Citron、yuzu 以及其他基于 yuzu 的模拟器。</string>
+    <string name="migrate_choose_source">迁移来源</string>
+    <string name="migrate_wrong_folder">请选择 %1$s 的主文件夹（即文件选择器打开时所在的文件夹），不要进入任何子文件夹。</string>
+    <string name="migrate_nothing">%1$s 中没有可导入的内容。</string>
+    <string name="migrate_confirm_title">从 %1$s 迁移</string>
+    <string name="migrate_found_saves">找到 %1$d 个存档</string>
+    <string name="migrate_found_conflicts">其中 %1$d 个游戏在 Lemon 中已有存档。</string>
+    <string name="migrate_found_keys">你的密钥也会一并导入（Lemon 还没有密钥）。</string>
+    <string name="migrate_found_firmware">你的固件也会一并导入（Lemon 还没有固件）。</string>
+    <string name="migrate_replace">替换 Lemon 存档</string>
+    <string name="migrate_keep">保留 Lemon 存档</string>
+    <string name="migrate_import">导入</string>
+    <string name="migrating">正在迁移</string>
+    <string name="migrate_done">已导入：%1$d · 保留 Lemon 的存档：%2$d · 失败：%3$d</string>
+    <string name="migrate_done_keys">密钥已导入。</string>
+    <string name="migrate_done_firmware">固件已导入。</string>
+    <string name="migrate_done_backup">被替换的 Lemon 存档已备份到 %1$s。</string>
     <string name="manage_save_data_description">已找到存档数据，请选择下方的选项。</string>
-    <string name="import_save_warning">导入保存数据</string>
-    <string name="import_save_warning_description">这将用您所提供的保存数据覆盖当前所有的保存数据。您确定要继续吗？</string>
-    <string name="save_files_importing">正在导入存档文件...</string>
-    <string name="save_files_exporting">正在导出存档文件...</string>
+    <string name="import_save_warning">导入存档数据</string>
+    <string name="import_save_warning_description">这将用你提供的文件覆盖所有现有存档数据。你确定要继续吗？</string>
+    <string name="save_files_importing">正在导入存档文件…</string>
+    <string name="save_files_exporting">正在导出存档文件…</string>
     <string name="save_file_imported_success">导入成功</string>
-    <string name="save_file_invalid_zip_structure">无效的存档目录</string>
-    <string name="save_file_invalid_zip_structure_description">第一个子文件夹名称必须为当前游戏的 ID。</string>
+    <string name="save_file_invalid_zip_structure">存档目录结构无效</string>
+    <string name="save_file_invalid_zip_structure_description">第一个子文件夹名称必须为游戏的 Title ID。</string>
     <string name="install_firmware">安装固件</string>
-    <string name="install_firmware_description">固件文件必须为 zip 格式，启动某些游戏时必需</string>
+    <string name="install_firmware_description">固件必须为 ZIP 压缩包格式，启动部分游戏时需要。</string>
     <string name="firmware_installing">正在安装固件</string>
     <string name="firmware_installed_failure">固件安装失败</string>
     <string name="firmware_installed_failure_description">请确保固件 nca 文件位于 zip 压缩包的根目录，然后重试。</string>
-    <string name="firmware_uninstalled_failure">固件安装失败</string>
+    <string name="firmware_uninstalled_failure">固件卸载失败</string>
     <string name="share_log">分享调试日志</string>
     <string name="share_log_description">分享 Lemon 日志文件以便调试</string>
     <string name="share_log_missing">未找到日志文件</string>
     <string name="share_gpu_log">分享 GPU 日志</string>
     <string name="share_gpu_log_description">分享 Lemon 的 GPU 日志来调试图形问题</string>
-    <string name="share_gpu_log_missing">找不到 GPU 日志文件</string>
-    <string name="install_game_content">安装游戏附加内容</string>
-    <string name="install_game_content_description">安装游戏更新及 DLC</string>
-    <string name="installing_game_content">安装中...</string>
+    <string name="share_gpu_log_missing">未找到 GPU 日志文件</string>
+    <string name="share_crash_log">分享崩溃日志</string>
+    <string name="share_crash_log_description">分享 Lemon 记录的最近一次崩溃日志，以便报告问题。</string>
+    <string name="share_crash_log_missing">未找到崩溃日志</string>
+    <string name="install_game_content">安装游戏内容</string>
+    <string name="install_game_content_description">安装游戏更新或 DLC</string>
+    <string name="installing_game_content">正在安装内容…</string>
     <string name="install_game_content_failure">向 NAND 安装文件时失败</string>
-    <string name="install_game_content_failure_description">请确保附加内容的有效性，并且 prod.keys 密钥文件已安装。</string>
+    <string name="install_game_content_failure_description">请确保内容有效，并且 prod.keys 密钥文件已安装。</string>
     <string name="install_game_content_failure_base">为避免产生冲突，此功能不能用于安装游戏本体。</string>
-    <string name="install_game_content_failed_count">%1$d 个包安装出错</string>
-    <string name="install_game_content_success">游戏附加内容已成功安装</string>
-    <string name="install_game_content_success_install">%1$d 个包安装成功</string>
-    <string name="install_game_content_success_overwrite">%1$d 个包覆盖安装成功</string>
+    <string name="install_game_content_failed_count">%1$d 项安装出错</string>
+    <string name="install_game_content_success">游戏内容已成功安装</string>
+    <string name="install_game_content_success_install">%1$d 项安装成功</string>
+    <string name="install_game_content_success_overwrite">%1$d 项覆盖安装成功</string>
     <string name="install_game_content_help_link">https://yuzu-mirror.github.io/help/quickstart/#dumping-installed-updates</string>
     <string name="custom_driver_not_supported">不支持自定义驱动</string>
-    <string name="custom_driver_not_supported_description">此设备不支持自定义驱动。\n请之后再访问此项，查看是否已为此设备添加支持。</string>
+    <string name="custom_driver_not_supported_description">此设备当前不支持加载自定义驱动。\n请日后再查看此选项，确认是否已添加支持！</string>
     <string name="manage_lemon_data">管理 Lemon 数据</string>
-    <string name="manage_lemon_data_description">导入/导出固件、密钥、用户数据以及其他</string>
+    <string name="manage_lemon_data_description">导入/导出固件、密钥、用户数据等！</string>
     <string name="game_folders">游戏文件夹</string>
     <string name="deep_scan">深度扫描</string>
     <string name="add_game_folder">添加游戏文件夹</string>
@@ -400,38 +511,36 @@
     <string name="no_save_data_found">未找到存档数据</string>
     <string name="verify_installed_content">验证已安装内容的完整性</string>
     <string name="verify_installed_content_description">检查所有安装的内容是否有损坏</string>
-
     <string name="keys_missing">密钥缺失</string>
-    <string name="keys_missing_description">无法解密固件和商业游戏</string>
+    <string name="keys_missing_description">无法解密固件和正式版游戏</string>
+    <string name="keys_outdated">你的密钥比固件旧</string>
+    <string name="keys_outdated_description">已安装的固件需要更新的密钥，而你现有的密钥还不够新，因此游戏可能会一直卡在加载过程中，或启动几秒后就退出。请安装与此固件版本匹配的 prod.keys，或安装你的密钥支持的固件。</string>
     <string name="keys_missing_help">https://yuzu-mirror.github.io/help/quickstart/#dumping-decryption-keys</string>
-
     <string name="uninstall_firmware">卸载固件</string>
     <string name="uninstall_firmware_description">卸载固件将从设备中删除它并可能影响游戏兼容性。</string>
-    <string name="firmware_uninstalling">正在卸载固件...</string>
+    <string name="firmware_uninstalling">正在卸载固件</string>
     <string name="firmware_uninstalled_success">固件卸载成功</string>
-
-
     <string name="keys_failed">密钥安装失败</string>
     <string name="keys_install_success">密钥安装成功</string>
     <string name="error_keys_copy_failed">一个或多个密钥复制失败。</string>
-    <string name="error_keys_invalid_filename">请确保密钥文件具有.keys扩展名后重试。</string>
-    <string name="error_keys_failed_init">密钥初始化失败。请检查您的转储工具是否为最新版本并重新转储密钥。</string>
+    <string name="error_keys_invalid_filename">请确认密钥文件具有 .keys 扩展名，然后重试。</string>
+    <string name="error_keys_failed_init">密钥初始化失败。请检查你的转储工具是否为最新版本，并重新转储密钥。</string>
 
     <!-- Applet launcher strings -->
-    <string name="qlaunch_applet">Qlaunch</string>
-    <string name="qlaunch_description">从系统主页启动应用</string>
+    <string name="qlaunch_applet">QLaunch</string>
+    <string name="qlaunch_description">从系统主菜单启动应用</string>
     <string name="applets">小程序启动器</string>
-    <string name="applets_description">从已安装的系统固件中启动系统小程序</string>
+    <string name="applets_description">使用已安装的固件启动系统小程序</string>
     <string name="applets_error_firmware">未安装固件</string>
     <string name="applets_error_applet">小程序不可用</string>
-    <string name="applets_error_description"><![CDATA[请确保您的<a href=\"https://yuzu-mirror.github.io/help/quickstart/#dumping-prodkeys-and-titlekeys\">prod.keys</a>文件和 <a href=\"https://yuzu-mirror.github.io/help/quickstart/#dumping-system-firmware\">固件</a>已安装并重试。]]></string>
+    <string name="applets_error_description"><![CDATA[请确保你的 <a href=\"https://yuzu-mirror.github.io/help/quickstart/#dumping-prodkeys-and-titlekeys\">prod.keys</a> 文件和<a href=\"https://yuzu-mirror.github.io/help/quickstart/#dumping-system-firmware\">固件</a>已安装，然后重试。]]></string>
     <string name="album_applet">相册</string>
-    <string name="album_applet_description">查看存储在用户屏幕截图文件夹中的图像</string>
-    <string name="mii_edit_applet">Mii edit</string>
-    <string name="mii_edit_applet_description">查看和编辑 Mii</string>
-    <string name="cabinet_applet">Cabinet</string>
-    <string name="cabinet_applet_description">编辑、删除存储在 amiibo 上的数据</string>
-    <string name="cabinet_launcher">Cabinet 启动器</string>
+    <string name="album_applet_description">使用系统相册查看存储在用户屏幕截图文件夹中的图像</string>
+    <string name="mii_edit_applet">Mii 编辑</string>
+    <string name="mii_edit_applet_description">使用系统编辑器查看和编辑 Mii</string>
+    <string name="cabinet_applet">Amiibo 设置</string>
+    <string name="cabinet_applet_description">编辑、删除存储在 Amiibo 上的数据</string>
+    <string name="cabinet_launcher">Amiibo 设置启动器</string>
     <string name="cabinet_nickname_and_owner">昵称和所有者设置</string>
     <string name="cabinet_game_data_eraser">清除游戏数据</string>
     <string name="cabinet_restorer">恢复</string>
@@ -442,31 +551,57 @@
     <string name="copied_to_clipboard">已复制到剪贴板</string>
     <string name="about_app_description">一款专为 Adreno GPU 打造的 Android 专属 Nintendo Switch 模拟器</string>
     <string name="contributors">贡献者</string>
-    <string name="contributors_description">Eden Android 版的诞生离不开这些人的支持</string>
-    <string name="licenses_description">Android 版 Lemon 离不开这些项目的支持</string>
+    <string name="contributors_description">Lemon 建立在这些人及项目之上</string>
+    <string name="patrons_thanks">感谢我们的赞助者 Gi4nnelli、Xaphiron、Seak、Overlord、Lucky-Kris、Xefir、Pieguy744 和 Wiz 对 Lemon 的支持！</string>
+    <string name="team_link">https://lemon-emu.org/#team</string>
+    <string name="logo_credit">Logo 由 Madeleine 无偿设计，并倾注了无尽的耐心。非常感谢你，Madeleine！</string>
+    <string name="licenses_description">让 Lemon 成为现实的开源项目</string>
     <string name="build">构建版本</string>
     <string name="user_data">用户数据</string>
-    <string name="user_data_description">导入导出所有应用数据。\n\n导入数据时，现有的数据均会被删除！\n\n从Citron导入数据可能会导致问题，建议手动导入所有需要的数据。</string>
-    <string name="exporting_user_data">正在导出用户数据...</string>
-    <string name="importing_user_data">正在导入用户数据...</string>
+    <string name="user_data_description">导入/导出所有应用数据。\n\n导入用户数据时，现有的所有用户数据都将被删除！\n\n从 Citron 导入数据可能导致问题，建议手动导入所有需要的数据。</string>
+    <string name="exporting_user_data">正在导出用户数据…</string>
+    <string name="importing_user_data">正在导入用户数据…</string>
     <string name="invalid_lemon_backup">无效的 Lemon 备份</string>
     <string name="user_data_export_success">导出用户数据成功</string>
     <string name="user_data_import_success">导入用户数据成功</string>
     <string name="user_data_export_cancelled">已取消导出数据</string>
     <string name="user_data_import_failed_description">请确保用户数据文件夹位于 zip 压缩包的根目录，并在 config/config.ini 路径中包含配置文件，然后重试。</string>
+    <string name="github_link_button">GitHub（镜像）</string>
+    <string name="discord_link_button">Discord</string>
+    <string name="website_link_button">官网</string>
+    <string name="source_link_button">源代码</string>
+    <string name="guide_link">https://lemon-emu.org/guide.html</string>
+    <string name="guide_link_button">设置指南</string>
+    <string name="faq_link">https://lemon-emu.org/faq.html</string>
+    <string name="faq_link_button">常见问题</string>
+    <string name="check_updates_now">检查更新</string>
+    <string name="update_checking">正在检查更新…</string>
+    <string name="update_none">未发现新版本，或无法连接更新服务器。</string>
+    <string name="update_open_page">打开下载页面</string>
+    <string name="whats_new_title">Lemon 2.1 新功能</string>
+    <string name="whats_new_body">• 在 Lemon 自己的服务器上体验《超级马力欧创作家 2》（Super Mario Maker 2）的在线功能：在“关卡世界”（Course World）中上传关卡、游玩其他玩家的关卡，支持点赞、首次通关和世界纪录，还有“无尽挑战”（Endless Challenge）和“超级世界”（Super Worlds）。开启 Lemon Online 并打开“关卡世界”即可。\n• Turnip 和 PanVK 的驱动环境变量，可在驱动管理器的“高级”菜单中为所有游戏或单个游戏设置。更改过环境变量的游戏会自动重启，以便驱动读取新变量。\n• “在 lemon-emu.org 的排行榜上隐藏我”现在会将你从站内所有排行榜中隐藏：《马力欧卡丁车8 豪华版》（Mario Kart 8 Deluxe）和《超级马力欧创作家 2》。</string>
+    <string name="whats_new_got_it">知道了</string>
+    <string name="whats_new_read_more">了解更多</string>
+    <string name="whats_new_link">https://lemon-emu.org/#online</string>
+    <string name="lite_farewell_title">Lemon Lite 现已并入 Lemon</string>
+    <string name="lite_farewell_body">这是最后一个 Lemon Lite。它更轻量的设置现在已成为 Lemon 的“性能模式”（设置 > 模式），因此不再需要单独的应用。\n\n请使用下方按钮安装 Lemon，然后在 Lemon 的“设置”中使用“从其他模拟器迁移”，将存档、密钥和固件一并迁移过来。从今以后，更新都以 Lemon 的形式发布。</string>
+    <string name="lite_farewell_download">下载 Lemon</string>
+    <string name="join_discord_button">加入我们的 Discord</string>
+    <string name="buymeacoffee_link_button">请我喝杯咖啡</string>
+    <string name="kofi_link_button">Ko-fi</string>
+
     <!-- General settings strings -->
-    <string name="frame_limit_enable">运行速度限制</string>
-    <string name="frame_limit_enable_description">将运行速度限制为正常速度的指定百分比。</string>
-    <string name="frame_limit_slider">限制速度百分比</string>
-    <string name="frame_limit_slider_description">指定限制运行速度的百分比。100% 为正常速度。更高或更低的值将增加或降低速度限制上限。</string>
+    <string name="frame_limit_enable">限制速度</string>
+    <string name="frame_limit_enable_description">将模拟速度限制为正常速度的指定百分比。</string>
+    <string name="frame_limit_slider">速度限制百分比</string>
+    <string name="frame_limit_slider_description">指定限制模拟速度的百分比。100% 为正常速度。更高或更低的值将提高或降低速度限制。</string>
     <string name="turbo_speed_limit">加速模式</string>
-    <string name="turbo_speed_limit_description">当开启 加速模式 时，模拟器将以此速度百分比运行。</string>
+    <string name="turbo_speed_limit_description">启用加速模式后，模拟将以该速度运行。</string>
     <string name="slow_speed_limit">减速模式</string>
-    <string name="slow_speed_limit_description">当开启 减速模式 时，模拟器将以此速度百分比运行。</string>
+    <string name="slow_speed_limit_description">启用减速模式后，模拟将以该速度运行。</string>
     <string name="cpu_backend">CPU 后端</string>
     <string name="cpu_accuracy">CPU 精度</string>
     <string name="value_with_units">%1$s%2$s</string>
-
     <string name="program_args">自制软件参数</string>
     <string name="program_args_description">启动时传递给自制软件的命令行参数（例如 -noglsl）。</string>
 
@@ -476,165 +611,158 @@
     <string name="use_docked_mode_description">提高分辨率，但降低性能。禁用此项时使用掌机模式，降低分辨率并提高性能。</string>
     <string name="emulated_region">模拟区域</string>
     <string name="emulated_language">模拟语言</string>
-    <string name="select_rtc_date">选择日期</string>
-    <string name="select_rtc_time">选择时间</string>
-    <string name="use_custom_rtc">自定义系统时间</string>
-    <string name="use_custom_rtc_description">此选项允许您设置与目前系统时间相独立的自定义系统时钟。</string>
-    <string name="set_custom_rtc">设置自定义系统时间</string>
+    <string name="select_rtc_date">选择 RTC 日期</string>
+    <string name="select_rtc_time">选择 RTC 时间</string>
+    <string name="use_custom_rtc">自定义 RTC</string>
+    <string name="use_custom_rtc_description">允许你设置独立于当前系统时间的自定义实时时钟（RTC）。</string>
+    <string name="set_custom_rtc">设置自定义 RTC</string>
 
     <!-- CPU -->
     <string name="fast_cpu_time">CPU 时钟频率</string>
-    <string name="fast_cpu_time_description">提高模拟 CPU 报告的时钟频率，从而消除部分帧率限制。性能较弱的 CPU 可能会出现可见性能下降，甚至会导致某些游戏运行异常。</string>
+    <string name="fast_cpu_time_description">提高模拟 CPU 报告的时钟频率，从而消除部分帧率限制。性能较弱的 CPU 可能会出现性能下降，某些游戏也可能运行异常。</string>
     <string name="custom_cpu_ticks">自定义 CPU 时钟周期</string>
-    <string name="custom_cpu_ticks_description">设定自定义的 CPU 时钟周期值。更高的值可以提升性能，但也可能导致游戏冻结卡死。建议的赋值范围为77-21000。</string>
+    <string name="custom_cpu_ticks_description">设置自定义的 CPU 时钟周期值。更高的值可以提升性能，但也可能导致游戏卡死。建议范围为 77–21000。</string>
     <string name="cpu_ticks">时钟周期</string>
     <string name="memory_layout">内存布局</string>
-    <string name="memory_layout_description">(实验性) 更改模拟内存布局。此项设置并不会提升性能，但可能有助于游戏通过  mods 来利用高分辨率。请不要在内存不大于 8GB 的手机上使用。仅适用于 Dynamic（JIT）后端。</string>
-
+    <string name="memory_layout_description">（实验性）更改模拟内存布局。此设置不会提升性能，但可能对借助 mod 以高分辨率运行的游戏有帮助。请勿在内存为 8 GB 或以下的手机上使用。仅适用于 Dynarmic（JIT）后端。</string>
     <string name="generate">生成</string>
 
     <!-- Network settings strings -->
-    <string name="web_token">网络令牌</string>
-    <string name="web_token_description">用于创建公共游戏大厅的 web token。这是一个仅包含小写字母 a-z 的 48 位字符串。</string>
-    <string name="web_username">网络用户名</string>
-    <string name="web_username_description">在多人游戏大厅中显示的用户名。用户名必须为4至20个字符，且仅可包含字母、数字、连字符、点号、下划线和空格。</string>
+    <string name="web_token">Web 令牌</string>
+    <string name="web_token_description">用于创建公开游戏大厅的 Web 令牌。它是由 48 个字符组成的字符串，仅包含小写字母 a-z。</string>
+    <string name="web_username">Web 用户名</string>
+    <string name="web_username_description">在多人游戏大厅中显示的用户名。必须为 4–20 个字符，且仅可包含字母、数字、连字符、点号、下划线和空格。</string>
     <string name="network">网络</string>
 
     <!-- Graphics settings strings -->
-    <string name="renderer_resolution">分辨率 (掌机模式/主机模式)</string>
+    <string name="renderer_resolution">分辨率（掌机/主机模式）</string>
     <string name="renderer_vsync">垂直同步模式</string>
-    <string name="renderer_scaling_filter">窗口滤镜</string>
+    <string name="renderer_scaling_filter">窗口自适应滤镜</string>
     <string name="fsr_sharpness">FSR/SGSR 锐度</string>
-    <string name="fsr_sharpness_description">确定在使用 FSR 或 SGSR 过滤器时的图像锐度</string>
+    <string name="fsr_sharpness_description">决定使用 FSR 或 SGSR 滤镜时画面的锐化程度</string>
     <string name="renderer_anti_aliasing">抗锯齿方式</string>
-
-
     <string name="advanced">高级</string>
-
     <string name="renderer_accuracy">GPU 模式</string>
     <string name="renderer_accuracy_description">控制 GPU 模拟模式。大多数游戏在“快速”模式下渲染效果良好，但有些游戏仍需使用“精确”模式。而粒子效果通常只有在“精确”模式下才能正确渲染。</string>
     <string name="dma_accuracy">DMA 精度</string>
-    <string name="dma_accuracy_description">控制 DMA 的精准度。安全精度可以修复存在于某些游戏中的问题，但在某些情况下也会对性能造成影响。如不确定，请保持“默认”。</string>
+    <string name="dma_accuracy_description">控制 DMA 的精度。安全精度可以修复某些游戏中的问题，但在某些情况下也会影响性能。如不确定，请保持“默认”。</string>
     <string name="anisotropic_filtering">各向异性过滤</string>
     <string name="anisotropic_filtering_description">提升斜视角下的纹理质量</string>
     <string name="vram_usage_mode">显存使用模式</string>
-    <string name="vram_usage_mode_description">控制显存分配与释放策略</string>
-    <string name="accelerate_astc">ASTC解码方式</string>
+    <string name="vram_usage_mode_description">控制显存分配与释放策略。</string>
+    <string name="accelerate_astc">ASTC 解码方式</string>
     <string name="accelerate_astc_description">选择渲染时使用的 ASTC 压缩纹理解码方式：CPU（缓慢，安全），GPU（快速，推荐），或 CPU 异步（无卡顿，但可能导致问题）</string>
-
+    <string name="bcn_astc_recompression">重压缩 BCn 纹理</string>
+    <string name="bcn_astc_recompression_description">在不支持 BCn 的 GPU（Mali、Xclipse）上，会以 ASTC 格式存储 BC1、BC2、BC3 和 BC7 纹理，以 EAC 格式存储 BC4 和 BC5，而不是保持未压缩。在依赖这些纹理的游戏中，内存占用仅为未压缩时的 1/8–1/2，精细细节可能会略显模糊。在支持 BCn 的 GPU 上不起作用。</string>
     <string name="sync_memory_operations">同步内存操作</string>
-    <string name="sync_memory_operations_description">确保计算和内存操作之间的数据一致性。 此选项应能修复某些游戏中的问题，但在某些情况下可能会降低性能。 使用Unreal Engine 4的游戏似乎受影响最大。</string>
+    <string name="sync_memory_operations_description">确保计算与内存操作之间的数据一致性。此选项应能修复某些游戏中的问题，但在某些情况下可能会降低性能。使用 Unreal Engine 4 的游戏往往受影响最明显。</string>
     <string name="use_disk_shader_cache">磁盘着色器缓存</string>
-    <string name="use_disk_shader_cache_description">将生成的着色器缓存于磁盘中并进行读取，以减少卡顿。</string>
-    <string name="renderer_force_max_clock">强制最大时钟 (仅限 Adreno)</string>
-    <string name="renderer_force_max_clock_description">强制 GPU 以最大时钟运行 (温控依然生效)。</string>
+    <string name="use_disk_shader_cache_description">在本地存储并加载生成的着色器，以减少卡顿。</string>
+    <string name="gpu_fence_immediate">立即 GPU 栅栏</string>
+    <string name="gpu_fence_immediate_description">面向高级用户。让游戏误以为 GPU 工作一入队就算完成，无需等待 GPU 实际执行。可提升部分游戏的 FPS，但另一些游戏会出现画面闪烁或物体破损。请只为需要它的游戏，在此游戏的专属设置中开启。</string>
+    <string name="renderer_force_max_clock">强制最高频率（仅限 Adreno）</string>
+    <string name="renderer_force_max_clock_description">强制 GPU 以最高频率运行（温控限制仍然生效）。</string>
     <string name="renderer_asynchronous_gpu_emulation">GPU 异步模拟</string>
-    <string name="renderer_asynchronous_gpu_emulation_description">此技巧可通过异步运行 GPU 模拟来提升性能，但在执行与时序相关的操作时，可能带来图形显示问题以及增加崩溃概率。</string>
+    <string name="renderer_asynchronous_gpu_emulation_description">此技巧可通过异步运行 GPU 模拟来提升性能，但代价是可能出现图形显示问题，且时序相关操作会提高崩溃率。</string>
     <string name="renderer_async_presentation">异步呈现</string>
     <string name="renderer_async_presentation_description">此技巧通过将图形呈现移至独立的 CPU 线程来提升性能，但可能会带来图形显示问题。</string>
     <string name="enable_buffer_history">启用缓冲区历史</string>
     <string name="enable_buffer_history_description">启用对先前缓冲区状态的访问。此选项可在某些游戏中提升渲染质量并保持性能的一致性。</string>
     <string name="enable_gpu_buffer_readback">启用 GPU 缓冲区回读</string>
-    <string name="enable_gpu_buffer_readback_description">在上传前回读经由 GPU 修改过的缓冲区数据，以将其保留。一些游戏会用到这项设定以正确渲染某些效果。如果硬件无法处理额外的工作负载，则可能会导致问题。</string>
+    <string name="enable_gpu_buffer_readback_description">在上传前回读经由 GPU 修改过的缓冲区数据并将其保留。一些游戏需要此设置才能正确渲染某些效果。如果硬件无法处理额外的工作负载，则可能会导致问题。</string>
     <string name="use_optimized_vertex_buffers">优化顶点缓冲区</string>
-    <string name="use_optimized_vertex_buffers_description">启用经过优化的顶点缓冲区绑定以提升性能。需要 Mesa 26.0 及以上版本的 Turnip 或 QCOM 驱动程序。若使用较旧版本的 Turnip 驱动 (25.3 及以下版本) 则会导致崩溃。</string>
-
-    <string name="hacks">Hacks</string>
-
+    <string name="use_optimized_vertex_buffers_description">启用经过优化的顶点缓冲区绑定以提升性能。需要 Mesa 26.0 及以上版本的 Turnip 或 QCOM 驱动。若使用较旧版本的 Turnip 驱动（25.3 及以下版本）则会导致崩溃。</string>
+    <string name="hacks">变通方案</string>
     <string name="fast_gpu_time">GPU 时钟频率</string>
     <string name="fast_gpu_time_description">通过让游戏误以为 GPU 的处理速度比实际更快，以避免游戏为了适应 Switch 的时钟频率而降低分辨率和渲染距离。</string>
-    <string name="skip_cpu_inner_invalidation">跳过CPU内部无效化</string>
-    <string name="skip_cpu_inner_invalidation_description">在更新内存时跳过某些 CPU 端的缓存失效操作，从而降低 CPU 占用率并提升性能。可能会在某些游戏中引发故障点或崩溃。</string>
-    <string name="fix_bloom_effects">修复 Bloom 效果</string>
-    <string name="fix_bloom_effects_description">减少《智慧的再现》和《众神的三角力量2》（Adreno A6XX - A7XX/ Turnip）中的 bloom 模糊，并移除《Burnout》中的 bloom 效果。警告：可能会导致在其他游戏中出现图形异常。</string>
+    <string name="skip_cpu_inner_invalidation">跳过 CPU 内部缓存失效</string>
+    <string name="skip_cpu_inner_invalidation_description">在更新内存时跳过某些 CPU 端的缓存失效操作，从而降低 CPU 占用率并提升性能。这可能会在某些游戏中引发画面异常或崩溃。</string>
+    <string name="fix_bloom_effects">修复泛光效果</string>
+    <string name="fix_bloom_effects_description">减少《塞尔达传说 织梦岛》和《塞尔达传说 智慧的再现》（Adreno A6XX–A7XX / Turnip）中的泛光模糊，并移除《Burnout》中的泛光效果。警告：可能导致其他游戏出现图形异常。</string>
     <string name="emulate_bgr565">模拟 BGR565</string>
-    <string name="emulate_bgr565_description">修复游戏中的颜色反转或是异常的画面瑕疵或阴影问题</string>
+    <string name="emulate_bgr565_description">修复游戏中的颜色反转、异常的画面瑕疵或异常阴影问题。</string>
     <string name="rescale_hack">启用旧版缩放处理</string>
-    <string name="rescale_hack_description">启用通过使用快速缩放路径，来为游戏提供缩放配置处理的传统处理方式</string>
+    <string name="rescale_hack_description">使用快速缩放路径，为游戏启用旧版的重缩放配置处理。</string>
     <string name="renderer_asynchronous_shaders">使用异步着色器</string>
-    <string name="renderer_asynchronous_shaders_description">以异步方式编译着色器。采用此方式或可减少卡顿，但也可能引入故障点。</string>
-    <string name="gpu_unswizzle_settings">GPU Unswizzle 设置</string>
-    <string name="gpu_unswizzle_settings_description">配置基于 GPU 的纹理 unswizzling 参数，或完全禁用该功能。通过调整这些设置，以尝试在性能与纹理加载质量之间取得平衡。</string>
-    <string name="gpu_unswizzle_enable">启用 GPU Unswizzle</string>
+    <string name="renderer_asynchronous_shaders_description">以异步方式编译着色器。这可能会减少卡顿，但也可能引入画面异常。</string>
+    <string name="gpu_unswizzle_settings">GPU 纹理重排（Unswizzle）设置</string>
+    <string name="gpu_unswizzle_settings_description">配置基于 GPU 的纹理重排参数，或完全禁用该功能。调整这些设置，以在性能与纹理加载质量之间取得平衡。</string>
+    <string name="gpu_unswizzle_enable">启用 GPU 纹理重排</string>
     <string name="gpu_unswizzle_disabled">禁用</string>
-    <string name="gpu_unswizzle_texture_size">GPU Unswizzle 最大纹理尺寸</string>
-    <string name="gpu_unswizzle_texture_size_description">设置基于 GPU 的纹理 unswizzling 的最大尺寸（MB）。虽然 GPU 处理中等和大型纹理的速度更快，但对于非常小的纹理，CPU 可能更为高效。通过调节此项设置，以平衡GPU 加速与 CPU 开销。</string>
-    <string name="gpu_unswizzle_stream_size">GPU Unswizzle 流大小</string>
-    <string name="gpu_unswizzle_stream_size_description">设置用于 unswizzling 大型纹理时的每帧数据限制。较高的数值可以加速纹理的加载过程，但会带来更高的帧延迟。而较低的数值则可以降低 GPU 的开销，但也可能会导致可见的纹理闪现。</string>
-    <string name="gpu_unswizzle_chunk_size">GPU Unswizzle 块大小</string>
+    <string name="gpu_unswizzle_texture_size">GPU 纹理重排最大纹理尺寸</string>
+    <string name="gpu_unswizzle_texture_size_description">设置基于 GPU 的纹理重排的最大尺寸（MB）。虽然 GPU 处理中等和大型纹理的速度更快，但对于非常小的纹理，CPU 可能更高效。调整此设置，以在 GPU 加速与 CPU 开销之间取得平衡。</string>
+    <string name="gpu_unswizzle_stream_size">GPU 纹理重排流大小</string>
+    <string name="gpu_unswizzle_stream_size_description">设置每帧用于大型纹理重排的数据上限。较高的数值可以加快纹理加载，但会增加帧延迟；较低的数值可以降低 GPU 开销，但可能导致可见的纹理突然出现。</string>
+    <string name="gpu_unswizzle_chunk_size">GPU 纹理重排块大小</string>
     <string name="gpu_unswizzle_chunk_size_description">定义了 3D 纹理每批次处理的深度切片数量。增加此数值可在高性能 GPU 上提升吞吐效率，但在性能较弱的硬件上可能会导致卡顿或驱动超时。</string>
     <string name="gpu_unswizzle_default_button">默认</string>
-
-
     <string name="extensions">扩展</string>
-
     <string name="dyna_state">扩展动态状态</string>
-    <string name="dyna_state_description">控制扩展动态状态 (EDS) 可使用的功能数目。较高的数值将允许根据驱动程序支持的动态状态来减少管线编译的次数。</string>
-    <string name="disabled">已禁用</string>
+    <string name="dyna_state_description">控制扩展动态状态（EDS）可使用的功能数量。较高的数值可以根据驱动支持的动态状态减少管线编译次数。</string>
+    <string name="disabled">禁用</string>
     <string name="vertex_input_dynamic_state">顶点输入动态状态</string>
     <string name="vertex_input_dynamic_state_description">启用此功能可实现更灵活的顶点输入处理，可能减少顶点/缓冲区的管线编译时间。</string>
     <string name="sample_shading_fraction">采样着色</string>
     <string name="sample_shading_fraction_description">允许片段着色器在多采样片段中对每个采样点执行一次操作，而非对每个片段执行一次。在提升图形显示质量的同时，会牺牲一部分性能。</string>
-
-
     <string name="display">显示</string>
-
     <string name="renderer_screen_layout">屏幕方向</string>
-    <string name="renderer_aspect_ratio">屏幕纵横比</string>
+    <string name="renderer_aspect_ratio">宽高比</string>
+    <string name="renderer_aspect_ratio_description">要去掉两侧的黑边，请选择“填充屏幕（拉伸）”。游戏绘制的是 16:9 的画面，因此除非你安装此游戏的宽屏 mod，否则画面会被拉伸。</string>
     <string name="vertical_alignment">垂直对齐</string>
     <string name="picture_in_picture">画中画</string>
     <string name="picture_in_picture_description">模拟器位于后台时最小化窗口</string>
-
-    <string name="warning_resolution">分辨率缩放至2倍或更高可能会导致问题，并可能显著降低设备速度。</string>
+    <string name="warning_resolution">已知将分辨率缩放至 2 倍或更高会导致问题，并可能使设备明显变慢。</string>
 
     <!-- Debug settings strings -->
     <string name="cpu">CPU</string>
     <string name="clocks">时钟频率</string>
     <string name="use_auto_stub">使用自动占位处理</string>
-    <string name="use_auto_stub_description">自动为缺失的服务和功能生成占位代码。这可能会提高兼容性，但也可能导致崩溃和稳定性问题</string>
-
+    <string name="use_auto_stub_description">自动为缺失的服务和功能生成占位代码。这可能会提高兼容性，但也可能导致崩溃和稳定性问题。</string>
     <string name="gpu">GPU</string>
     <string name="renderer_api">API</string>
     <string name="renderer_debug">图形调试</string>
     <string name="renderer_debug_description">将图形 API 设置为较慢的调试模式。</string>
-    <string name="patch_old_qcom_drivers">BCn 纹理补丁</string>
+    <string name="patch_old_qcom_drivers">BCn 纹理修补</string>
     <string name="patch_old_qcom_drivers_description">在 Adreno GPU 上覆盖自动 BCn 纹理格式检测。通常根据 Android 版本自动检测（在 API 28 及以上启用）。</string>
     <string name="fastmem">Fastmem</string>
-
     <string name="log">日志记录</string>
     <string name="flush_by_line">按行刷新调试日志</string>
-    <string name="flush_by_line_description">在每行写入时刷新调试日志，使在崩溃或冻结时调试更容易。</string>
+    <string name="flush_by_line_description">在每行写入时刷新调试日志，便于在崩溃或卡死时调试。</string>
+    <string name="extended_logging">启用扩展日志记录</string>
+    <string name="extended_logging_description">将日志文件大小上限从 100 MiB 提高到 1 GiB。</string>
+    <string name="log_filter">日志过滤器</string>
+    <string name="log_filter_description">控制 Lemon 的日志类别。示例：*:Info Service.LM:Debug</string>
+
     <!-- GPU Logging strings -->
     <string name="gpu_logging_header">GPU 日志</string>
     <string name="gpu_log_level">日志等级</string>
-    <string name="gpu_log_level_description">GPU 日志的详细级别(数值越高 = 细节越多,开销越大)</string>
+    <string name="gpu_log_level_description">GPU 日志的详细级别（数值越高，细节越多，开销越大）</string>
     <string name="gpu_log_vulkan_calls">记录 Vulkan API 调用</string>
     <string name="gpu_log_vulkan_calls_description">在环形缓冲区中跟踪所有 Vulkan API 调用</string>
     <string name="gpu_log_shader_dumps">转储 SPIR-V 着色器</string>
     <string name="gpu_log_shader_dumps_description">将经过重编译的 SPIR-V 二进制文件（.spv）保存到 dump 文件夹中。使用 spirv-dis/spirv-cross/spirv-val 进行检查。</string>
-    <string name="dump_guest_shaders">转储 Guest (Maxwell) 着色器</string>
-    <string name="dump_guest_shaders_description">将 Maxwell guest 着色器字节码文件（*.ash）保存到 dump 文件夹。使用 nvdisasm 进行检查。</string>
+    <string name="dump_guest_shaders">转储来宾（Maxwell）着色器</string>
+    <string name="dump_guest_shaders_description">将 Maxwell 来宾着色器字节码文件（*.ash）保存到 dump 文件夹。使用 nvdisasm 进行检查。</string>
     <string name="dump_macros">转储 Maxwell 宏</string>
     <string name="dump_macros_description">将 Maxwell 宏程序文件（*.macro）保存到 dump 文件夹。使用 envydis 进行检查。</string>
-    <string name="gpu_log_memory_tracking">追踪 GPU 内存</string>
+    <string name="gpu_log_memory_tracking">跟踪 GPU 内存</string>
     <string name="gpu_log_memory_tracking_description">监控 GPU 内存的分配和释放</string>
     <string name="gpu_log_driver_debug">驱动调试信息</string>
-    <string name="gpu_log_driver_debug_description">捕获驱动级调试信息  (Turnip breadcrumbs, 等)</string>
-    <string name="gpu_log_ring_buffer_size">环形缓存大小</string>
-    <string name="gpu_log_ring_buffer_size_description">要跟踪的最近 Vulkan 调用次数(默认值: 512)</string>
+    <string name="gpu_log_driver_debug_description">捕获驱动特有的调试信息（Turnip breadcrumbs 等）</string>
+    <string name="gpu_log_ring_buffer_size">环形缓冲区大小</string>
+    <string name="gpu_log_ring_buffer_size_description">要跟踪的最近 Vulkan 调用次数（默认值：512）</string>
     <string name="gpu_log_ring_buffer_size_hint">64 到 4096 条</string>
-
     <string name="general">常规</string>
 
     <!-- Audio settings strings -->
     <string name="audio_output_engine">输出引擎</string>
     <string name="audio_volume">音量</string>
-    <string name="audio_volume_description">指定输出的音量。</string>
+    <string name="audio_volume_description">指定音频输出的音量。</string>
 
     <!-- Input strings -->
     <string name="buttons">按键</string>
-    <string name="button_plus">＋</string>
-    <string name="button_minus">－</string>
+    <string name="button_plus">+</string>
+    <string name="button_minus">−</string>
     <string name="button_home">Home</string>
     <string name="button_capture">截图</string>
     <string name="start_pause">开始/暂停</string>
@@ -648,10 +776,10 @@
     <string name="right_stick">右摇杆</string>
     <string name="c_stick">C 摇杆</string>
     <string name="pressed">按下</string>
-    <string name="range">灵敏度</string>
+    <string name="range">范围</string>
     <string name="deadzone">死区</string>
-    <string name="modifier">轻推</string>
-    <string name="modifier_range">摇杆灵敏度</string>
+    <string name="modifier">修饰键</string>
+    <string name="modifier_range">修饰键范围</string>
     <string name="triggers">扳机键</string>
     <string name="button_sl_left">左 SL</string>
     <string name="button_sr_left">左 SR</string>
@@ -666,57 +794,70 @@
     <string name="qualified_axis">轴 %1$s%2$s</string>
     <string name="unused">未使用</string>
     <string name="input_mapping_filter">输入映射过滤器</string>
-    <string name="input_mapping_filter_description">选择一个设备过滤输入映射</string>
-    <string name="auto_map">自动映射控制器键位</string>
+    <string name="input_mapping_filter_description">选择一个设备以筛选映射输入</string>
+    <string name="auto_map">自动映射手柄</string>
     <string name="auto_map_description">选择一个设备以尝试自动映射</string>
-    <string name="attempted_auto_map">尝试为 %1$s 自动映射</string>
-    <string name="controller_type">控制器类型</string>
-    <string name="pro_controller">Pro手柄</string>
+    <string name="attempted_auto_map">已尝试使用 %1$s 自动映射</string>
+    <string name="controller_type">手柄类型</string>
+    <string name="pro_controller">Pro 手柄</string>
     <string name="handheld">掌机模式</string>
-    <string name="dual_joycons">双 Joycon 手柄</string>
-    <string name="left_joycon">左 Joycon 手柄</string>
-    <string name="right_joycon">右 Joycon 手柄</string>
-    <string name="gamecube_controller">GameCube手柄</string>
-    <string name="invert_axis">反转轴向</string>
+    <string name="dual_joycons">双 Joy-Con</string>
+    <string name="left_joycon">左 Joy-Con</string>
+    <string name="right_joycon">右 Joy-Con</string>
+    <string name="gamecube_controller">GameCube 手柄</string>
+    <string name="invert_axis">反转轴</string>
     <string name="invert_button">反转按键</string>
     <string name="toggle_button">切换按键</string>
     <string name="turbo_button">连发键</string>
-    <string name="set_threshold">阈值设定</string>
+    <string name="set_threshold">设置阈值</string>
     <string name="toggle_axis">切换轴</string>
     <string name="connected">已连接</string>
-    <string name="use_system_vibrator">使用系统马达</string>
+    <string name="use_system_vibrator">使用系统振动器</string>
     <string name="input_overlay">输入叠加层</string>
-    <string name="vibration">震动</string>
-    <string name="vibration_strength">震动强度</string>
-    <string name="profile">用户配置</string>
-    <string name="create_new_profile">新建配置文件</string>
-    <string name="enter_profile_name">输入配置文件名称</string>
-    <string name="profile_name_already_exists">该名称已被其他配置文件使用</string>
-    <string name="invalid_profile_name">无效的配置文件名称</string>
-    <string name="use_global_input_configuration">使用全局输入设置</string>
-    <string name="player_num_profile">玩家 %d 配置文件</string>
-    <string name="delete_input_profile">删除输入配置文件</string>
-    <string name="delete_input_profile_description">您确定要删除这个配置文件？此操作不可撤销。</string>
-    <string name="stick_map_description">向左移动摇杆，然后将其向上移动或按下一个按钮</string>
-    <string name="button_map_description">按下一个按钮或移动扳机键/摇杆</string>
+    <string name="vibration">振动</string>
+    <string name="vibration_strength">振动强度</string>
+    <string name="profile">手柄配置</string>
+    <string name="create_new_profile">新建手柄配置</string>
+    <string name="enter_profile_name">输入手柄配置名称</string>
+    <string name="profile_name_already_exists">手柄配置名称已存在</string>
+    <string name="invalid_profile_name">无效的手柄配置名称</string>
+    <string name="use_global_input_configuration">使用全局输入配置</string>
+    <string name="player_num_profile">玩家 %d 手柄配置</string>
+    <string name="delete_input_profile">删除手柄配置</string>
+    <string name="delete_input_profile_description">你确定要删除此手柄配置吗？此操作不可撤销。</string>
+    <string name="stick_map_description">向左移动摇杆，然后向上移动，或按下一个按键。</string>
+    <string name="button_map_description">按下一个按键或移动扳机键/摇杆。</string>
     <string name="map_dpad_direction">映射到十字方向键 %1$s</string>
     <string name="map_control">映射到 %1$s</string>
-    <string name="failed_to_load_profile">加载配置文件失败</string>
-    <string name="failed_to_save_profile">保存配置文件失败</string>
+    <string name="failed_to_load_profile">加载手柄配置失败</string>
+    <string name="failed_to_save_profile">保存手柄配置失败</string>
     <string name="reset_mapping">重置映射</string>
-    <string name="reset_mapping_description">您确定要将此控制器的所有映射重置为默认值？此操作不可撤销。</string>
+    <string name="reset_mapping_description">你确定要将此手柄的所有映射重置为默认值吗？此操作不可撤销。</string>
 
     <!-- Miscellaneous -->
-    <string name="slider_default">系统默认</string>
+    <string name="slider_default">默认</string>
     <string name="default_string">默认</string>
+    <string name="setting_choice_default">%1$s（默认）</string>
     <string name="loading">加载中…</string>
     <string name="shutting_down">正在关闭…</string>
-    <string name="reset_setting_confirmation">您要将此设定重置为默认值吗？</string>
+    <string name="reset_setting_confirmation">你要将此设置重置为默认值吗？</string>
     <string name="reset_to_default">恢复默认</string>
     <string name="reset_to_default_description">重置所有高级设置</string>
-    <string name="reset_all_settings">重置所有设置项？</string>
+    <string name="reset_all_settings">重置所有设置？</string>
     <string name="reset_all_settings_description">所有高级设置都将重置为默认。此操作无法撤销。</string>
-    <string name="settings_reset">重置设置项</string>
+    <string name="settings_reset">设置已重置</string>
+    <string name="reset_everything">重置所有设置</string>
+    <string name="reset_everything_description">恢复为全新安装时的默认值</string>
+    <string name="reset_everything_dialog_description">所有设置都会恢复为全新安装 Lemon 时的值：图形、系统、控制和按键映射、音频、虚拟手柄布局以及应用选项。你调整过的任何内容（例如分辨率、GPU 模式或图形驱动）都会恢复默认。你的游戏文件夹、存储位置、密钥、固件和存档都会保留。此操作无法撤销。</string>
+    <string name="reset_everything_delete_game_settings">同时删除每个游戏的专属设置</string>
+    <string name="reset_everything_delete_game_settings_hint">每个游戏都会恢复为全局设置。这还会移除它自己的虚拟手柄布局，以及它的更新、DLC 和 mod 的关闭状态。</string>
+    <string name="reset_everything_confirm">重置</string>
+    <string name="settings_reset_everything">所有设置已重置</string>
+    <string name="reset_everything_failed">无法重置设置</string>
+    <string name="reset_game_settings">重置此游戏的专属设置</string>
+    <string name="reset_game_settings_description">恢复为全局设置</string>
+    <string name="reset_game_settings_question">重置此游戏的专属设置？</string>
+    <string name="reset_game_settings_dialog_description">此游戏的专属设置将被移除，并重新使用全局设置。此操作无法撤销。</string>
     <string name="close">关闭</string>
     <string name="learn_more">了解更多</string>
     <string name="auto">自动</string>
@@ -744,49 +885,72 @@
     <string name="save">保存</string>
 
     <!-- GPU driver installation -->
-    <string name="select_gpu_driver_default">系统默认</string>
+    <string name="select_gpu_driver_default">默认</string>
     <string name="select_gpu_driver_error">选择的驱动无效</string>
     <string name="driver_already_installed">驱动已安装</string>
-    <string name="installed_label">%1$s (安装成功)</string>
-    <string name="system_gpu_driver">系统 GPU 驱动程序</string>
-    <string name="installing_driver">正在安装驱动程序…</string>
+    <string name="installed_label">%1$s（已安装）</string>
+    <string name="system_gpu_driver">系统 GPU 驱动</string>
+    <string name="bundled_driver_reverted_title">已切换回系统 GPU 驱动</string>
+    <string name="bundled_driver_reverted_description">内置的 Lemon-Ade 驱动在游戏显示任何内容前就导致应用关闭，因此 Lemon 已切换回设备自带的系统驱动。你可以在“设置 &gt; GPU 驱动管理器”中选择其他驱动。</string>
+    <string name="installing_driver">正在安装驱动…</string>
 
     <!-- GPU driver fetcher -->
-    <string name="show_releases">显示版本</string>
+    <string name="show_releases">显示发布版本</string>
     <string name="failed_to_fetch">获取失败</string>
     <string name="error_during_fetch">获取过程中出错</string>
-    <string name="show_downloads">显示下载</string>
-    <string name="hide_downloads">隐藏下载</string>
+    <string name="show_downloads">显示下载内容</string>
+    <string name="hide_downloads">隐藏下载内容</string>
     <string name="failed_cache_dir">缓存目录不可用</string>
     <string name="empty_response_body">空响应体</string>
     <string name="successfully_installed">%1$s 安装成功</string>
     <string name="driver_failed_title">驱动安装失败</string>
-    <string name="failed_install_driver">无法安装%1$s驱动，您的系统支持吗?</string>
+    <string name="failed_install_driver">无法安装 %1$s 驱动，你的系统支持吗？</string>
     <string name="driver_empty">下载的驱动为空，请检查网络连接</string>
-    <string name="downloading">下载中……</string>
-    <string name="installing">安装中……</string>
+    <string name="downloading">下载中…</string>
+    <string name="installing">安装中…</string>
     <string name="latest">最新</string>
-    <string name="recommended_driver">推荐驱动:</string>
+    <string name="recommended_driver">推荐驱动：</string>
+    <string name="install_recommended_driver">安装推荐驱动</string>
+    <string name="no_recommended_driver_available">尚未为此 GPU 找到推荐驱动</string>
+    <string name="performance_preset">模式</string>
+    <string name="performance_preset_description">性能、标准或画质：一键完成整套模拟器设置。</string>
+    <string name="adaptive_performance">自适应性能</string>
+    <string name="adaptive_performance_description">设备过热或性能跟不上时，自动降低图形设置并通知你。</string>
+    <string name="thermal_throttle_applied">设备温度过高——已切换到性能模式</string>
+    <string name="perf_throttle_applied">性能不足——已切换到性能模式</string>
+    <string name="adaptive_performance_notif_title">Lemon 已降低图形设置</string>
+    <string name="adaptive_performance_notif_thermal_text">你的设备温度过高，Lemon 已切换到性能模式。若想关闭此功能，请点击打开设置。</string>
+    <string name="adaptive_performance_notif_perf_text">此游戏的运行速度远未达到满速，Lemon 已切换到性能模式。若想关闭此功能，请点击打开设置。</string>
+    <string name="enabled">启用</string>
+    <string name="preset_speed">性能</string>
+    <string name="preset_speed_description">适合性能较弱设备的更轻量设置</string>
+    <string name="preset_normal">标准</string>
+    <string name="preset_normal_description">默认设置</string>
+    <string name="preset_quality">画质</string>
+    <string name="preset_quality_description">适合性能强劲设备的更清晰画面</string>
+    <string name="preset_custom">自定义</string>
+    <string name="preset_applied">已应用%1$s模式</string>
+    <string name="preset_applied_per_game">已为此游戏应用%1$s模式</string>
     <string name="gpu_model">GPU 型号</string>
-    <string name="unsupported_gpu">GPU不支持</string>
-    <string name="unsupported_gpu_warning">您的GPU不支持驱动注入。不建议设置自定义驱动。</string>
+    <string name="unsupported_gpu">不支持的 GPU</string>
+    <string name="unsupported_gpu_warning">你的 GPU 不支持驱动注入。不建议设置自定义驱动。</string>
 
     <!-- Preferences Screen -->
     <string name="preferences_settings">设置</string>
     <string name="preferences_system">系统</string>
-    <string name="preferences_system_description">主机运行模式、区域及语言</string>
+    <string name="preferences_system_description">主机模式、区域及语言</string>
     <string name="preferences_graphics">图形</string>
     <string name="preferences_graphics_description">精度等级、分辨率及着色器缓存</string>
     <string name="quick_settings">快速设置</string>
     <string name="enable_quick_settings">启用快速设置</string>
     <string name="enable_quick_settings_description">允许通过滑动和菜单按钮访问快速设置菜单</string>
-    <string name="preferences_audio">声音</string>
+    <string name="preferences_audio">音频</string>
     <string name="preferences_audio_description">输出引擎及音量</string>
     <string name="preferences_controls">控制</string>
-    <string name="preferences_controls_description">映射控制器键位输入</string>
+    <string name="preferences_controls_description">映射手柄输入</string>
     <string name="preferences_player">玩家 %d</string>
     <string name="preferences_debug">调试</string>
-    <string name="preferences_debug_description">CPU/GPU 调试、图形 API 以及 fastmem</string>
+    <string name="preferences_debug_description">CPU/GPU 调试、图形 API 以及 Fastmem</string>
     <string name="preferences_custom_paths">自定义路径</string>
     <string name="preferences_custom_paths_description">存档目录</string>
 
@@ -795,108 +959,140 @@
     <string name="custom_save_directory_description">设置自定义存档目录</string>
     <string name="reset_to_nand">恢复默认</string>
     <string name="migrate_save_data">迁移存档</string>
-    <string name="migrate_save_data_question">你是否要迁移存档位置？</string>
+    <string name="migrate_save_data_question">是否要将现有存档迁移到新位置？</string>
     <string name="save_migration_complete">迁移存档成功</string>
     <string name="save_migration_failed">迁移存档失败</string>
-    <string name="save_directory_set">存档目录设置</string>
+    <string name="save_directory_set">存档目录已设置</string>
     <string name="destination_has_saves">目标位置已存在数据。是否要覆盖它？</string>
-    <string name="all_files_permission_required">自定义路径需要 “所有文件” 访问权限</string>
+    <string name="all_files_permission_required">自定义路径需要所有文件访问权限</string>
     <string name="grant_permission">授予权限</string>
     <string name="custom_nand_directory">NAND 目录</string>
     <string name="custom_nand_directory_description">设置自定义 NAND 目录</string>
-    <string name="custom_sdmc_directory">SD卡 目录</string>
-    <string name="custom_sdmc_directory_description">设置自定义 虚拟SD卡 目录</string>
+    <string name="nand_migration">移动已安装内容</string>
+    <string name="nand_migration_question">要把固件、更新、DLC 和存档复制到新文件夹吗？如果跳过，Lemon 将无法在新位置找到它们。</string>
+    <string name="nand_migration_replace_question">新文件夹中已有内容。要把固件、更新、DLC 和存档复制过去吗？同名文件将被替换。</string>
+    <string name="nand_migration_copying">正在复制内容</string>
+    <string name="nand_migration_no_space">可用空间不足：需要 %1$s，当前可用 %2$s</string>
+    <string name="nand_migration_failed">无法复制内容，文件夹未更改。格式化为 FAT32 的存储卡无法存放超过 4 GB 的文件，exFAT 则可以。</string>
+    <string name="nand_migration_game_running">更改此文件夹前请先关闭游戏</string>
+    <string name="nand_migration_free_space">释放空间</string>
+    <string name="nand_migration_free_space_question">内容现已复制到新文件夹。要删除旧副本以释放 %1$s 空间吗？</string>
+    <string name="nand_migration_keep">保留</string>
+    <string name="nand_migration_done">内容已移动</string>
+    <string name="custom_sdmc_directory">SD 卡目录</string>
+    <string name="custom_sdmc_directory_description">设置虚拟 SD 卡的自定义存储路径</string>
     <string name="path_set">路径设置成功</string>
     <string name="skip_migration">跳过</string>
 
     <!-- Game properties -->
     <string name="info">信息</string>
-    <string name="info_description">游戏 ID、开发者及版本信息</string>
-    <string name="per_game_settings">游戏单独设置</string>
-    <string name="per_game_settings_description">编辑此游戏的单独设置项</string>
-    <string name="launch_options">载入配置</string>
+    <string name="info_description">程序 ID、开发商、版本</string>
+    <string name="per_game_settings">游戏专属设置</string>
+    <string name="add_to_favorites">添加到收藏</string>
+    <string name="remove_from_favorites">从收藏中移除</string>
+    <string name="add_to_home_screen">添加到主屏幕</string>
+    <string name="widget_description">启动你最近游玩的游戏</string>
+    <string name="widget_no_recent_game">打开 Lemon</string>
+    <string name="widget_game_icon_desc">游戏图标</string>
+    <string name="per_game_settings_description">编辑此游戏的专属设置</string>
+    <string name="launch_options">启动配置</string>
     <string name="path">路径</string>
-    <string name="program_id">游戏 ID</string>
+    <string name="program_id">程序 ID</string>
     <string name="developer">开发商</string>
     <string name="version">版本</string>
-    <string name="copy_details">复制明细</string>
-    <string name="add_ons">附加项</string>
-    <string name="add_ons_description">管理 mod、游戏更新及 DLC</string>
-    <string name="playtime">游玩时间:</string>
-    <string name="reset_playtime">清除游戏时间</string>
-    <string name="reset_playtime_description">将当前游戏的游戏时间重置为 0 秒</string>
-    <string name="reset_playtime_warning_description">者会讲出当前游戏的游戏时间数据。您确定吗\?</string>
-    <string name="playtime_reset_successfully">已重置游戏时间</string>
-    <string name="edit_playtime">编辑游戏时间</string>
+    <string name="copy_details">复制详细信息</string>
+    <string name="add_ons">附加内容</string>
+    <string name="add_ons_description">开启或关闭 mod、更新与 DLC</string>
+    <string name="playtime">游玩时间：</string>
+    <string name="reset_playtime">清除游玩时间</string>
+    <string name="reset_playtime_description">将当前游戏的游玩时间重置为 0 秒</string>
+    <string name="reset_playtime_warning_description">这将清除当前游戏的游玩时间数据。你确定吗？</string>
+    <string name="playtime_reset_successfully">游玩时间已重置</string>
+    <string name="edit_playtime">编辑游玩时间</string>
     <string name="hours">小时</string>
     <string name="minutes">分钟</string>
-    <string name="hours_abbr">小时</string>
+    <string name="hours_abbr">时</string>
     <string name="minutes_abbr">分</string>
     <string name="seconds_abbr">秒</string>
-    <string name="hours_must_be_between_0_and_9999">小时必须为 0 到 9999 之间</string>
-    <string name="minutes_must_be_between_0_and_59">分钟必须为 0 到 59 之间</string>
-    <string name="seconds_must_be_between_0_and_59">秒必须为 0 到 59 之间</string>
-    <string name="playtime_updated_successfully">已成功更新游戏时间</string>
+    <string name="hours_must_be_between_0_and_9999">小时必须在 0 到 9999 之间</string>
+    <string name="minutes_must_be_between_0_and_59">分钟必须在 0 到 59 之间</string>
+    <string name="seconds_must_be_between_0_and_59">秒必须在 0 到 59 之间</string>
+    <string name="playtime_updated_successfully">已成功更新游玩时间</string>
+    <string name="game_never_played">从未游玩</string>
+    <string name="game_last_played">上次游玩：%1$s</string>
+    <plurals name="game_sessions_count">
+        <item quantity="other">%d 次游玩</item>
+    </plurals>
+    <string name="statistics">统计</string>
+    <string name="statistics_summary_games">你的游戏库中有 %d 款游戏</string>
+    <string name="statistics_summary_playtime">累计游玩 %s</string>
+    <string name="statistics_sort_by">排序方式</string>
+    <string name="statistics_sort_playtime">游玩时间</string>
+    <string name="statistics_sort_last_played">上次游玩</string>
+    <string name="statistics_sort_sessions">游玩次数</string>
     <string name="clear_shader_cache">清除着色器缓存</string>
     <string name="clear_shader_cache_description">删除此游戏的所有着色器缓存</string>
-    <string name="clear_shader_cache_warning_description">由于着色器缓存需要重新生成，您将遇到更多卡顿</string>
+    <string name="clear_shader_cache_warning_description">由于着色器缓存需要重新生成，你会遇到更多卡顿</string>
     <string name="cleared_shaders_successfully">着色器缓存清除成功</string>
-    <string name="driver_shader_wipe_dialog_title">已清理着色器</string>
-    <string name="driver_shader_wipe_dialog_message">Lemon 已自动清空所有着色器缓存，以维持 Vulkan 管线验证流程。在切换 GPU 驱动程序时，此操作是必要的，可防止崩溃和画面异常。在着色器重构期间，您可能会感受到些许卡顿。</string>
-    <string name="addons_game">附加项: %1$s</string>
-    <string name="save_data">保存数据</string>
-    <string name="save_data_description">管理此游戏的保存数据</string>
-    <string name="delete_save_data">删除保存数据</string>
-    <string name="delete_save_data_description">删除此游戏的所有保存数据</string>
-    <string name="delete_save_data_warning_description">这将删除此游戏的所有保存数据且不可撤销。您确定要继续吗？</string>
-    <string name="save_data_deleted_successfully">保存数据删除成功</string>
+    <string name="driver_shader_wipe_dialog_title">着色器已清除</string>
+    <string name="driver_shader_wipe_dialog_message">Lemon 已清除此游戏的着色器缓存，每次 GPU 驱动变更时都会这样做：由其他驱动构建的着色器可能导致游戏崩溃或渲染错误。着色器重新构建期间可能会出现一些卡顿。</string>
+    <string name="addons_game">附加内容：%1$s</string>
+    <string name="save_data">存档</string>
+    <string name="save_data_description">管理此游戏的存档</string>
+    <string name="delete_save_data">删除存档</string>
+    <string name="delete_save_data_description">删除此游戏的所有存档</string>
+    <string name="delete_save_data_warning_description">这将删除此游戏的所有存档且不可撤销。你确定要继续吗？</string>
+    <string name="save_data_deleted_successfully">存档已删除</string>
     <string name="select_content_type">内容类型</string>
-    <string name="updates_and_dlc">游戏更新和 DLC</string>
-    <string name="mods_and_cheats">Mod 和金手指</string>
-    <string name="addon_notice">附加项重要提醒</string>
+    <string name="updates_and_dlc">更新与 DLC</string>
+    <string name="mods_and_cheats">mod 与金手指</string>
+    <string name="addon_notice">附加内容重要提示</string>
+
     <!-- \"cheats/" "romfs/" and \"exefs/ should not be translated -->
-    <string name="addon_notice_description">为了安装 mod 和金手指，您必须选择一个包含 cheats/、romfs/ 或 exefs/ 目录的文件夹。我们无法验证这些内容是否与您的游戏兼容，所以请小心使用！</string>
+    <string name="addon_notice_description">为了安装 mod 和金手指，你必须选择一个包含 cheats/、romfs/ 或 exefs/ 目录的文件夹。我们无法验证这些内容是否与你的游戏兼容，所以请小心使用！</string>
     <string name="invalid_directory">无效目录</string>
+
     <!-- \"cheats/" "romfs/" and \"exefs/ should not be translated -->
-    <string name="invalid_directory_description">请确保您选择的目录下包含 cheats/、romfs/ 或 exefs/ 文件夹然后重试。</string>
-    <string name="addon_installed_successfully">附加项安装成功</string>
-    <string name="verifying_content">验证安装内容...</string>
-    <string name="content_install_notice">安装提醒</string>
-    <string name="content_install_notice_description">您选择安装的内容与此游戏不匹配。\n要继续安装吗？</string>
+    <string name="invalid_directory_description">请确保你选择的目录下包含 cheats/、romfs/ 或 exefs/ 文件夹，然后重试。</string>
+    <string name="addon_installed_successfully">附加内容安装成功</string>
+    <string name="verifying_content">正在验证内容…</string>
+    <string name="content_install_notice">内容安装提示</string>
+    <string name="content_install_notice_description">你选择的内容与此游戏不匹配。\n仍要安装吗？</string>
     <string name="confirm_uninstall">卸载确认</string>
-    <string name="confirm_uninstall_description">您确定要卸载此附加项吗？</string>
+    <string name="confirm_uninstall_description">你确定要卸载此附加内容吗？</string>
     <string name="verify_integrity">完整性验证</string>
-    <string name="verifying">验证中...</string>
+    <string name="verifying">验证中…</string>
     <string name="verify_success">完整性验证成功！</string>
     <string name="verify_failure">完整性验证失败！</string>
     <string name="verify_failure_description">文件可能已经损坏</string>
     <string name="verify_no_result">无法执行完整性验证</string>
     <string name="verify_no_result_description">未检查文件的完整性</string>
-    <string name="verification_failed_for">下列文件校验失败:\n%1$s</string>
-    <string name="share_game_settings">共享配置</string>
+    <string name="verification_failed_for">以下文件验证失败：\n%1$s</string>
+    <string name="share_game_settings">分享配置</string>
     <string name="import_config">导入配置</string>
     <string name="export_config">导出配置</string>
-    <string name="share_config_failed">共享配置文件失败</string>
+    <string name="share_config_failed">分享配置文件失败</string>
 
     <!-- ROM loading errors -->
-    <string name="loader_error_encrypted">您的 ROM 已加密</string>
-    <string name="loader_error_encrypted_roms_description"><![CDATA[请按照指南重新转储您的<a href=\"https://yuzu-mirror.github.io/help/quickstart/#dumping-physical-titles-game-cards\">游戏卡带</a>或<a href=\"https://yuzu-mirror.github.io/help/quickstart/#dumping-digital-titles-eshop\">数字版游戏</a>。]]></string>
-    <string name="loader_error_encrypted_keys_description"><![CDATA[请确保 <a href=\"https://yuzu-mirror.github.io/help/quickstart/#dumping-prodkeys-and-titlekeys\">prod.keys</a> 文件已安装，使得游戏可以被解密。]]></string>
+    <string name="loader_error_encrypted">你的 ROM 已加密</string>
+    <string name="loader_error_encrypted_roms_description"><![CDATA[请按照指南重新转储你的<a href=\"https://yuzu-mirror.github.io/help/quickstart/#dumping-physical-titles-game-cards\">游戏卡带</a>或<a href=\"https://yuzu-mirror.github.io/help/quickstart/#dumping-digital-titles-eshop\">已安装的数字版游戏</a>。]]></string>
+    <string name="loader_error_encrypted_keys_description"><![CDATA[请确保 <a href=\"https://yuzu-mirror.github.io/help/quickstart/#dumping-prodkeys-and-titlekeys\">prod.keys</a> 文件已安装，以便解密游戏。]]></string>
     <string name="loader_error_video_core">初始化视频核心时发生错误</string>
-    <string name="loader_error_video_core_description">这通常由不兼容的 GPU 驱动程序造成，安装自定义 GPU 驱动程序可能解决此问题。</string>
+    <string name="loader_error_video_core_description">这通常由不兼容的 GPU 驱动造成，安装自定义 GPU 驱动可能解决此问题。</string>
     <string name="loader_error_file_not_found">ROM 文件不存在</string>
-
     <string name="loader_requires_firmware">游戏需要固件</string>
+    <string name="loader_requires_firmware_description"><![CDATA[此游戏可能需要固件才能正常运行，而你尚未安装任何固件。请先安装固件再启动，或按\"确定\"仍然启动。]]></string>
+
     <!-- Intent Launch strings -->
-    <string name="searching_for_game">正在搜索游戏...</string>
-    <string name="game_not_found_for_title_id">未找到标题ID的游戏: %1$s</string>
+    <string name="searching_for_game">正在搜索游戏…</string>
+    <string name="game_not_found_for_title_id">未找到 Title ID 为 %1$s 的游戏</string>
     <string name="custom_settings_failed_title">自定义设置失败</string>
-    <string name="custom_settings_failed_message">无法应用自定义设置 %1$s: %2$s</string>
+    <string name="custom_settings_failed_message">无法为 %1$s 应用自定义设置：%2$s</string>
     <string name="launch_with_default_settings">使用默认设置启动</string>
     <string name="launch_cancelled">启动已取消</string>
-    <string name="custom_settings_failure_reasons">无法应用请求的设置。这可能是由于缺少GPU驱动程序或配置问题。</string>
+    <string name="custom_settings_failure_reasons">无法应用所请求的设置。这可能是由于缺少 GPU 驱动或配置问题。</string>
     <string name="custom_settings_applied">已应用自定义设置</string>
-    <string name="launching_game">正在启动 %1$s...</string>
+    <string name="launching_game">正在启动 %1$s…</string>
     <string name="failed_to_initialize_game">无法初始化游戏</string>
     <string name="custom_intent_launch_message_with_settings">是否要使用自定义设置启动 %1$s？</string>
     <string name="custom_intent_launch_message">是否要启动 %1$s？</string>
@@ -907,39 +1103,131 @@
     <string name="config_write_failed">无法写入配置文件</string>
     <string name="config_apply_failed">无法应用配置</string>
     <string name="config_already_exists_title">配置已存在</string>
-    <string name="config_already_exists_message">已存在 %1$s 的自定义设置。\n\n您要覆盖现存的配置文件吗\?\n\n此操作无法被撤销。</string>
-    <string name="config_exists_prompt">正在检查现有配置...</string>
+    <string name="config_already_exists_message">%1$s 已有自定义设置。\n\n要覆盖现有配置吗？\n\n此操作无法撤销。</string>
+    <string name="config_exists_prompt">正在检查现有配置…</string>
     <string name="overwrite_cancelled">覆盖已取消</string>
     <string name="overwrite">覆盖</string>
 
     <!-- Driver strings -->
-    <string name="driver_not_found">未安装所需的驱动程序: %s</string>
-    <string name="invalid_driver_file">无效的驱动程序文件: %s</string>
-    <string name="network_unavailable">无可用网络连接。请检查您的互联网连接并重试。</string>
-    <string name="driver_missing_title">需要GPU驱动程序</string>
-    <string name="driver_missing_message">游戏配置所需的 GPU 驱动 \"%s\" 尚未安装到您的设备中。\n\n您要立即下载并安装吗\?</string>
-    <string name="driver_download_cancelled">驱动程序下载已取消。没有所需的驱动程序无法启动游戏。</string>
+    <string name="driver_not_found">未安装所需的驱动：%s</string>
+    <string name="invalid_driver_file">无效的驱动文件：%s</string>
+    <string name="network_unavailable">无可用网络连接。请检查你的互联网连接并重试。</string>
+    <string name="driver_missing_title">需要 GPU 驱动</string>
+    <string name="driver_missing_message">此游戏的配置需要 GPU 驱动“%s”，但你的设备尚未安装。\n\n要立即下载并安装吗？</string>
+    <string name="driver_download_cancelled">驱动下载已取消。缺少所需的驱动，游戏无法启动。</string>
     <string name="download">下载</string>
 
     <!-- Emulation Menu -->
     <string name="emulation_exit">退出模拟</string>
     <string name="emulation_done">完成</string>
-    <string name="emulation_toggle_controls">按键切换</string>
-    <string name="emulation_rel_stick_center">相对摇杆中心</string>
+    <string name="emulation_touch_overlay_edit_hint">拖动可移动，长按可调整大小。</string>
+    <string name="emulation_toggle_controls">切换按键显示</string>
+    <string name="emulation_rel_stick_center">摇杆相对中心</string>
     <string name="emulation_dpad_slide">十字方向键滑动</string>
+    <string name="emulation_button_slide">按键滑动</string>
     <string name="emulation_haptics">触觉反馈</string>
-    <string name="emulation_show_overlay">显示触控叠加层</string>
-    <string name="emulation_hide_overlay">隐藏触控叠加层</string>
+    <string name="emulation_show_overlay">显示虚拟手柄</string>
+    <string name="emulation_hide_overlay">隐藏虚拟手柄</string>
     <string name="emulation_toggle_all">全部切换</string>
     <string name="emulation_control_adjust">调整触控叠加层</string>
     <string name="emulation_control_scale">缩放</string>
     <string name="emulation_control_opacity">不透明度</string>
     <string name="emulation_touch_overlay_reset">重置触控叠加层</string>
     <string name="emulation_touch_overlay_edit">编辑触控叠加层</string>
-    <string name="emulation_snap_to_grid">对齐到网格</string>
+    <string name="emulation_overlay_layout">虚拟手柄布局</string>
+    <string name="overlay_presets">布局预设</string>
+    <string name="overlay_preset_default">默认</string>
+    <string name="overlay_preset_big">大按钮</string>
+    <string name="overlay_preset_swapped">交换十字方向键/摇杆</string>
+    <string name="overlay_press_mode">按下时</string>
+    <string name="overlay_press_mode_normal">普通</string>
+    <string name="overlay_press_mode_toggle">切换</string>
+    <string name="overlay_press_mode_turbo">连发</string>
+    <string name="emulation_snap_to_grid">对齐网格</string>
     <string name="emulation_pause">暂停模拟</string>
     <string name="emulation_unpause">继续模拟</string>
-    <string name="emulation_input_overlay">触控叠加层选项</string>
+    <string name="emulation_quick_save_state">即时存档</string>
+    <string name="emulation_quick_load_state">即时读档</string>
+    <string name="emulation_load_slot">读取存档</string>
+    <string name="emulation_load_slot_title">读取即时存档</string>
+    <string name="emulation_load_slot_gone">无法读取：游戏进度已越过此存档。</string>
+    <string name="emulation_load_slot_just_now">刚刚</string>
+    <string name="emulation_load_slot_quick_load">即时读档 · %1$s</string>
+    <string name="emulation_load_slot_yesterday_at">昨天 %1$s</string>
+    <string name="emulation_load_slot_confirm_title">读取 %1$s 的即时存档？</string>
+    <plurals name="emulation_load_slot_confirm_message">
+        <item quantity="other">读档只能回退，因此在此之后创建的 %d 个即时存档将被删除。</item>
+    </plurals>
+    <string name="emulation_load_slot_load">读取</string>
+    <string name="emulation_quick_save_state_no_space">存储空间不足，无法创建即时存档</string>
+    <string name="hotkey_load_slot">读取存档</string>
+    <string name="quick_save_slots">保留的即时存档数量</string>
+    <string name="quick_save_slots_description">保留多少个即时存档。每个占用 1–2 GB 存储空间。</string>
+    <string name="hotkeys">热键</string>
+    <string name="hotkeys_need_controller">热键需要实体手柄</string>
+    <string name="hotkey_toggle_stats_overlay">切换性能统计叠加层</string>
+    <string name="hotkey_toggle_soc_overlay">切换设备信息叠加层</string>
+    <string name="hotkey_exit_press_again">再按一次退出</string>
+    <string name="hotkey_confirm_exit">退出时确认？</string>
+    <string name="hotkey_enable_button">热键启用键</string>
+    <string name="hotkey_enable_button_capture">请按下要与每个热键一起按住的按键。单独轻按一下或长按此键时，游戏仍会收到该按键。</string>
+    <string name="hotkey_enable_part">每个热键都需要同时按住热键启用键（%1$s）。</string>
+    <string name="hotkey_needs_another_button">请同时按住另一个按键和 %1$s。</string>
+    <string name="hotkey_press_one_button">请按一个按键。</string>
+    <string name="gamepad_hotkey_capture">同时按住此热键所需的手柄按键，然后全部松开。请选择游戏不会同时用到的按键组合。</string>
+    <string name="emulation_quick_save_state_success">即时存档已保存</string>
+    <string name="emulation_quick_save_state_failure">保存即时存档失败</string>
+    <string name="emulation_quick_load_state_success">即时存档已读取</string>
+    <string name="emulation_quick_load_state_failure">读取即时存档失败</string>
+    <string name="emulation_quick_state_no_safe_moment">游戏正忙，请稍候重试。</string>
+    <string name="emulation_quick_load_state_incompatible">无法读取：自你保存即时存档以来，游戏执行了即时读档暂时无法撤销的操作。未做任何更改。</string>
+    <string name="emulation_quick_load_state_game_loading">游戏正在加载，请稍候重试。</string>
+    <string name="emulation_quick_load_state_not_this_session">本次运行中没有即时存档</string>
+    <string name="emulation_quick_load_state_moved_past">游戏进度已越过此存档，无法读取。请重新创建一个即时存档。</string>
+    <string name="emulation_quick_save_state_working">正在保存即时存档…</string>
+    <string name="emulation_quick_load_state_working">正在读取即时存档…</string>
+    <string name="emulation_quick_save_state_still_working">即时存档仍在处理中…</string>
+    <string name="emulation_quick_load_state_still_working">即时读档仍在处理中…</string>
+    <string name="lemon_cheater">Lemon Cheater</string>
+    <string name="lemon_cheater_value_hint">数值</string>
+    <string name="lemon_cheater_new_search">新搜索</string>
+    <string name="lemon_cheater_refine">筛选</string>
+    <string name="lemon_cheater_write">写入</string>
+    <string name="lemon_cheater_no_results">没有结果</string>
+    <string name="lemon_cheater_results_count">%1$d 个结果</string>
+    <string name="lemon_cheater_searching">处理中…</string>
+    <string name="lemon_cheater_showing_subset">显示 %1$d / %2$d 个结果——请继续筛选</string>
+    <string name="lemon_cheater_write_failure">写入数值失败</string>
+    <string name="lemon_cheater_invalid_value">请输入整数</string>
+    <string name="lemon_cheater_new_value_hint">新数值</string>
+    <string name="lemon_cheater_blind_search">盲搜</string>
+    <string name="lemon_cheater_increased">增加了</string>
+    <string name="lemon_cheater_decreased">减少了</string>
+    <string name="lemon_cheater_unchanged">未变化</string>
+    <string name="lemon_cheater_snapshot_taken">已记录快照——在游戏中改变数值，然后点击“增加了”或“减少了”。</string>
+    <string name="lemon_cheater_view_results">结果</string>
+    <string name="lemon_cheater_view_frozen">已冻结（%1$d）</string>
+    <string name="lemon_cheater_freeze">冻结此数值</string>
+    <string name="lemon_cheater_unfreeze">解除冻结</string>
+    <string name="lemon_cheater_no_frozen">没有已冻结的数值</string>
+    <string name="lemon_cheater_type_int">整数</string>
+    <string name="lemon_cheater_type_float">浮点数</string>
+    <string name="lemon_cheater_invalid_float">请输入数字，例如 87.5</string>
+    <string name="lemon_cheater_type_changed">数值类型已更改，请重新搜索</string>
+    <string name="lemon_macro">宏</string>
+    <string name="lemon_macro_record">录制</string>
+    <string name="lemon_macro_stop_recording">停止录制</string>
+    <string name="lemon_macro_play">播放</string>
+    <string name="lemon_macro_stop_playing">停止</string>
+    <string name="lemon_macro_repeat">循环</string>
+    <string name="lemon_macro_status_recording">正在录制… %1$d 个事件</string>
+    <string name="lemon_macro_status_playing">正在播放…</string>
+    <string name="lemon_macro_status_ready">已录制 %1$d 个事件</string>
+    <string name="lemon_macro_no_macro">尚未录制宏</string>
+    <string name="lemon_macro_overlay_hidden_warning">虚拟手柄已隐藏——录制只会捕获虚拟手柄的输入，因此显示前不会录制任何内容。</string>
+    <string name="lemon_macro_show_overlay">显示虚拟手柄</string>
+    <string name="emulation_input_overlay">屏幕虚拟按键</string>
+    <string name="emulation_overlays">叠加层</string>
     <string name="load_amiibo">加载 Amiibo</string>
     <string name="touchscreen">触摸屏</string>
     <string name="lock_drawer">锁定侧边栏</string>
@@ -949,12 +1237,11 @@
     <!-- Amiibo -->
     <string name="amiibo_title">Amiibo</string>
     <string name="amiibo_removed_message">当前的 Amiibo 已被移除。</string>
-    <string name="amiibo_wrong_state">当前游戏并没有在寻找 Amiibos</string>
-    <string name="amiibo_not_valid">选择的文件并不是有效的 amiibo</string>
-    <string name="amiibo_in_use">选择的文件已在使用中</string>
-    <string name="amiibo_unknown_error">发生了未知错误</string>
+    <string name="amiibo_wrong_state">当前游戏不在等待 Amiibo。</string>
+    <string name="amiibo_not_valid">所选文件不是有效的 Amiibo。</string>
+    <string name="amiibo_in_use">所选文件已在使用中。</string>
+    <string name="amiibo_unknown_error">发生了未知错误。</string>
     <string name="amiibo_load_success">已加载 Amiibo</string>
-
 
     <!-- Software keyboard -->
     <string name="software_keyboard">软键盘</string>
@@ -962,14 +1249,14 @@
     <!-- Errors and warnings -->
     <string name="abort_button">中止</string>
     <string name="continue_button">继续</string>
-    <string name="system_archive_not_found">未找到系统档案</string>
-    <string name="system_archive_not_found_message">%s 已丢失。请重新转储您的系统档案。\n继续模拟可能会导致崩溃。</string>
-    <string name="system_archive_general">系统档案</string>
-    <string name="save_load_error">保存/载入发生错误</string>
+    <string name="system_archive_not_found">未找到系统归档</string>
+    <string name="system_archive_not_found_message">%s 缺失。请转储你的系统归档。\n继续模拟可能会导致崩溃。</string>
+    <string name="system_archive_general">系统归档</string>
+    <string name="save_load_error">即时存档/读档错误</string>
     <string name="fatal_error">致命错误</string>
     <string name="fatal_error_message">发生致命错误。请查阅日志获取详细信息。\n继续模拟可能会导致崩溃。</string>
     <string name="device_memory_inadequate">设备内存：%1$s\n建议：%2$s</string>
-    <string name="memory_formatted">%1$s%2$s</string>
+    <string name="memory_formatted">%1$s %2$s</string>
     <string name="no_game_present">当前没有可启动的游戏！</string>
 
     <!-- Region Names -->
@@ -982,9 +1269,9 @@
     <string name="region_taiwan">台湾</string>
 
     <!-- Memory Layouts -->
-    <string name="memory_4gb">4GB (推荐)</string>
-    <string name="memory_6gb">6GB (不安全)</string>
-    <string name="memory_8gb">8GB (不安全)</string>
+    <string name="memory_4gb">4 GB（推荐）</string>
+    <string name="memory_6gb">6 GB（不安全）</string>
+    <string name="memory_8gb">8 GB（不安全）</string>
 
     <!-- CPU clock levels -->
     <string name="clock_normal">正常</string>
@@ -997,29 +1284,31 @@
     <string name="fast_gpu_high">超频</string>
 
     <!-- GPU swizzle texture size -->
-    <string name="gpu_texturesizeswizzle_verysmall">极小 (16 MB)</string>
-    <string name="gpu_texturesizeswizzle_small">较小 (32 MB)</string>
-    <string name="gpu_texturesizeswizzle_normal">正常 (128 MB)</string>
-    <string name="gpu_texturesizeswizzle_large">较大 (256 MB)</string>
-    <string name="gpu_texturesizeswizzle_verylarge">极大 (512 MB)</string>
+    <string name="gpu_texturesizeswizzle_verysmall">极小（16 MB）</string>
+    <string name="gpu_texturesizeswizzle_small">小（32 MB）</string>
+    <string name="gpu_texturesizeswizzle_normal">标准（128 MB）</string>
+    <string name="gpu_texturesizeswizzle_large">大（256 MB）</string>
+    <string name="gpu_texturesizeswizzle_verylarge">极大（512 MB）</string>
 
     <!-- GPU swizzle streams -->
-    <string name="gpu_swizzle_verylow">极低 (4 MB)</string>
-    <string name="gpu_swizzle_low">低 (8 MB)</string>
-    <string name="gpu_swizzle_normal">正常 (16 MB)</string>
-    <string name="gpu_swizzle_medium">中 (32 MB)</string>
-    <string name="gpu_swizzle_high">高 (64 MB)</string>
+    <string name="gpu_swizzle_verylow">极低（4 MB）</string>
+    <string name="gpu_swizzle_low">低（8 MB）</string>
+    <string name="gpu_swizzle_normal">标准（16 MB）</string>
+    <string name="gpu_swizzle_medium">中（32 MB）</string>
+    <string name="gpu_swizzle_high">高（64 MB）</string>
 
     <!-- GPU swizzle chunks -->
-    <string name="gpu_swizzlechunk_verylow">极低 (32)</string>
-    <string name="gpu_swizzlechunk_low">低 (64)</string>
-    <string name="gpu_swizzlechunk_normal">正常 (128)</string>
-    <string name="gpu_swizzlechunk_medium">中 (256)</string>
-    <string name="gpu_swizzlechunk_high">高 (512)</string>
+    <string name="gpu_swizzlechunk_verylow">极低（32）</string>
+    <string name="gpu_swizzlechunk_low">低（64）</string>
+    <string name="gpu_swizzlechunk_normal">标准（128）</string>
+    <string name="gpu_swizzlechunk_medium">中（256）</string>
+    <string name="gpu_swizzlechunk_high">高（512）</string>
 
     <!-- Temperature Units -->
     <string name="temperature_celsius">摄氏度</string>
     <string name="temperature_fahrenheit">华氏度</string>
+
+    <!-- Language Names -->
 
     <!-- Memory Sizes -->
     <string name="memory_byte_shorthand">B</string>
@@ -1030,6 +1319,7 @@
     <string name="memory_petabyte">PB</string>
     <string name="memory_exabyte">EB</string>
 
+    <!-- Renderer APIs -->
     <string name="renderer_none">无</string>
 
     <!-- Renderer Accuracy -->
@@ -1043,27 +1333,36 @@
 
     <!-- GPU Fence Behavior -->
 
-    <string name="vram_usage_conservative">保守式</string>
-    <string name="vram_usage_aggressive">主动式</string>
+    <!-- ASTC Decoding Method Choices -->
+    <string name="vram_usage_conservative">保守</string>
+    <string name="vram_usage_aggressive">激进</string>
+
+    <!-- Resolutions -->
 
     <!-- Renderer VSync -->
-    <string name="renderer_vsync_immediate">即时 (关闭)</string>
-    <string name="renderer_vsync_mailbox">Mailbox</string>
-    <string name="renderer_vsync_fifo">FIFO (开启)</string>
-    <string name="renderer_vsync_fifo_relaxed">FIFO Relaxed</string>
+    <string name="renderer_vsync_immediate">立即（关闭）</string>
+    <string name="renderer_vsync_mailbox">邮箱模式（Mailbox）</string>
+    <string name="renderer_vsync_fifo">FIFO（开启）</string>
+    <string name="renderer_vsync_fifo_relaxed">FIFO（宽松）</string>
+
+    <!-- Scaling Filters -->
 
     <!-- Anti-Aliasing -->
     <string name="anti_aliasing_none">无</string>
+
     <!-- Screen Layouts -->
     <string name="screen_layout_auto">自动</string>
-    <string name="screen_layout_sensor_landscape">传感器方向横屏</string>
+    <string name="screen_layout_sensor_landscape">跟随传感器横屏</string>
     <string name="screen_layout_landscape">横屏</string>
     <string name="screen_layout_reverse_landscape">反向横屏</string>
-    <string name="screen_layout_sensor_portrait">传感器方向竖屏</string>
+    <string name="screen_layout_sensor_portrait">跟随传感器竖屏</string>
     <string name="screen_layout_portrait">竖屏</string>
     <string name="screen_layout_reverse_portrait">反向竖屏</string>
 
-    <string name="ratio_stretch">拉伸窗口</string>
+    <!-- Aspect Ratios -->
+    <string name="ratio_stretch">填充屏幕（拉伸）</string>
+
+    <!-- CPU Backend -->
 
     <!-- CPU Accuracy -->
     <string name="cpu_accuracy_accurate">精确</string>
@@ -1072,16 +1371,26 @@
     <string name="cpu_accuracy_debugging">调试</string>
 
     <!-- Freedreno Settings -->
+    <string name="freedreno_settings_title">驱动环境变量</string>
     <string name="gpu_driver_settings">GPU 驱动设置</string>
     <string name="freedreno_presets">快速预设</string>
     <string name="freedreno_current_settings">当前设置</string>
+    <string name="freedreno_debug">添加变量</string>
+    <string name="freedreno_var_name">变量名（例如 TU_DEBUG、PANVK_DEBUG）</string>
     <string name="freedreno_var_value">变量值</string>
     <string name="freedreno_add_variable">添加变量</string>
     <string name="freedreno_clear_all">全部清除</string>
-    <string name="freedreno_variable_added">添加变量 %1$s</string>
-    <string name="freedreno_preset_applied">应用预设 \'%1$s\'</string>
+    <string name="freedreno_saved">驱动变量已保存</string>
+    <string name="freedreno_cleared_all">已清除所有驱动变量</string>
+    <string name="freedreno_variable_added">已添加变量 %1$s</string>
+    <string name="freedreno_preset_applied">已应用预设“%1$s”</string>
     <string name="freedreno_error_empty_name">变量名不能为空</string>
-    <string name="freedreno_error_setting_variable">变量设置失败</string>
+    <string name="freedreno_error_setting_variable">设置变量失败</string>
+    <string name="freedreno_info_title">关于驱动变量</string>
+    <string name="freedreno_info_description">Mesa GPU 驱动的选项：Adreno 上为 Turnip，Mali 上为 PanVK。这些变量只影响上述驱动，不影响系统驱动。点击“保存”以保留设置。驱动会在加载时读取这些变量，因此如果游戏运行后变量发生变化，Lemon 会在你下次打开游戏时自动重启。文档：https://docs.mesa3d.org/drivers/freedreno.html 和 https://docs.mesa3d.org/drivers/panfrost.html</string>
+    <string name="freedreno_per_game_title">驱动环境变量</string>
+    <string name="freedreno_per_game_description">此游戏的 GPU 驱动（Turnip、PanVK）的环境变量</string>
+    <string name="freedreno_per_game_saved">已保存此游戏的驱动变量</string>
 
     <!-- Gamepad Buttons -->
     <string name="gamepad_d_pad">十字方向键</string>
@@ -1095,12 +1404,12 @@
 
     <!-- App options -->
     <string name="change_app_theme">切换主题</string>
-    <string name="theme_default">系统默认</string>
+    <string name="theme_default">默认</string>
     <string name="theme_material_you">Material You</string>
     <string name="app_settings">应用设置</string>
     <string name="theme_and_color">主题与颜色</string>
     <string name="fullscreen_mode">全屏模式</string>
-    <string name="fullscreen_mode_description">于应用中隐藏 Android 系统栏，若要短暂显示只需从屏幕边缘向内滑动即可。</string>
+    <string name="fullscreen_mode_description">在应用各界面隐藏 Android 系统栏。从屏幕边缘滑动可临时显示。</string>
 
     <!-- Theme Modes -->
     <string name="change_theme_mode">更改主题模式</string>
@@ -1108,20 +1417,27 @@
     <string name="theme_mode_light">浅色</string>
     <string name="theme_mode_dark">深色</string>
 
+    <!-- Audio output engines -->
+
+    <!-- Anisotropic filtering options -->
+
     <!-- Black backgrounds theme -->
     <string name="use_black_backgrounds">使用黑色背景</string>
-    <string name="use_black_backgrounds_description">使用深色主题时，套用黑色背景。</string>
+    <string name="use_black_backgrounds_description">使用深色主题时，应用黑色背景。</string>
 
     <!-- Buttons -->
     <string name="enable_folder_button">文件夹</string>
     <string name="enable_folder_button_description">显示添加游戏文件夹的按钮</string>
     <string name="enable_qlaunch_button">QLaunch</string>
     <string name="enable_qlaunch_button_description">显示启动 QLaunch 的按钮</string>
+    <string name="boot_into_qlaunch">启动时进入 QLaunch</string>
+    <string name="boot_into_qlaunch_description">从桌面启动器打开 Lemon 时，会启动 QLaunch（主机的主菜单）。需要固件。</string>
 
     <!-- App Language -->
-    <string name="app_language">应用使用的语言</string>
+    <string name="app_language">应用语言</string>
     <string name="app_language_description">更改应用界面语言</string>
     <string name="app_language_system">跟随系统</string>
+
     <!-- Static Themes -->
     <string name="static_theme_color">主题颜色</string>
     <string name="lemon_theme">Lemon</string>
@@ -1149,52 +1465,309 @@
     <!-- Applet Modes -->
     <string name="applets_menu">小程序</string>
     <string name="applets_menu_description">更改小程序前端和设置</string>
-
     <string name="applet_hle">自定义前端</string>
     <string name="applet_lle">真实小程序</string>
-
     <string name="swkbd_applet">软键盘</string>
-
     <string name="airplane_mode">飞行模式</string>
-    <string name="airplane_mode_description">将飞行模式传递给Switch操作系统</string>
+    <string name="airplane_mode_description">将飞行模式传递给 Switch 系统</string>
 
+    <!-- Settings categories -->
+    <string name="settings_graphics_description">分辨率、主机模式、滤镜、画质增强和 GPU 驱动</string>
+    <string name="settings_performance">性能</string>
+    <string name="settings_performance_description">预设、速度限制和超频</string>
+    <string name="settings_controls_description">手柄、玩家和屏幕虚拟按键</string>
+    <string name="settings_ingame_display">游戏内显示</string>
+    <string name="settings_ingame_display_description">性能与 SoC 叠加层、屏幕方向和画中画</string>
+    <string name="settings_console">模拟主机</string>
+    <string name="settings_console_description">语言、区域、时钟、音频和用户管理</string>
+    <string name="settings_online">在线</string>
+    <string name="settings_online_description">飞行模式</string>
+    <string name="settings_content">内容与数据</string>
+    <string name="settings_content_description">游戏文件夹、密钥和固件、存档和存储路径</string>
+    <string name="settings_lemon">Lemon</string>
+    <string name="settings_lemon_description">应用语言、外观、更新和游戏库按钮</string>
+    <string name="settings_help">帮助</string>
+    <string name="settings_help_description">分享日志、系统信息和关于 Lemon</string>
+    <string name="settings_advanced_debug">高级与调试</string>
+    <string name="settings_advanced_debug_description">CPU 选项、日志记录和开发者工具</string>
+    <string name="settings_graphics_advanced">高级图形</string>
+    <string name="settings_graphics_advanced_description">精度、纹理、着色器、同步和 Vulkan 扩展</string>
+    <string name="settings_graphics_fixes">游戏修复</string>
+    <string name="settings_graphics_fixes_description">针对特定游戏的变通方案：仅在游戏需要时更改。</string>
+    <string name="settings_image_enhancements">画质增强</string>
+    <string name="settings_gpu_driver">GPU 驱动</string>
+    <string name="settings_shaders">着色器</string>
+    <string name="settings_synchronization">同步</string>
+    <string name="settings_speed_limit">速度限制</string>
+    <string name="settings_local_multiplayer">本地多人游戏</string>
+    <string name="share_logs">分享日志</string>
+    <string name="share_logs_description">报告问题时发送模拟器日志、GPU 日志或崩溃日志。</string>
     <string name="enable_overlay">启用叠加层小程序</string>
-    <string name="enable_overlay_description">开启 Horizon 内建的叠加层小程序，要显示它请按压 home 键 1 秒</string>
+    <string name="enable_overlay_description">启用 Horizon 内置的叠加层小程序。长按 Home 键 1 秒即可显示。</string>
 
     <!-- Profile Management -->
-    <string name="profile_manager">用户配置管理</string>
-    <string name="profile_manager_description">管理用户文档</string>
+    <string name="profile_manager">用户管理</string>
+    <string name="profile_manager_description">管理用户</string>
     <string name="profile_add_user">添加用户</string>
-    <string name="profile_new_user">新的用户 </string>
+    <string name="profile_new_user">新用户</string>
     <string name="profile_edit_user">编辑用户</string>
     <string name="profile_edit">编辑</string>
     <string name="profile_delete">删除</string>
     <string name="profile_username">用户名</string>
-    <string name="profile_uuid">用户 ID (UUID)</string>
-    <string name="profile_uuid_description">这是该用户配置文件的唯一标识符。它在创造后无法改变。</string>
+    <string name="profile_uuid">用户 ID（UUID）</string>
+    <string name="profile_uuid_description">这是该用户的唯一标识符，创建后无法更改。</string>
     <string name="profile_generate">生成</string>
     <string name="profile_avatar">用户头像</string>
-    <string name="profile_select_image">选择图像</string>
-    <string name="profile_firmware_avatars">固件自带头像</string>
+    <string name="profile_select_image">选择图片</string>
+    <string name="profile_firmware_avatars">固件头像</string>
     <string name="profile_firmware_avatars_unavailable">固件头像不可用。请安装固件以使用此功能。</string>
     <string name="profile_revert_image">恢复默认</string>
     <string name="profile_current_user">当前用户</string>
-    <string name="profile_max_users_title">达到的最大用户数</string>
-    <string name="profile_max_users_message">你不能创建超过 8 个用户资料。请删除已有的个人资料以创建新的。</string>
-    <string name="profile_delete_confirm_title">删除自定义设置？</string>
+    <string name="profile_max_users_title">用户数量已达上限</string>
+    <string name="profile_max_users_message">最多只能创建 8 个用户。请删除已有用户以创建新用户。</string>
+    <string name="profile_delete_confirm_title">删除用户？</string>
     <string name="profile_delete_confirm_message">你确定要删除 %1$s 吗？该用户的所有存档数据将被删除。</string>
-    <string name="profile_delete_current_user_message">你确定要删除 %1$s 吗？这是当前被选中的用户。将选择第一个可用用户。</string>
-    <string name="profile_create_failed">用户配置文件创建失败</string>
-    <string name="profile_update_failed">用户配置文件更新失败</string>
-    <string name="profile_image_load_error">加载失败图片：%1$s</string>
-    <string name="profile_image_save_error">保存失败图片：%1$s</string>
+    <string name="profile_delete_current_user_message">你确定要删除 %1$s 吗？这是当前选中的用户。将改为选择第一个可用用户。</string>
+    <string name="profile_create_failed">创建用户失败</string>
+    <string name="profile_update_failed">更新用户失败</string>
+    <string name="profile_image_load_error">加载图片失败：%1$s</string>
+    <string name="profile_image_save_error">保存图片失败：%1$s</string>
     <string name="error">错误</string>
 
     <!-- Licenses screen strings -->
     <string name="licenses">许可证</string>
-    <string name="license_fidelityfx_fsr_description">AMD 的高品质画面增强技术</string>
+    <string name="license_fidelityfx_fsr_description">AMD 的高画质超分辨率放大技术</string>
     <string name="external_content">外部内容</string>
     <string name="add_folders">添加文件夹</string>
     <string name="percent">%1$d%%</string>
+    <string name="overlay_save_scope_title">保存屏幕虚拟按键</string>
+    <string name="overlay_save_scope_message">你更改了屏幕虚拟按键。此更改仅对 %1$s 生效，还是对所有游戏生效？</string>
+    <string name="overlay_save_this_game">仅此游戏</string>
+    <string name="overlay_save_all_games">所有游戏</string>
+    <string name="overlay_discard_changes">放弃更改</string>
+    <string name="overlay_saved_for_game">已为 %1$s 保存屏幕虚拟按键</string>
 
+    <!-- Cheat manager (Atmosphere cheats) -->
+    <string name="cheats">金手指</string>
+    <string name="cheats_description">Atmosphère 金手指代码：可添加并逐个开启或关闭</string>
+    <string name="cheats_title">金手指 · %1$s</string>
+    <string name="cheats_reading">正在读取游戏…</string>
+    <string name="cheats_no_build_id">无法读取此游戏的构建 ID，因此不能为此游戏添加金手指。</string>
+    <string name="cheats_build_id">构建 ID：%1$s。金手指只对制作时对应的构建有效，请确认你的金手指适用于此构建。</string>
+    <string name="cheats_empty">此构建还没有金手指。使用“下载”，或用“添加金手指”粘贴适用于构建 %1$s 的金手指代码。</string>
+    <string name="cheats_add">添加金手指</string>
+    <string name="cheats_add_confirm">添加</string>
+    <string name="cheats_add_description">粘贴适用于构建 %1$s 的代码：可以是 Atmosphère 金手指文件，也可以是从金手指网站复制的代码，每个名称各占一行。</string>
+    <string name="cheats_paste_hint">在此粘贴金手指代码</string>
+    <string name="cheats_import_file">导入文件</string>
+    <string name="cheats_none_found">未在文本中找到金手指代码。</string>
+    <string name="cheats_save_failed">无法保存金手指。</string>
+    <string name="cheats_too_many">开启的金手指过多：金手指引擎合计最多只能执行 1024 条指令，一旦超出，所有已开启的金手指都不会执行。请先关闭部分金手指。</string>
+    <string name="cheats_delete_folder">删除</string>
+    <string name="cheats_delete_folder_confirm">删除“%1$s”及其中的所有金手指？</string>
+    <string name="cheats_master">%1$s（主代码，始终开启）</string>
+    <string name="cheats_toggle_failed">无法保存该更改。</string>
+    <string name="cheats_loose_files">散装金手指文件（无法单独开关）</string>
+    <plurals name="cheats_added">
+        <item quantity="other">已添加 %d 个金手指</item>
+    </plurals>
+    <string name="cheats_download">下载</string>
+    <string name="cheats_download_confirm">下载</string>
+    <string name="cheats_download_description">Lemon 会从 switch-cheats-db（github.com/HamletDuFromage/switch-cheats-db）下载适用于构建 %1$s 的金手指。该数据库每天都会从 gbatemp.net 和 NX-60FPS-RES-GFX-Cheats 更新。所有功劳都归于代码作者。\n\n只会将游戏 ID 发送到 GitHub。金手指下载后默认关闭：开启你需要的即可。再次下载会更新金手指，并保留你的开关状态。</string>
+    <string name="cheats_downloading">正在下载金手指…</string>
+    <string name="cheats_download_failed">无法下载金手指，请检查网络连接后重试。</string>
+    <string name="cheats_download_not_found">金手指数据库中没有此游戏的金手指。</string>
+    <string name="cheats_download_other_versions">金手指数据库中有此游戏的金手指，但没有适用于构建 %1$s 的。这些金手指只对制作时对应的版本有效。</string>
+    <plurals name="cheats_downloaded">
+        <item quantity="other">已下载 %d 个金手指，新增项默认关闭</item>
+    </plurals>
+
+    <!-- Lemon Online -->
+    <string name="online_title">Lemon Online</string>
+    <plurals name="online_friends_playing"><item quantity="other">%d 位好友正在玩你拥有的游戏</item></plurals>
+    <string name="online_intro">Lemon Online 通过两种方式让你与好友一起游玩：自带在线模式的游戏会在 Lemon 的服务器上运行其在线模式；任何支持本地无线联机的游戏，都可以通过“模拟局域网”（Simulated Local Network）与任何地方的好友联机。两种方式共用同一份好友列表和同一个名字。</string>
+    <string name="online_nickname">你的在线昵称</string>
+    <string name="online_change_name">更改</string>
+    <string name="online_name_from_profile">好友、房间和在线游戏看到的都是当前用户的名字。你可以更改名字，或在“用户管理”中选择其他用户。</string>
+    <string name="online_games_title">在线游戏</string>
+    <string name="online_games_body">打开游戏，选择它自带的在线模式即可，无需任何设置。玩同一款游戏的 Lemon Online 好友会出现在其中。</string>
+    <string name="online_games_supported">支持的游戏</string>
+    <string name="online_lan_title">模拟局域网</string>
+    <string name="online_lan_body">适用于任何支持本地无线联机的游戏：创建房间并分享房间码，或加入已有房间。游戏会以为其他主机就在身边。</string>
+    <string name="online_create_room">创建房间</string>
+    <string name="online_players">玩家数</string>
+    <string name="online_password_optional">密码（可选）</string>
+    <string name="online_join_with_code">使用房间码加入</string>
+    <string name="online_room_code">房间码</string>
+    <string name="online_join">加入</string>
+    <string name="online_connecting">正在连接…</string>
+    <string name="online_connected">已连接</string>
+    <string name="online_server">服务器（测试）</string>
+    <string name="online_copy_code">复制房间码</string>
+    <string name="online_members">房间内：%1$d / %2$d</string>
+    <string name="online_not_playing">未在游戏中</string>
+    <string name="online_room_hint">在每台设备上启动同一款游戏，并选择它的本地无线模式（在《马力欧卡丁车8 豪华版》中选择无线游玩，而不是在线游玩）。游戏会通过互联网找到其他玩家。两局游戏之间你会留在房间内。</string>
+    <string name="online_leave">离开房间</string>
+    <string name="online_allow_cheats">允许金手指</string>
+    <string name="online_allow_cheats_hint">关闭时：房间内所有玩家的金手指和 Lemon Cheater 都会保持关闭。</string>
+    <string name="online_cheats_allowed">此房间允许使用金手指。</string>
+    <string name="online_cheats_blocked">此房间禁止使用金手指：你在房间期间，自己的金手指已关闭。</string>
+    <string name="online_cheats_blocked_toast">金手指已关闭：你所在的在线房间不允许使用</string>
+    <string name="online_enable_title">开启 Lemon Online</string>
+    <string name="online_enable_body">Lemon Online 无需账号。此设备会获得一个好友码和一个密钥，二者都根据一个永不离开此设备的标识符计算得出。服务端只会保存你的好友码、该密钥的指纹、当前用户的名称、你在在线游戏中的玩家编号、你最新的《马力欧卡丁车8 豪华版》VR、你在《超级马力欧创作家 2》中发送的内容（你的创作家资料、你上传的关卡、你的游玩记录与评分，其他玩家可以看到这些内容），其中 VR、创作家名称和关卡也会显示在 lemon-emu.org 的公开排行榜上（你可以隐藏自己）；之后还会保存你的好友以及你屏蔽的玩家。在线游戏中，其他玩家通过 Lemon 的服务器与你连接，永远看不到你的 IP 地址。在你开启之前不会发送任何数据，你也可以随时在此界面删除全部数据。</string>
+    <string name="online_enable_button">开启</string>
+    <string name="online_enable_busy">正在准备你的身份…</string>
+    <string name="online_privacy_policy">隐私政策</string>
+    <string name="online_privacy_policy_url">https://lemon-emu.org/privacy.html</string>
+    <string name="online_friend_code">你的好友码</string>
+    <string name="online_copy_friend_code">复制好友码</string>
+    <string name="online_friends">好友（%1$d）</string>
+    <string name="online_friend_wants_you">想加你为好友</string>
+    <string name="online_accept">接受</string>
+    <string name="online_decline">拒绝</string>
+    <string name="online_no_friends">还没有好友。分享你的好友码，或在下方添加他人的好友码。</string>
+    <string name="online_block">屏蔽</string>
+    <string name="online_remove_friend">移除好友</string>
+    <string name="online_request_pending">申请已发送，等待对方回应</string>
+    <string name="online_cancel_request">取消申请</string>
+    <string name="online_add_friend">通过好友码添加好友</string>
+    <string name="online_send_request">发送申请</string>
+    <string name="online_privacy">隐私</string>
+    <string name="online_appear_offline">显示为离线</string>
+    <string name="online_appear_offline_hint">好友会看到你处于离线状态。</string>
+    <string name="online_hide_game">隐藏我正在玩的游戏</string>
+    <string name="online_hide_game_hint">好友能看到你在线，但看不到你在玩什么游戏。</string>
+    <string name="online_hide_ranking">在 lemon-emu.org 的排行榜上隐藏我</string>
+    <string name="online_hide_ranking_hint">lemon-emu.org 的公开排行榜会显示你的名字，以及你的《马力欧卡丁车8 豪华版》VR 和游戏最后一次上报该数据的日期（当你搜索全球比赛时）；还会显示你的《超级马力欧创作家 2》创作家名称、关卡及其点赞数。隐藏后，你不会出现在任何排行榜上，你的 VR 也不会被保存。在游戏内，其他玩家仍会像往常一样看到你。</string>
+    <string name="online_delete_ranking">删除我的排行榜数据</string>
+    <string name="online_delete_ranking_confirm">此操作会从《马力欧卡丁车8 豪华版》排行榜中删除你的 VR 及其上报日期，并让你在 lemon-emu.org 的所有排行榜中保持隐藏。你的好友和账号仍会保留。</string>
+    <string name="online_ranking_deleted">你的排行榜数据已删除</string>
+    <string name="online_blocked">已屏蔽</string>
+    <string name="online_blocked_from_lobby">已在大厅中屏蔽（不显示其好友码）</string>
+    <string name="online_unblock">取消屏蔽</string>
+    <string name="online_playing_title">正在玩 %1$s</string>
+    <string name="online_playing">正在游玩</string>
+    <string name="online_state_online">在线</string>
+    <string name="online_state_offline">离线</string>
+    <string name="online_in_a_room">在房间中</string>
+    <string name="online_error_bad_friend_code">好友码为 12 位数字，例如 LM-1234-5678-9012。</string>
+    <string name="online_error_own_friend_code">这是你自己的好友码。</string>
+    <string name="online_error_user_not_found">没有使用该好友码的玩家。</string>
+    <string name="online_error_blocked">你已屏蔽该玩家，请先取消屏蔽。</string>
+    <string name="online_error_friend_limit">好友列表已满。</string>
+    <string name="online_friend_request_sent">好友申请已发送。</string>
+    <string name="online_friend_now_friends">你们已成为好友。</string>
+    <string name="online_friend_request_from">%1$s 想加你为好友</string>
+    <string name="online_friend_accepted_by">%1$s 接受了你的好友申请</string>
+    <string name="online_invites">邀请</string>
+    <string name="online_invite_from">%1$s 邀请你一起玩 %2$s</string>
+    <string name="online_invite_from_room">%1$s 邀请你加入房间</string>
+    <string name="online_invite_open_game">你已进入房间。请关闭当前游戏并打开 %1$s 一起游玩。</string>
+    <string name="online_invite_game_missing">你已进入房间，但你的游戏库中没有 %1$s：添加该游戏后即可一起游玩。</string>
+    <string name="online_room_now_yours">房主已离开房间，现在由你担任房主。如果你离开，房间将对所有人关闭。</string>
+    <string name="online_room_handed_over">你暂离了一段时间，房主已转交其他玩家。</string>
+    <string name="lemon_nex">Lemon NEX（开发版）</string>
+    <string name="lemon_nex_description">我们自己的游戏在线服务器。仅限开发者版本。</string>
+    <string name="lemon_nex_enable">使用 Lemon 的在线服务器</string>
+    <string name="lemon_nex_enable_description">游戏会通过我们自己的服务器在线游玩。此设置优先于其他任何在线服务。</string>
+    <string name="lemon_nex_dev_session">开发会话</string>
+    <string name="lemon_nex_dev_session_description">游戏会获得此设备专属的测试账号，无需登录。</string>
+    <string name="lemon_nex_server_ip">服务器地址</string>
+    <string name="lemon_nex_nat_ip">NAT 检测地址</string>
+    <string name="lemon_nex_nat_ip_description">必须与服务器地址不同：游戏需要两个不同的地址。</string>
+    <string name="online_invite_friends">邀请好友</string>
+    <string name="online_invite">邀请</string>
+    <string name="online_invited">已邀请</string>
+    <string name="online_invite_sent">邀请已发送。</string>
+    <string name="online_no_friends_to_invite">添加好友后即可在这里邀请他们。</string>
+    <string name="online_error_not_friends">只能邀请好友。</string>
+    <string name="online_error_invite_not_found">该邀请已过期。</string>
+    <string name="online_error_room_closed">该房间已关闭。</string>
+    <string name="online_public_room">公开房间</string>
+    <string name="online_public_room_hint">开启后会显示在大厅中：任何人都能加入并看到你的名字。如果只想和你邀请的人或拿到房间码的人一起玩，请保持不公开。</string>
+    <string name="online_room_name_optional">房间名称（可选）</string>
+    <string name="online_room_is_public">公开房间：会显示在大厅中。</string>
+    <string name="online_public_rooms">公开房间</string>
+    <string name="online_no_public_rooms">当前没有公开房间。创建一个，或稍后再查看。</string>
+    <string name="online_room_of">%1$s 的房间</string>
+    <string name="online_has_password">有密码</string>
+    <string name="online_cheats_on_short">允许金手指</string>
+    <string name="online_any_game">任意游戏</string>
+    <string name="online_room_full_short">已满</string>
+    <string name="online_password">密码</string>
+    <string name="online_report">举报</string>
+    <string name="online_report_and_block">举报并屏蔽</string>
+    <string name="online_report_confirm">举报 %1$s？举报会发送给 Lemon Online 的运营人员。如果有多名玩家举报同一人，该玩家将在一天内无法创建公开房间。</string>
+    <string name="online_reported">举报已发送，谢谢。</string>
+    <string name="online_add_as_friend">加为好友</string>
+    <string name="online_error_too_many_public_rooms">你已经有一个公开房间，请先关闭它。</string>
+    <string name="online_error_suspended">你暂时无法创建公开房间：有多名玩家举报了你。</string>
+    <string name="online_your_data">你的 Lemon Online 数据</string>
+    <string name="online_delete_data">删除我的 Lemon Online 数据</string>
+    <string name="online_delete_data_confirm">此操作会从服务中删除你的好友码、名字、好友和屏蔽列表，并关闭你创建的房间。Lemon Online 会保持关闭，直到你再次开启。</string>
+    <string name="online_delete_data_yes">删除</string>
+    <string name="online_error_unauthorized">Lemon Online 无法识别此设备，请重试。</string>
+    <string name="online_error_identity">无法创建你的 Lemon Online 身份，请重试。</string>
+    <string name="online_error_network">无法连接 Lemon Online，请检查网络连接。</string>
+    <string name="online_error_room_not_found">没有使用该房间码的房间。</string>
+    <string name="online_error_wrong_password">密码错误。</string>
+    <string name="online_error_rate_limited">尝试次数过多，请稍候再试。</string>
+    <string name="online_error_no_capacity">Lemon Online 当前已满，请几分钟后再试。</string>
+    <string name="online_error_service">Lemon Online 返回：%1$s</string>
+    <string name="online_error_could_not_connect">房间没有响应，请重试。</string>
+    <string name="online_error_room_full">房间已满。</string>
+    <string name="online_error_lost_connection">与房间的连接已断开。</string>
+    <string name="online_error_removed">你已被移出房间。</string>
+    <string name="online_error_ticket">房间拒绝了本次进入，请重新加入。</string>
+    <string name="online_error_version">此房间需要不同版本的应用。</string>
+
+    <!-- AI game config -->
+    <string name="ai_config_title">推荐设置</string>
+    <string name="ai_config_description">针对此游戏和此设备推荐的设置</string>
+    <string name="ai_config_undo">撤销推荐设置</string>
+    <string name="ai_config_undone">设置已恢复原样</string>
+    <string name="ai_config_asking">正在向 Lemon 服务器请求针对此游戏和此设备的推荐设置…</string>
+    <string name="ai_config_privacy">隐私</string>
+    <string name="ai_config_apply">应用</string>
+    <string name="ai_config_applied">已应用到此游戏。如果游戏在启动时退出，这些设置会自动撤销。</string>
+    <string name="ai_config_experimental">实验性</string>
+    <string name="ai_config_undo_hint">只会更改此游戏的设置。你可以在此游戏的属性中撤销。</string>
+    <string name="ai_config_nothing_to_change">此游戏的设置已与推荐设置一致。</string>
+    <string name="ai_config_reverted_after_crash">游戏在使用推荐设置启动时退出了，因此推荐设置已撤销。此游戏的设置已恢复原样。</string>
+    <string name="ai_config_network_error">无法连接 Lemon 服务器。请检查网络连接后重试。</string>
+    <string name="ai_config_rate_limited">当前请求过多，请稍后再试。</string>
+    <string name="ai_config_update_app">Lemon 的推荐服务已不再支持此版本，请更新 Lemon。</string>
+    <string name="ai_config_unavailable">推荐设置当前不可用，请稍后再试。</string>
+    <string name="ai_config_server_error">服务器无法响应（%1$s）。</string>
+    <string name="ai_config_on">开</string>
+    <string name="ai_config_off">关</string>
+    <string name="ai_setting_use_multi_core">多核 CPU 模拟</string>
+    <string name="ai_setting_cpuopt_fastmem">Fastmem（CPU）</string>
+    <string name="ai_setting_cpuopt_fastmem_exclusives">独占访问使用 Fastmem（CPU）</string>
+    <string name="ai_setting_cpuopt_unsafe_unfuse_fma">拆分 FMA（不安全的 CPU 优化）</string>
+    <string name="ai_setting_cpuopt_unsafe_reduce_fp_error">更快的 FRSQRTE 和 FRECPE（不安全的 CPU 优化）</string>
+    <string name="ai_setting_cpuopt_unsafe_ignore_standard_fpcr">忽略标准 FPCR（不安全的 CPU 优化）</string>
+    <string name="ai_setting_cpuopt_unsafe_inaccurate_nan">不精确的 NaN 处理（不安全的 CPU 优化）</string>
+    <string name="ai_setting_cpuopt_unsafe_fastmem_check">跳过 Fastmem 边界检查（不安全的 CPU 优化）</string>
+    <string name="ai_setting_cpuopt_unsafe_ignore_global_monitor">忽略全局监视器（不安全的 CPU 优化）</string>
+    <string name="ai_setting_frame_pacing_mode">帧节奏目标</string>
+    <string name="ai_setting_astc_recompression">ASTC 重压缩</string>
+    <string name="ai_setting_use_vulkan_driver_pipeline_cache">驱动管线缓存</string>
+    <string name="ai_setting_use_video_framerate">按视频帧率呈现画面</string>
+    <string name="ai_setting_barrier_feedback_loops">反馈回路屏障</string>
+    <string name="ai_setting_gpu_unswizzle_enabled">使用 GPU 解码 3D 纹理</string>
+    <string name="ai_setting_use_docked_mode">主机模式</string>
+
+    <!-- Frontends (ExternalGameActivity) -->
+    <string name="external_game_not_found">该游戏不在 Lemon 的游戏库中</string>
+    <string name="external_close_game_first">请先关闭 Lemon 中的游戏</string>
+    <string name="external_zip_wrong_game">该文件中没有 %1$s 的存档</string>
+    <string name="external_import_saves_title">替换存档？</string>
+    <string name="external_import_saves_message">这将用文件中的存档替换 Lemon 中 %1$s 的存档。当前存档将丢失。</string>
+    <string name="external_replace">替换</string>
+    <string name="external_no_saves">%1$s 还没有存档</string>
+    <string name="external_export_saves_title">分享存档？</string>
+    <string name="external_export_saves_message">%1$s 请求获取 %2$s 的存档副本。</string>
+    <string name="external_allow">允许</string>
+    <string name="external_another_app">其他应用</string>
 </resources>
