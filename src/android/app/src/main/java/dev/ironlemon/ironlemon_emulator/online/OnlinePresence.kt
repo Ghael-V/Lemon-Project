@@ -25,7 +25,9 @@ class OnlinePresence(
     private val baseUrl: String,
     private val identity: OnlineIdentity.Identity,
     private val onEvent: (JSONObject) -> Unit,
-    private val onUnauthorized: () -> Unit
+    private val onUnauthorized: () -> Unit,
+    /** Refused with 403, as a banned account is. It keeps retrying, slower each time, until [close]. */
+    private val onForbidden: () -> Unit
 ) {
     private var socket: WebSocket? = null
     private var closed = false
@@ -136,6 +138,7 @@ class OnlinePresence(
                 return
             }
             if (socket === webSocket) scheduleReconnect()
+            if (response?.code == 403) onForbidden()
         }
     }
 
