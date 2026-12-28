@@ -1726,6 +1726,15 @@
     <string name="online_error_too_many_public_rooms">Ya tienes una sala pública abierta. Ciérrala primero.</string>
     <string name="online_error_suspended">Por ahora no puedes crear salas públicas: varios jugadores te han reportado.</string>
     <string name="online_your_data">Tus datos de Lemon Online</string>
+    <string name="online_ban_title">Cuenta baneada</string>
+    <string name="online_ban_cheating">Tu cuenta está baneada por uso de hacks.</string>
+    <string name="online_ban_rules">Tu cuenta está baneada por incumplir las normas de Lemon Online.</string>
+    <string name="online_ban_other">Tu cuenta está baneada.</string>
+    <string name="online_ban_since">Desde el %1$s.</string>
+    <string name="online_ban_effect">El juego en línea, las salas y los amigos están desactivados para esta cuenta. Tus juegos y partidas guardadas funcionan como siempre.</string>
+    <string name="online_ban_more_info">Visita el Discord para más información. Ten a mano tu código de amigo.</string>
+    <string name="online_ban_data_note">Puedes borrar tus datos, pero eso no quita el baneo: guardamos una huella de tu código de amigo, el motivo y la fecha hasta que se levante.</string>
+    <string name="online_ban_open_discord">Abrir el Discord</string>
     <string name="online_delete_data">Borrar mis datos de Lemon Online</string>
     <string name="online_delete_data_confirm">Se borran del servicio tu código de amigo, tu nombre, tus amigos y tus bloqueos, y se cierran las salas que creaste. Lemon Online queda desactivado hasta que lo vuelvas a activar.</string>
     <string name="online_delete_data_yes">Borrar</string>

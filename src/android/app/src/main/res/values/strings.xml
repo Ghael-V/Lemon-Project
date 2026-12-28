@@ -2389,6 +2389,15 @@ along with this program. If not, see https://www.gnu.org/licenses/gpl-3.0.html
     <string name="online_error_too_many_public_rooms">You already have a public room open. Close it first.</string>
     <string name="online_error_suspended">You can\'t host public rooms for now: several players reported you.</string>
     <string name="online_your_data">Your Lemon Online data</string>
+    <string name="online_ban_title">Account banned</string>
+    <string name="online_ban_cheating">Your account is banned for using hacks.</string>
+    <string name="online_ban_rules">Your account is banned for breaking the Lemon Online rules.</string>
+    <string name="online_ban_other">Your account is banned.</string>
+    <string name="online_ban_since">Since %1$s.</string>
+    <string name="online_ban_effect">Online play, rooms and friends are off for this account. Your games and saves work as always.</string>
+    <string name="online_ban_more_info">Visit the Discord for more information. Have your friend code at hand.</string>
+    <string name="online_ban_data_note">You can still delete your data, but that doesn\'t lift the ban: we keep a fingerprint of your friend code, the reason and the date until it is lifted.</string>
+    <string name="online_ban_open_discord">Open the Discord</string>
     <string name="online_delete_data">Delete my Lemon Online data</string>
     <string name="online_delete_data_confirm">This deletes your friend code, your name, your friends and your blocks from the service, and closes the rooms you created. Lemon Online stays off until you turn it on again.</string>
     <string name="online_delete_data_yes">Delete</string>
