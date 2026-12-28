@@ -84,9 +84,10 @@ public:
         DescriptorBufferRing& descriptor_buffer_ring, Common::ThreadWorker* worker_thread,
         PipelineStatistics* pipeline_statistics, RenderPassCache& render_pass_cache,
         const GraphicsPipelineCacheKey& key, std::array<vk::ShaderModule, NUM_STAGES> stages,
-        const std::array<const Shader::Info*, NUM_STAGES>& infos);
+        const std::array<const Shader::Info*, NUM_STAGES>& infos, float depth_range_scale);
 
     bool HasDynamicVertexInput() const noexcept { return key.state.dynamic_vertex_input; }
+    float DepthRangeScale() const noexcept { return depth_range_scale; }
     bool SupportsAlphaToCoverage() const noexcept {
         return fragment_has_color0_output;
     }
@@ -159,8 +160,21 @@ public:
     }
 
 private:
+    /// Guest GPU memory range bound for global memory reached through loaded pointers
+    struct GlobalMemoryWindow {
+        GPUVAddr gpu_addr;
+        u32 size;
+    };
+
     template <typename Spec>
     bool ConfigureImpl(bool is_indexed);
+
+    /// Reads the pointer tables used by this pipeline and groups the pointed-to memory into
+    /// device-contiguous windows
+    std::array<GlobalMemoryWindow, Shader::NUM_POINTER_WINDOWS> ComputePointerWindows();
+
+    /// Returns true when [begin, end) is mapped to contiguous device memory
+    bool IsDeviceContiguous(GPUVAddr begin, GPUVAddr end) const;
 
     bool ConfigureDraw(const RescalingPushConstant& rescaling,
                        const RenderAreaPushConstant& render_are);
@@ -170,6 +184,7 @@ private:
     void Validate();
 
     const GraphicsPipelineCacheKey key;
+    const float depth_range_scale;
     Tegra::Engines::Maxwell3D* maxwell3d;
     Tegra::MemoryManager* gpu_memory;
     const Device& device;
@@ -196,6 +211,8 @@ private:
     u32 attribute_handle{};
     bool uses_attribute_handle{};
     bool uses_gs_scratch{};
+    bool uses_pointer_windows{};
+    bool uses_texture_tiling{};
     bool fragment_has_color0_output{};
     bool has_side_effects{};
 
@@ -207,6 +224,7 @@ private:
 
     DescriptorBufferLayout descriptor_buffer_layout;
     std::vector<DescriptorUpdateEntry> last_descriptor_payload;
+    std::vector<u64> pointer_table_scratch;
     VkDeviceSize last_descriptor_buffer_offset{};
     u32 last_descriptor_buffer_chunk{};
     u64 last_descriptor_buffer_generation{};

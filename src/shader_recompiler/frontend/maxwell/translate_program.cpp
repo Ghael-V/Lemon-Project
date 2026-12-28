@@ -125,8 +125,46 @@ void AddGeometryScratchBuffer(IR::Program& program, const HostTranslateInfo& hos
     program.info.loads.Set(IR::Attribute::PrimitiveId);
 }
 
+void AddPointerWindowStorageBuffers(IR::Program& program) {
+    if (!program.info.uses_pointer_windows) {
+        return;
+    }
+    auto& descs{program.info.storage_buffers_descriptors};
+    if (descs.size() + NUM_POINTER_WINDOWS + 1 > descs.capacity()) {
+        LOG_WARNING(Shader, "Shader with {} storage buffers has no room for its pointer windows",
+                    descs.size());
+        program.info.uses_pointer_windows = false;
+        return;
+    }
+    for (u32 window = 0; window < NUM_POINTER_WINDOWS; ++window) {
+        descs.push_back({
+            .cbuf_index = 0,
+            .cbuf_offset = window,
+            .count = 1,
+            .is_written = program.info.stores_global_memory,
+            .is_pointer_window = true,
+        });
+    }
+    descs.push_back({
+        .cbuf_index = POINTER_WINDOW_TABLE_CBUF_INDEX,
+        .cbuf_offset = 0,
+        .count = 1,
+        .is_written = false,
+    });
+    program.info.used_storage_buffer_types |= IR::Type::U32;
+}
+
+void FindTiledTextures(IR::Program& program, const HostTranslateInfo& host_info) {
+    program.info.uses_texture_tiling =
+        host_info.emulate_tall_linear_textures &&
+        std::ranges::any_of(program.info.texture_descriptors, [](const TextureDescriptor& desc) {
+            return desc.type == TextureType::ColorArray2D && !desc.is_multisample &&
+                   !desc.is_integer;
+        });
+}
+
 void AddNVNStorageBuffers(IR::Program& program) {
-    if (!program.info.uses_global_memory) {
+    if (!program.info.uses_global_memory || !program.info.uses_nvn_global_memory) {
         return;
     }
     const u32 driver_cbuf{0};
@@ -352,7 +390,9 @@ IR::Program TranslateProgram(ObjectPool<IR::Inst>& inst_pool, ObjectPool<IR::Blo
 
     CollectInterpolationInfo(env, program);
     AddNVNStorageBuffers(program);
+    AddPointerWindowStorageBuffers(program);
     AddGeometryScratchBuffer(program, normalized_host_info);
+    FindTiledTextures(program, normalized_host_info);
     return program;
 }
 
@@ -386,6 +426,8 @@ IR::Program MergeDualVertexPrograms(IR::Program& vertex_a, IR::Program& vertex_b
         Optimization::VerificationPass(result);
     }
     Optimization::CollectShaderInfoPass(env_vertex_b, result);
+    AddNVNStorageBuffers(result);
+    result.info.uses_texture_tiling |= vertex_b.info.uses_texture_tiling;
     return result;
 }
 

@@ -251,9 +251,10 @@ public:
             .stageFlags = static_cast<VkShaderStageFlags>(
                 is_compute ? VK_SHADER_STAGE_COMPUTE_BIT : VK_SHADER_STAGE_ALL_GRAPHICS),
             .offset = 0,
-            .size = is_compute ? static_cast<u32>(sizeof(RescalingLayout)) - size_offset +
-                                     static_cast<u32>(sizeof(RenderAreaLayout))
-                               : GS_GENERATION_LAYOUT_OFFSET + static_cast<u32>(sizeof(u32)),
+            .size = uses_texture_tiling ? Shader::Backend::SPIRV::TEXTURE_TILING_END
+                    : is_compute ? static_cast<u32>(sizeof(RescalingLayout)) - size_offset +
+                                       static_cast<u32>(sizeof(RenderAreaLayout))
+                                 : GS_GENERATION_LAYOUT_OFFSET + static_cast<u32>(sizeof(u32)),
         };
         return device->GetLogical().CreatePipelineLayout({
             .sType = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO,
@@ -268,6 +269,7 @@ public:
 
     void Add(const Shader::Info& info, VkShaderStageFlags stage) {
         is_compute |= (stage & VK_SHADER_STAGE_COMPUTE_BIT) != 0;
+        uses_texture_tiling |= info.uses_texture_tiling;
 
         Add(VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER, stage, info.constant_buffer_descriptors);
         Add(VK_DESCRIPTOR_TYPE_STORAGE_BUFFER, stage, info.storage_buffers_descriptors);
@@ -329,6 +331,7 @@ private:
 
     const Device* device{};
     bool is_compute{};
+    bool uses_texture_tiling{};
     boost::container::small_vector<VkDescriptorSetLayoutBinding, 32> bindings;
     boost::container::small_vector<VkDescriptorUpdateTemplateEntry, 32> entries;
     u32 binding{};
@@ -362,12 +365,28 @@ public:
         return words;
     }
 
+    void PushTiledTexture(bool tiled, VkSamplerAddressMode wrap_v) {
+        using namespace Shader::Backend::SPIRV;
+        const u32 index = tiling_index++;
+        if (!tiled || index >= NUM_TEXTURE_SCALING_WORDS * 32) {
+            return;
+        }
+        const u32 flags = 1u | (static_cast<u32>(wrap_v) << 1);
+        tiling_words[index / 8] |= flags << ((index % 8) * 4);
+    }
+
+    const auto& TilingData() const noexcept {
+        return tiling_words;
+    }
+
 private:
     std::array<u32, NUM_TEXTURE_AND_IMAGE_SCALING_WORDS> words{};
     u32* texture_ptr{words.data()};
     u32* image_ptr{words.data() + Shader::Backend::SPIRV::NUM_TEXTURE_SCALING_WORDS};
     u32 texture_bit{1u};
     u32 image_bit{1u};
+    std::array<u32, Shader::Backend::SPIRV::NUM_TEXTURE_TILING_WORDS> tiling_words{};
+    u32 tiling_index{};
 };
 
 class RenderAreaPushConstant {
@@ -397,6 +416,7 @@ inline void PushImageDescriptors(TextureCache& texture_cache,
                 if (null_image_view != VK_NULL_HANDLE) vk_image_view = null_image_view;
             }
             Sampler& sampler{texture_cache.GetSampler(sampler_id)};
+            rescaling.PushTiledTexture(image_view.IsTiledLinear(), sampler.WrapV());
             guest_descriptor_queue.AddSampledImage(vk_image_view,
                                                    sampler.HandleFor(image_view, desc.is_depth));
             const bool element_rescaled{texture_cache.IsRescaling(image_view)};

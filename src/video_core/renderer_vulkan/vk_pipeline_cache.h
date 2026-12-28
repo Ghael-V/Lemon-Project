@@ -124,6 +124,9 @@ public:
 
     [[nodiscard]] ComputePipeline* CurrentComputePipeline();
 
+    /// Applies what the shaders of a title need. Call it before any of them is translated.
+    void SetTitle(u64 title_id);
+
     void LoadDiskResources(u64 title_id, std::stop_token stop_loading,
                            const VideoCore::DiskResourceLoadCallback& callback);
 
@@ -179,6 +182,7 @@ private:
 
     Shader::Profile profile;
     Shader::HostTranslateInfo host_info;
+    Shader::HostTranslateInfo graphics_host_info;
 
     std::filesystem::path pipeline_cache_filename;
 

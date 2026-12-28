@@ -145,6 +145,9 @@ public:
     std::array<u32, NUM_STAGES> written_storage_buffers{};
     /// Storage buffers bound to the host's geometry shader scratch buffer (GS_SCRATCH_CBUF_INDEX).
     std::array<u32, NUM_STAGES> scratch_storage_buffers{};
+    /// Storage buffers bound to the host's table of pointer windows
+    /// (POINTER_WINDOW_TABLE_CBUF_INDEX).
+    std::array<u32, NUM_STAGES> window_table_storage_buffers{};
     u32 enabled_compute_storage_buffers = 0;
     u32 written_compute_storage_buffers = 0;
 
@@ -270,6 +273,12 @@ public:
 
     bool BindGraphicsStorageBuffer(size_t stage, size_t ssbo_index, u32 cbuf_index, u32 cbuf_offset,
                                    bool is_written);
+
+    /// Binds a host-chosen range of GPU memory as a graphics storage buffer.
+    /// Returns the bound GPU address (aligned down for the host) and size, or zeros on failure.
+    std::pair<GPUVAddr, u32> BindGraphicsStorageBufferRange(size_t stage, size_t ssbo_index,
+                                                         GPUVAddr gpu_addr, u32 size,
+                                                         bool is_written);
 
     void UnbindGraphicsTextureBuffers(size_t stage);
 
@@ -433,6 +442,9 @@ private:
     void UpdateComputeTextureBuffers();
 
     void MarkWrittenBuffer(BufferId buffer_id, DAddr device_addr, u32 size);
+
+    /// Clears the GPU modified state of downloaded memory the GPU hasn't written again since.
+    void FinishDownload(DAddr begin, DAddr finish);
 
     [[nodiscard]] BufferId FindBuffer(DAddr device_addr, u32 size, bool sparse_compatible);
 

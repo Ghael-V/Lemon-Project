@@ -483,6 +483,10 @@ EmitContext::EmitContext(const Profile& profile_, const RuntimeInfo& runtime_inf
     AddCapability(spv::Capability::Shader);
     gs_dedup = stage == Stage::Geometry && program.info.uses_gs_scratch;
     gs_scratch_ssbo = program.info.gs_scratch_ssbo;
+    uses_texture_tiling = is_unified && program.info.uses_texture_tiling;
+    if (uses_texture_tiling) {
+        AddCapability(spv::Capability::ImageQuery);
+    }
     DefineCommonTypes(program.info);
     DefineCommonConstants();
     DefineInterfaces(program);
@@ -495,6 +499,10 @@ EmitContext::EmitContext(const Profile& profile_, const RuntimeInfo& runtime_inf
     DefineTextureBuffers(program.info, texture_binding);
     DefineImageBuffers(program.info, image_binding);
     DefineTextures(program.info, texture_binding, bindings.texture_scaling_index);
+    for (auto& texture : textures) {
+        texture.tiling_index = bindings.texture_tiling_index;
+        bindings.texture_tiling_index += texture.count;
+    }
     DefineImages(program.info, image_binding, bindings.image_scaling_index);
     if (uses_shared_memory_spill) {
         Decorate(shared_memory_u32, spv::Decoration::Binding, image_binding);
@@ -503,8 +511,6 @@ EmitContext::EmitContext(const Profile& profile_, const RuntimeInfo& runtime_inf
     DefineAttributeMemAccess(program.info);
     DefineGlobalMemoryFunctions(program.info);
     DefineRescalingInput(program.info);
-    DefineRenderArea(program.info);
-    DefineGsGeneration();
 }
 
 EmitContext::~EmitContext() = default;
@@ -1064,26 +1070,49 @@ void EmitContext::DefineGlobalMemoryFunctions(const Info& info) {
     }
     using DefPtr = Id StorageDefinitions::*;
     const Id zero{u32_zero_value};
+    Id window_table{};
+    for (size_t index = 0; index < info.storage_buffers_descriptors.size(); ++index) {
+        if (info.storage_buffers_descriptors[index].cbuf_index == POINTER_WINDOW_TABLE_CBUF_INDEX) {
+            window_table = ssbos[index].U32;
+        }
+    }
     const auto define_body{[&](DefPtr ssbo_member, Id addr, Id element_pointer, u32 shift,
                                auto&& callback) {
         AddLabel();
         const size_t num_buffers{info.storage_buffers_descriptors.size()};
         for (size_t index = 0; index < num_buffers; ++index) {
-            if (index >= info.nvn_buffer_used.size() || !info.nvn_buffer_used[index]) {
-                continue;
-            }
             const auto& ssbo{info.storage_buffers_descriptors[index]};
-            const Id ssbo_addr_cbuf_offset{Const(ssbo.cbuf_offset / 8)};
-            const Id ssbo_size_cbuf_offset{Const(ssbo.cbuf_offset / 4 + 2)};
-            const Id ssbo_addr_pointer{OpAccessChain(
-                uniform_types.U32x2, cbufs[ssbo.cbuf_index].U32x2, zero, ssbo_addr_cbuf_offset)};
-            const Id ssbo_size_pointer{OpAccessChain(uniform_types.U32, cbufs[ssbo.cbuf_index].U32,
-                                                     zero, ssbo_size_cbuf_offset)};
+            Id ssbo_addr;
+            Id ssbo_size;
+            if (ssbo.is_pointer_window) {
+                if (!Sirit::ValidId(window_table)) {
+                    continue;
+                }
+                const auto load_word{[&](u32 word) {
+                    const u32 element{ssbo.cbuf_offset * NUM_POINTER_WINDOW_WORDS + word};
+                    return OpLoad(U32[1], OpAccessChain(storage_types.U32.element, window_table,
+                                                        zero, Const(element)));
+                }};
+                ssbo_addr =
+                    OpBitcast(U64, OpCompositeConstruct(U32[2], load_word(0), load_word(1)));
+                ssbo_size = OpUConvert(U64, load_word(2));
+            } else {
+                if (!info.uses_nvn_global_memory || index >= info.nvn_buffer_used.size() ||
+                    !info.nvn_buffer_used[index]) {
+                    continue;
+                }
+                const Id ssbo_addr_cbuf_offset{Const(ssbo.cbuf_offset / 8)};
+                const Id ssbo_size_cbuf_offset{Const(ssbo.cbuf_offset / 4 + 2)};
+                const Id ssbo_addr_pointer{OpAccessChain(
+                    uniform_types.U32x2, cbufs[ssbo.cbuf_index].U32x2, zero, ssbo_addr_cbuf_offset)};
+                const Id ssbo_size_pointer{OpAccessChain(uniform_types.U32, cbufs[ssbo.cbuf_index].U32,
+                                                         zero, ssbo_size_cbuf_offset)};
 
-            const u64 ssbo_align_mask{~(profile.min_ssbo_alignment - 1U)};
-            const Id unaligned_addr{OpBitcast(U64, OpLoad(U32[2], ssbo_addr_pointer))};
-            const Id ssbo_addr{OpBitwiseAnd(U64, unaligned_addr, Constant(U64, ssbo_align_mask))};
-            const Id ssbo_size{OpUConvert(U64, OpLoad(U32[1], ssbo_size_pointer))};
+                const u64 ssbo_align_mask{~(profile.min_ssbo_alignment - 1U)};
+                const Id unaligned_addr{OpBitcast(U64, OpLoad(U32[2], ssbo_addr_pointer))};
+                ssbo_addr = OpBitwiseAnd(U64, unaligned_addr, Constant(U64, ssbo_align_mask));
+                ssbo_size = OpUConvert(U64, OpLoad(U32[1], ssbo_size_pointer));
+            }
             const Id ssbo_end{OpIAdd(U64, ssbo_addr, ssbo_size)};
             const Id cond{OpLogicalAnd(U1, OpUGreaterThanEqual(U1, addr, ssbo_addr),
                                        OpULessThan(U1, addr, ssbo_end))};
@@ -1140,68 +1169,76 @@ void EmitContext::DefineGlobalMemoryFunctions(const Info& info) {
 }
 
 void EmitContext::DefineRescalingInput(const Info& info) {
-    if (!info.uses_rescaling_uniform) {
-        return;
-    }
     if (profile.unified_descriptor_binding) {
-        DefineRescalingInputPushConstant();
-    } else {
+        DefineHostPushConstants(info);
+    } else if (info.uses_rescaling_uniform) {
         DefineRescalingInputUniformConstant();
     }
 }
 
-void EmitContext::DefineRescalingInputPushConstant() {
-    boost::container::static_vector<Id, 3> members{};
-    u32 member_index{0};
+// One block holds every word the host pushes: an entry point can only use one.
+void EmitContext::DefineHostPushConstants(const Info& info) {
+    if (!info.uses_rescaling_uniform && !info.uses_render_area && !gs_dedup &&
+        !uses_texture_tiling) {
+        return;
+    }
+    struct Member {
+        Id type;
+        u32 offset;
+        std::string_view name;
+    };
+    boost::container::static_vector<Member, 6> members;
+    const auto add_member{[&members](Id type, size_t offset, std::string_view name) {
+        members.push_back({type, static_cast<u32>(offset), name});
+        return static_cast<u32>(members.size() - 1);
+    }};
+    if (info.uses_rescaling_uniform) {
+        rescaling_textures_type = TypeArray(U32[1], Const(4u));
+        Decorate(rescaling_textures_type, spv::Decoration::ArrayStride, 4u);
+        rescaling_textures_member_index =
+            add_member(rescaling_textures_type, offsetof(RescalingLayout, rescaling_textures),
+                       "rescaling_textures");
 
-    rescaling_textures_type = TypeArray(U32[1], Const(4u));
-    Decorate(rescaling_textures_type, spv::Decoration::ArrayStride, 4u);
-    members.push_back(rescaling_textures_type);
-    rescaling_textures_member_index = member_index++;
+        rescaling_images_type = TypeArray(U32[1], Const(NUM_IMAGE_SCALING_WORDS));
+        Decorate(rescaling_images_type, spv::Decoration::ArrayStride, 4u);
+        rescaling_images_member_index =
+            add_member(rescaling_images_type, offsetof(RescalingLayout, rescaling_images),
+                       "rescaling_images");
 
-    rescaling_images_type = TypeArray(U32[1], Const(NUM_IMAGE_SCALING_WORDS));
-    Decorate(rescaling_images_type, spv::Decoration::ArrayStride, 4u);
-    members.push_back(rescaling_images_type);
-    rescaling_images_member_index = member_index++;
-
-    if (stage != Stage::Compute) {
-        members.push_back(F32[1]);
-        rescaling_downfactor_member_index = member_index++;
+        if (stage != Stage::Compute) {
+            rescaling_downfactor_member_index =
+                add_member(F32[1], offsetof(RescalingLayout, down_factor), "down_factor");
+        }
+    }
+    if (info.uses_render_area) {
+        render_are_member_index = add_member(F32[4], RENDERAREA_LAYOUT_OFFSET, "render_area");
     }
     if (gs_dedup) {
-        members.push_back(U32[1]);
-        gs_generation_member = member_index++;
+        gs_generation_member =
+            add_member(U32[1], GS_GENERATION_LAYOUT_OFFSET, "gs_generation");
     }
-    const Id push_constant_struct{TypeStruct(std::span(members.data(), members.size()))};
+    if (uses_texture_tiling) {
+        const Id tiling_words{TypeArray(U32[1], Const(NUM_TEXTURE_TILING_WORDS))};
+        Decorate(tiling_words, spv::Decoration::ArrayStride, 4u);
+        texture_tiling_member_index =
+            add_member(tiling_words, TEXTURE_TILING_OFFSET, "texture_tiling");
+    }
+
+    boost::container::static_vector<Id, 6> types;
+    for (const Member& member : members) {
+        types.push_back(member.type);
+    }
+    const Id push_constant_struct{TypeStruct(std::span(types.data(), types.size()))};
     Decorate(push_constant_struct, spv::Decoration::Block);
-    Name(push_constant_struct, "ResolutionInfo");
-    if (gs_dedup) {
-        MemberDecorate(push_constant_struct, gs_generation_member, spv::Decoration::Offset,
-                       GS_GENERATION_LAYOUT_OFFSET);
-        MemberName(push_constant_struct, gs_generation_member, "gs_generation");
-    }
-
-    MemberDecorate(push_constant_struct, rescaling_textures_member_index, spv::Decoration::Offset,
-                   static_cast<u32>(offsetof(RescalingLayout, rescaling_textures)));
-    MemberName(push_constant_struct, rescaling_textures_member_index, "rescaling_textures");
-
-    MemberDecorate(push_constant_struct, rescaling_images_member_index, spv::Decoration::Offset,
-                   static_cast<u32>(offsetof(RescalingLayout, rescaling_images)));
-    MemberName(push_constant_struct, rescaling_images_member_index, "rescaling_images");
-
-    if (stage != Stage::Compute) {
-        MemberDecorate(push_constant_struct, rescaling_downfactor_member_index,
-                       spv::Decoration::Offset,
-                       static_cast<u32>(offsetof(RescalingLayout, down_factor)));
-        MemberName(push_constant_struct, rescaling_downfactor_member_index, "down_factor");
+    Name(push_constant_struct, "HostInfo");
+    for (u32 index = 0; index < members.size(); ++index) {
+        MemberDecorate(push_constant_struct, index, spv::Decoration::Offset,
+                       members[index].offset);
+        MemberName(push_constant_struct, index, members[index].name);
     }
     const Id pointer_type{TypePointer(spv::StorageClass::PushConstant, push_constant_struct)};
     rescaling_push_constants = AddGlobalVariable(pointer_type, spv::StorageClass::PushConstant);
-    Name(rescaling_push_constants, "rescaling_push_constants");
-    if (gs_dedup) {
-        gs_generation_block = rescaling_push_constants;
-    }
-
+    Name(rescaling_push_constants, "host_push_constants");
     if (profile.supported_spirv >= 0x00010400) {
         interfaces.push_back(rescaling_push_constants);
     }
@@ -1215,68 +1252,6 @@ void EmitContext::DefineRescalingInputUniformConstant() {
 
     if (profile.supported_spirv >= 0x00010400) {
         interfaces.push_back(rescaling_uniform_constant);
-    }
-}
-
-void EmitContext::DefineRenderArea(const Info& info) {
-    if (!info.uses_render_area) {
-        return;
-    }
-
-    if (profile.unified_descriptor_binding) {
-        boost::container::static_vector<Id, 1> members{};
-        u32 member_index{0};
-
-        members.push_back(F32[4]);
-        render_are_member_index = member_index++;
-        const bool add_gs_generation{gs_dedup && !Sirit::ValidId(gs_generation_block)};
-        if (add_gs_generation) {
-            members.push_back(U32[1]);
-            gs_generation_member = member_index++;
-        }
-
-        const Id push_constant_struct{TypeStruct(std::span(members.data(), members.size()))};
-        Decorate(push_constant_struct, spv::Decoration::Block);
-        Name(push_constant_struct, "RenderAreaInfo");
-
-        MemberDecorate(push_constant_struct, render_are_member_index, spv::Decoration::Offset, 0);
-        MemberName(push_constant_struct, render_are_member_index, "render_area");
-        if (add_gs_generation) {
-            MemberDecorate(push_constant_struct, gs_generation_member, spv::Decoration::Offset,
-                           GS_GENERATION_LAYOUT_OFFSET);
-            MemberName(push_constant_struct, gs_generation_member, "gs_generation");
-        }
-
-        const Id pointer_type{TypePointer(spv::StorageClass::PushConstant, push_constant_struct)};
-        render_area_push_constant =
-            AddGlobalVariable(pointer_type, spv::StorageClass::PushConstant);
-        Name(render_area_push_constant, "render_area_push_constants");
-        if (add_gs_generation) {
-            gs_generation_block = render_area_push_constant;
-        }
-
-        if (profile.supported_spirv >= 0x00010400) {
-            interfaces.push_back(render_area_push_constant);
-        }
-    }
-}
-
-void EmitContext::DefineGsGeneration() {
-    if (!gs_dedup || Sirit::ValidId(gs_generation_block)) {
-        return;
-    }
-    const Id member{U32[1]};
-    const Id push_constant_struct{TypeStruct(std::span(&member, 1))};
-    Decorate(push_constant_struct, spv::Decoration::Block);
-    Name(push_constant_struct, "GsGenerationInfo");
-    MemberDecorate(push_constant_struct, 0, spv::Decoration::Offset, GS_GENERATION_LAYOUT_OFFSET);
-    MemberName(push_constant_struct, 0, "gs_generation");
-    const Id pointer_type{TypePointer(spv::StorageClass::PushConstant, push_constant_struct)};
-    gs_generation_block = AddGlobalVariable(pointer_type, spv::StorageClass::PushConstant);
-    gs_generation_member = 0;
-    Name(gs_generation_block, "gs_generation_push_constants");
-    if (profile.supported_spirv >= 0x00010400) {
-        interfaces.push_back(gs_generation_block);
     }
 }
 
@@ -1662,7 +1637,7 @@ void EmitContext::DefineInputs(const IR::Program& program) {
         layer = DefineInput(*this, U32[1], false, spv::BuiltIn::Layer);
         Decorate(layer, spv::Decoration::Flat);
     }
-    if (loads.AnyComponent(IR::Attribute::PositionX)) {
+    if (loads.AnyComponent(IR::Attribute::PositionX) || runtime_info.depth_range) {
         const bool is_fragment{stage == Stage::Fragment};
         if (!is_fragment && profile.has_broken_spirv_position_input) {
             need_input_position_indirect = true;
@@ -1871,7 +1846,7 @@ void EmitContext::DefineOutputs(const IR::Program& program) {
                 Name(frag_color[index], fmt::format("frag_color{}", index));
             }
         }
-        if (info.stores_frag_depth) {
+        if (info.stores_frag_depth || runtime_info.depth_range) {
             frag_depth = DefineOutput(*this, F32[1], std::nullopt);
             Decorate(frag_depth, spv::Decoration::BuiltIn, spv::BuiltIn::FragDepth);
         }

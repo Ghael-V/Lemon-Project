@@ -102,7 +102,7 @@ void EmitPrologue(EmitContext& ctx) {
         const Id primitive{ctx.OpLoad(ctx.U32[1], ctx.primitive_id)};
         const Id generation_pointer{
             ctx.OpAccessChain(ctx.TypePointer(spv::StorageClass::PushConstant, ctx.U32[1]),
-                              ctx.gs_generation_block, ctx.Const(ctx.gs_generation_member))};
+                              ctx.rescaling_push_constants, ctx.Const(ctx.gs_generation_member))};
         const Id generation{ctx.OpLoad(ctx.U32[1], generation_pointer)};
         const Id draw_base{ctx.OpIMul(ctx.U32[1], generation, ctx.Const(GS_SCRATCH_DRAW_STRIDE))};
         const Id slot{ctx.OpBitwiseAnd(ctx.U32[1], ctx.OpIAdd(ctx.U32[1], primitive, draw_base),
@@ -117,6 +117,10 @@ void EmitPrologue(EmitContext& ctx) {
     }
     if (ctx.uses_shared_memory_spill) {
         ctx.OpFunctionCall(ctx.void_id, ctx.shared_spill_acquire_func);
+    }
+    if (ctx.stage == Stage::Fragment && ctx.runtime_info.depth_range) {
+        const Id depth{EmitGetAttribute(ctx, IR::Attribute::PositionZ, ctx.u32_zero_value)};
+        ctx.OpStore(ctx.frag_depth, depth);
     }
     if (ctx.stage == Stage::Fragment && ctx.runtime_info.dual_source_blend) {
         // Initialize dual-source blending outputs - prevents MoltenVK crash.

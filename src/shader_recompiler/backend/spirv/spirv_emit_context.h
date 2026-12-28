@@ -45,6 +45,7 @@ struct TextureDefinition {
     u32 count;
     bool is_multisample;
     bool is_integer;
+    u32 tiling_index{};
 };
 
 struct TextureBufferDefinition {
@@ -306,6 +307,8 @@ public:
 
     Id rescaling_uniform_constant{};
     Id rescaling_push_constants{};
+    bool uses_texture_tiling{};
+    u32 texture_tiling_member_index{};
     Id rescaling_textures_type{};
     Id rescaling_images_type{};
     u32 rescaling_textures_member_index{};
@@ -314,13 +317,10 @@ public:
     u32 texture_rescaling_index{};
     u32 image_rescaling_index{};
 
-    Id render_area_push_constant{};
-
     // Geometry shaders whose memory side effects run once per primitive (Info::uses_gs_scratch):
     // the copies of a primitive claim it in a scratch buffer and only the winner does them.
     bool gs_dedup{};
     u32 gs_scratch_ssbo{};
-    Id gs_generation_block{};
     u32 gs_generation_member{};
     Id gs_is_first{};
     /// Blocks whose side effects are guarded end in this label instead of their own.
@@ -417,10 +417,8 @@ private:
     void DefineAttributeMemAccess(const Info& info);
     void DefineGlobalMemoryFunctions(const Info& info);
     void DefineRescalingInput(const Info& info);
-    void DefineRescalingInputPushConstant();
+    void DefineHostPushConstants(const Info& info);
     void DefineRescalingInputUniformConstant();
-    void DefineRenderArea(const Info& info);
-    void DefineGsGeneration();
 
     void DefineInputs(const IR::Program& program);
     void DefineOutputs(const IR::Program& program);

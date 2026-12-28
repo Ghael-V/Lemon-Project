@@ -221,6 +221,17 @@ public:
     /// (Shader::Info::uses_gs_scratch), creating it the first time.
     void BindGsScratchStorageBuffer();
 
+    using PointerWindowTable =
+        std::array<u32, Shader::NUM_POINTER_WINDOW_WORDS * Shader::NUM_POINTER_WINDOWS>;
+
+    /// Sets the pointer windows (Shader::Info::uses_pointer_windows) of the draw being prepared.
+    void SetPointerWindowTable(const PointerWindowTable& table) {
+        pointer_window_table = table;
+    }
+
+    /// Binds a copy of the current table of pointer windows.
+    void BindPointerWindowTable();
+
     void BindTextureBuffer(Buffer& buffer, u32 offset, u32 size,
                            VideoCore::Surface::PixelFormat format) {
         guest_descriptor_queue.AddTexelBuffer(buffer.View(offset, size, format),
@@ -263,6 +274,7 @@ private:
     vk::Buffer null_buffer;
     vk::Buffer gs_scratch_buffer;
     VkDeviceAddress gs_scratch_address{};
+    PointerWindowTable pointer_window_table{};
 
     std::unique_ptr<Uint8Pass> uint8_pass;
     QuadIndexedPass quad_index_pass;
