@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: Copyright 2018 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include <algorithm>
+
 #include "common/string_util.h"
 
 #include "core/core.h"
@@ -100,7 +102,7 @@ public:
             {24, nullptr, "GetVerifyCertErrors"},
             {25, nullptr, "GetCipherInfo"},
             {26, &ISslConnection::SetNextAlpnProto, "SetNextAlpnProto"},
-            {27, nullptr, "GetNextAlpnProto"},
+            {27, &ISslConnection::GetNextAlpnProto, "GetNextAlpnProto"},
             {28, nullptr, "SetDtlsSocketDescriptor"},
             {29, nullptr, "GetDtlsHandshakeTimeout"},
             {30, nullptr, "SetPrivateOption"},
@@ -311,6 +313,17 @@ private:
         rb.Push(ResultSuccess);
     }
 
+    // Our handshakes never offer the game's protocols to the server, so none was agreed on. The
+    // game must be told so: left unanswered, it reads whatever its reply buffer held.
+    void GetNextAlpnProto(HLERequestContext& ctx) {
+        constexpr u32 state_not_supported = 0;
+        LOG_DEBUG(Service_SSL, "called, no protocol negotiated");
+        IPC::ResponseBuilder rb{ctx, 4};
+        rb.Push(ResultSuccess);
+        rb.Push(state_not_supported);
+        rb.Push(u32{0}); // Length of the protocol's name
+    }
+
     void SetIoMode(HLERequestContext& ctx) {
         IPC::RequestParser rp{ctx};
         const u32 mode = rp.Pop<u32>();
@@ -339,7 +352,11 @@ private:
             res = backend->GetServerCerts(&certs);
             if (res == ResultSuccess) {
                 const std::vector<u8> certs_buf = SerializeServerCerts(certs);
-                ctx.WriteBuffer(certs_buf);
+                // Some games shake hands with this command and pass no buffer, or a short one.
+                const size_t room = ctx.CanWriteBuffer() ? ctx.GetWriteBufferSize() : 0;
+                if (room > 0) {
+                    ctx.WriteBuffer(certs_buf.data(), std::min(room, certs_buf.size()));
+                }
                 out.certs_count = static_cast<u32>(certs.size());
                 out.certs_size = static_cast<u32>(certs_buf.size());
             }
