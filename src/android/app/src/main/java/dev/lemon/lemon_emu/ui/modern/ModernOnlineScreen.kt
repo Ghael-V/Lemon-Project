@@ -51,12 +51,15 @@ import androidx.lifecycle.repeatOnLifecycle
 import dev.lemon.lemon_emu.BuildConfig
 import dev.lemon.lemon_emu.R
 import dev.lemon.lemon_emu.online.FriendLists
+import dev.lemon.lemon_emu.online.OnlineBan
 import dev.lemon.lemon_emu.online.OnlineFriend
 import dev.lemon.lemon_emu.online.OnlineIdentity
 import dev.lemon.lemon_emu.online.OnlineInvite
 import dev.lemon.lemon_emu.online.OnlineRoom
 import dev.lemon.lemon_emu.online.OnlineSession
 import dev.lemon.lemon_emu.online.PublicRoom
+import java.text.DateFormat
+import java.util.Date
 import kotlinx.coroutines.delay
 
 class OnlineActions(
@@ -82,6 +85,7 @@ class OnlineActions(
     val onInvite: (code: String) -> Unit,
     val onAcceptInvite: (OnlineInvite) -> Unit,
     val onDeclineInvite: (OnlineInvite) -> Unit,
+    val onBanInfo: (url: String) -> Unit,
     val onRefreshLobby: () -> Unit,
     val onJoinPublic: (PublicRoom, password: String) -> Unit,
     val onReport: (code: String, block: Boolean) -> Unit,
@@ -99,6 +103,7 @@ class OnlineUiState(
     val nickname: String,
     val server: String,
     val enabled: Boolean,
+    val ban: OnlineBan?,
     val friendCode: String?,
     val friends: FriendLists,
     val privacy: OnlineSession.Privacy,
@@ -128,19 +133,67 @@ fun ModernOnlineScreen(state: OnlineUiState, actions: OnlineActions) {
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Column(Modifier.widthIn(max = 720.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                state.notice?.let { NoticeText(it) }
+                val ban = state.ban.takeIf { state.enabled }
+                // The ban has its own section below: the error that told us about it adds nothing.
+                state.notice?.takeUnless { it == OnlineSession.Notice.Service("banned") }?.let { NoticeText(it) }
                 if (state.enabled && state.invites.isNotEmpty()) {
                     InvitesSection(state.invites, actions)
                 }
                 val room = state.room
                 if (room == null && !state.enabled) {
                     ConsentContent(state, actions)
+                } else if (ban != null) {
+                    BanContent(ban, state, actions)
                 } else if (room == null) {
                     LobbyContent(state, actions)
                 } else {
                     RoomContent(room, state, actions)
                 }
                 Spacer(Modifier.height(24.dp))
+            }
+        }
+    }
+}
+
+/** What a banned account sees instead of everything else: why, whom to ask, and its data. */
+@Composable
+private fun BanContent(ban: OnlineBan, state: OnlineUiState, actions: OnlineActions) {
+    val body = LemonType.Body.copy(fontSize = 15.sp)
+    Section(stringResource(R.string.online_ban_title)) {
+        BasicText(
+            OnlineSession.banText(LocalContext.current, ban),
+            style = LemonType.Button.copy(color = LemonColors.Red)
+        )
+        if (ban.since > 0) {
+            val date = DateFormat.getDateInstance(DateFormat.LONG).format(Date(ban.since * 1000))
+            BasicText(stringResource(R.string.online_ban_since, date), style = body)
+        }
+        BasicText(stringResource(R.string.online_ban_effect), style = body)
+        if (ban.infoUrl.startsWith("https://")) {
+            BasicText(stringResource(R.string.online_ban_more_info), style = body)
+            OnlineButtonRow {
+                LemonButton(text = stringResource(R.string.online_ban_open_discord), primary = true) {
+                    actions.onBanInfo(ban.infoUrl)
+                }
+            }
+        }
+    }
+    state.friendCode?.let { FriendCodeSection(it, actions) }
+    BasicText(stringResource(R.string.online_ban_data_note), style = body)
+    DeleteDataSection(state, actions)
+}
+
+@Composable
+private fun FriendCodeSection(friendCode: String, actions: OnlineActions) {
+    Section(stringResource(R.string.online_friend_code)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            BasicText(
+                OnlineIdentity.display(friendCode),
+                style = LemonType.Display.copy(fontSize = 26.sp, letterSpacing = 2.sp),
+                modifier = Modifier.weight(1f)
+            )
+            LemonIconButton(R.drawable.ic_share, stringResource(R.string.online_copy_friend_code)) {
+                actions.onCopyCode(OnlineIdentity.display(friendCode))
             }
         }
     }
@@ -159,20 +212,7 @@ private fun LobbyContent(state: OnlineUiState, actions: OnlineActions) {
 
     BasicText(stringResource(R.string.online_intro), style = LemonType.Body.copy(fontSize = 15.sp))
 
-    state.friendCode?.let { friendCode ->
-        Section(stringResource(R.string.online_friend_code)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                BasicText(
-                    OnlineIdentity.display(friendCode),
-                    style = LemonType.Display.copy(fontSize = 26.sp, letterSpacing = 2.sp),
-                    modifier = Modifier.weight(1f)
-                )
-                LemonIconButton(R.drawable.ic_share, stringResource(R.string.online_copy_friend_code)) {
-                    actions.onCopyCode(OnlineIdentity.display(friendCode))
-                }
-            }
-        }
-    }
+    state.friendCode?.let { FriendCodeSection(it, actions) }
 
     Section(stringResource(R.string.online_nickname)) {
         ProfileName(state, actions)

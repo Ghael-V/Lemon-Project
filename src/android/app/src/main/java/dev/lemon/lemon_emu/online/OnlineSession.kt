@@ -29,6 +29,7 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import dev.lemon.lemon_emu.online.OnlineApi.Companion.toBan
 import dev.lemon.lemon_emu.online.OnlineApi.Companion.toInvite
 import org.json.JSONObject
 
@@ -82,6 +83,7 @@ object OnlineSession {
     private const val PREF_HIDE_GAME = "hide_game"
     private const val PREF_HIDE_RANKING = "hide_leaderboard"
     private const val PREF_OWN_PUBLIC_ROOM = "own_public_room"
+    private const val PREF_BAN = "ban"
 
     /** The live service (its name says staging, but it is the one players use). */
     private const val DEFAULT_SERVER = "https://online-staging.lemon-emu.org/v1"
@@ -103,6 +105,11 @@ object OnlineSession {
 
     /** Lemon Online is off until the player accepts the consent screen. */
     val enabled: StateFlow<Boolean> = _enabled
+
+    private val _ban = MutableStateFlow<OnlineBan?>(null)
+
+    /** Set while the service has this account banned; nothing else is asked of it meanwhile. */
+    val ban: StateFlow<OnlineBan?> = _ban
 
     private val _friends = MutableStateFlow(FriendLists())
 
@@ -197,10 +204,82 @@ object OnlineSession {
         if (!prefs.getBoolean(PREF_ENABLED, false) || storedIdentity() == null) return null
         nexAccount?.let { if (it.expiresAt - System.currentTimeMillis() / 1000 > 3600) return it }
         return try {
-            authed { it.nexToken() }.also { nexAccount = it }
+            // Asked even with a ban on record: this is how a lifted one is noticed when a game boots.
+            authed(evenBanned = true) { it.nexToken() }.also {
+                nexAccount = it
+                clearBan()
+            }
         } catch (e: OnlineException) {
             Log.warning("[Online] no Lemon NEX account: ${e.code} (${e.httpStatus})")
+            // The game would only show its own connection error: say why.
+            if (e.code == "banned") toastBan()
             null
+        }
+    }
+
+    /** The ban in the app's language; the service's own text for a reason this version doesn't know. */
+    fun banText(context: Context, ban: OnlineBan): String = when (ban.reason) {
+        "cheating" -> context.getString(R.string.online_ban_cheating)
+        "rules" -> context.getString(R.string.online_ban_rules)
+        else -> ban.message.ifBlank { context.getString(R.string.online_ban_other) }
+    }
+
+    private fun toastBan() {
+        val ban = _ban.value ?: return
+        mainHandler.post {
+            val context = LemonApplication.appContext
+            Toast.makeText(context, banText(context, ban), Toast.LENGTH_LONG).show()
+        }
+    }
+
+    private fun storedBan(): OnlineBan? = prefs.getString(PREF_BAN, null)?.let { text ->
+        runCatching { JSONObject(text).toBan() }.getOrNull()
+    }
+
+    /** The service says this account is banned: remember it, and stop using the service. */
+    @Synchronized
+    private fun onBanned(ban: OnlineBan) {
+        if (_ban.value == ban) return
+        Log.warning("[Online] this account is banned (${ban.reason})")
+        prefs.edit {
+            putString(
+                PREF_BAN,
+                JSONObject()
+                    .put("reason", ban.reason)
+                    .put("since", ban.since)
+                    .put("message", ban.message)
+                    .put("info_url", ban.infoUrl)
+                    .toString()
+            )
+        }
+        _ban.value = ban
+        presence?.close()
+        presence = null
+        nexAccount = null
+        _friends.value = FriendLists()
+        _invites.value = emptyList()
+        _lobby.value = emptyList()
+        if (_room.value != null) leave()
+    }
+
+    /** The service answers this account normally again. */
+    @Synchronized
+    private fun clearBan() {
+        if (_ban.value == null) return
+        Log.info("[Online] the ban was lifted")
+        prefs.edit { remove(PREF_BAN) }
+        _ban.value = null
+        openPresence()
+    }
+
+    /** The presence socket was refused with 403: find out whether it is a ban. */
+    private fun checkBan() {
+        thread(name = "OnlineBanCheck") {
+            try {
+                authed(evenBanned = true) { it.getMe() }.optJSONObject("ban")?.let { onBanned(it.toBan()) }
+            } catch (e: OnlineException) {
+                Log.warning("[Online] ban not checked: ${e.code} (${e.httpStatus})")
+            }
         }
     }
 
@@ -264,7 +343,9 @@ object OnlineSession {
             prefs.getBoolean(PREF_HIDE_GAME, false),
             prefs.getBoolean(PREF_HIDE_RANKING, false)
         )
-        if (_enabled.value) openPresence()
+        _ban.value = if (_enabled.value) storedBan() else null
+        // With a ban on record this only asks whether it still stands.
+        if (_ban.value != null) refreshFriends() else if (_enabled.value) openPresence()
         scope.launch {
             OnlineRoom.errors.collect { onConnectionError(it) }
         }
@@ -367,8 +448,10 @@ object OnlineSession {
             remove(PREF_CODE)
             remove(PREF_SECRET)
             remove(PREF_REGISTERED_AT)
+            remove(PREF_BAN)
         }
         _enabled.value = false
+        _ban.value = null
         Log.info("[Online] Lemon Online data erased")
     }
 
@@ -420,9 +503,9 @@ object OnlineSession {
     }
 
     private fun openPresence() {
-        if (presence != null) return
+        if (presence != null || _ban.value != null) return
         val identity = storedIdentity() ?: return
-        presence = OnlinePresence(serverUrl, identity, ::onPresenceEvent) {
+        presence = OnlinePresence(serverUrl, identity, ::onPresenceEvent, onForbidden = ::checkBan, onUnauthorized = {
             // A server that lost us: register again on a worker thread, then reopen.
             thread(name = "OnlineReRegister") {
                 try {
@@ -433,7 +516,7 @@ object OnlineSession {
                     Log.warning("[Online] presence refused: ${e.code} (${e.httpStatus})")
                 }
             }
-        }.also {
+        }).also {
             it.open()
         }
         sendPresence()
@@ -573,15 +656,24 @@ object OnlineSession {
         }
     }
 
-    /** Reloads friends, requests, blocks and the privacy switches from the service. */
+    /**
+     * Reloads friends, requests, blocks and the privacy switches from the service, and whether this
+     * account is banned: then that is all there is to load.
+     */
     fun refreshFriends() {
         if (!_enabled.value) return
         presence?.resume() ?: openPresence()
         thread(name = "OnlineFriends") {
             try {
+                val me = authed(evenBanned = true) { it.getMe() }
+                val ban = me.optJSONObject("ban")?.toBan()
+                if (ban != null) {
+                    onBanned(ban)
+                    return@thread
+                }
+                clearBan()
                 _friends.value = authed { it.friends() }
                 _invites.value = authed { it.invites() }
-                val me = authed { it.getMe() }
                 updatePrivacy(
                     Privacy(
                         me.optBoolean("appear_offline"),
@@ -626,7 +718,7 @@ object OnlineSession {
         _notice.value = null
         thread(name = "OnlineLeaderboard") {
             try {
-                authed { it.deleteLeaderboardData() }
+                authed(evenBanned = true) { it.deleteLeaderboardData() }
                 updatePrivacy(_privacy.value.copy(hideRanking = true))
                 _notice.value = Notice.Info("leaderboard_deleted")
             } catch (e: OnlineException) {
@@ -662,7 +754,7 @@ object OnlineSession {
         _notice.value = null
         thread(name = "OnlineFriendAction") {
             try {
-                authed(action)
+                authed(call = action)
                 _friends.value = authed { it.friends() }
             } catch (e: OnlineException) {
                 Log.warning("[Online] friend action failed: ${e.code} (${e.httpStatus})")
@@ -852,9 +944,20 @@ object OnlineSession {
 
     /**
      * Runs [call] with the identity headers. The first time on a server, and once more when the
-     * server doesn't know us (a new database), it registers the identity first.
+     * server doesn't know us (a new database), it registers the identity first. A banned account
+     * asks nothing: only [evenBanned] calls, the ones the service still answers, go out.
      */
-    private fun <T> authed(call: (OnlineApi) -> T): T {
+    private fun <T> authed(evenBanned: Boolean = false, call: (OnlineApi) -> T): T {
+        if (!evenBanned) _ban.value?.let { throw OnlineException("banned", 403, ban = it) }
+        return try {
+            identified(call)
+        } catch (e: OnlineException) {
+            if (e.code == "banned") onBanned(e.ban ?: OnlineBan("", 0L, "", ""))
+            throw e
+        }
+    }
+
+    private fun <T> identified(call: (OnlineApi) -> T): T {
         var identity = storedIdentity()
         if (identity == null || prefs.getString(PREF_REGISTERED_AT, null) != serverUrl) {
             identity = register()
@@ -882,7 +985,7 @@ object OnlineSession {
         retried = false
         thread(name = "OnlineJoin") {
             try {
-                val ticket = authed(call)
+                val ticket = authed(call = call)
                 joinCode = ticket.roomCode
                 joinPassword = password
                 connect(ticket, cheatsIfUnsaid, own)
