@@ -5,7 +5,7 @@
 
     <style name="Theme.Lemon.Splash.Main" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/lemon_background</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_lemon_splash</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_icon</item>
         <item name="postSplashScreenTheme">@style/Theme.Lemon.Main</item>
     </style>
 

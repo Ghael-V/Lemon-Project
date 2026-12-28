@@ -25,7 +25,7 @@ class KeyboardDialogFragment : DialogFragment() {
         config = requireArguments().serializable(CONFIG)!!
 
         // Set up the input
-        binding.editText.hint = config.initial_text
+        binding.editText.hint = config.guide_text
         binding.editText.isSingleLine = !config.enable_return_button
         binding.editText.filters =
             arrayOf<InputFilter>(InputFilter.LengthFilter(config.max_text_length))
@@ -59,6 +59,11 @@ class KeyboardDialogFragment : DialogFragment() {
             }
         }
         binding.editText.inputType = inputType
+        // What the game suggests is already typed, as on the console: OK alone accepts it.
+        if (savedInstanceState == null) {
+            binding.editText.setText(config.initial_text)
+            binding.editText.setSelection(binding.editText.length())
+        }
 
         val headerText =
             config.header_text!!.ifEmpty { resources.getString(R.string.software_keyboard) }
