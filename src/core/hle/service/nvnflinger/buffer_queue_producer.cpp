@@ -4,8 +4,12 @@
 // Parts of this implementation were based on:
 // https://cs.android.com/android/platform/superproject/+/android-5.1.1_r38:frameworks/native/libs/gui/BufferQueueProducer.cpp
 
+#include <algorithm>
+
 #include "common/assert.h"
 #include "common/logging/log.h"
+#include "core/core.h"
+#include "core/core_timing.h"
 #include "core/hle/kernel/k_event.h"
 #include "core/hle/kernel/k_readable_event.h"
 #include "core/hle/kernel/kernel.h"
@@ -19,10 +23,11 @@
 
 namespace Service::android {
 
-BufferQueueProducer::BufferQueueProducer(Service::KernelHelpers::ServiceContext& service_context_,
+BufferQueueProducer::BufferQueueProducer(Core::System& system_,
+                                         Service::KernelHelpers::ServiceContext& service_context_,
                                          std::shared_ptr<BufferQueueCore> buffer_queue_core_,
                                          Service::Nvidia::NvCore::NvMap& nvmap_)
-    : service_context{service_context_}, core{std::move(buffer_queue_core_)}, slots(core->slots),
+    : system{system_}, service_context{service_context_}, core{std::move(buffer_queue_core_)}, slots(core->slots),
       nvmap(nvmap_) {
     buffer_wait_event = service_context.CreateEvent("BufferQueue:WaitEvent");
 }
@@ -512,6 +517,8 @@ Status BufferQueueProducer::QueueBuffer(s32 slot, const QueueBufferInput& input,
         slots[slot].buffer_state = BufferState::Queued;
         ++core->frame_counter;
         slots[slot].frame_number = core->frame_counter;
+        core->AddToHistoryLocked(core->frame_counter,
+                                 system.CoreTiming().GetGlobalTimeNs().count());
 
         item.acquire_called = slots[slot].acquire_called;
         item.graphic_buffer = slots[slot].graphic_buffer;
@@ -544,6 +551,7 @@ Status BufferQueueProducer::QueueBuffer(s32 slot, const QueueBufferInput& input,
                 // mark it as freed
                 if (core->StillTracking(*front)) {
                     slots[front->slot].buffer_state = BufferState::Free;
+                    core->SetHistoryStateLocked(front->frame_number, BufferState::Free);
                     // Reset the frame number of the freed buffer so that it is the first in line to
                     // be dequeued again
                     slots[front->slot].frame_number = 0;
@@ -940,10 +948,26 @@ void BufferQueueProducer::Transact(u32 code, std::span<const u8> parcel_data,
         status = SetBufferCount(buffer_count);
         break;
     }
-    case TransactionId::GetBufferHistory:
-        // Asked every frame by many games: logging it at warning level filled the log.
-        LOG_DEBUG(Service_Nvnflinger, "(STUBBED) called, transaction=GetBufferHistory");
+    case TransactionId::GetBufferHistory: {
+        // Unlike in the other replies, the game reads the status before the data.
+        const auto requested = parcel_in.Read<s32>();
+        if (requested <= 0) {
+            parcel_out.Write(Status::BadValue);
+            parcel_out.Write<s32>(0);
+            break;
+        }
+
+        std::scoped_lock lock{core->mutex};
+        const auto& history = core->history;
+        const size_t count = std::min(static_cast<size_t>(requested), history.size());
+        parcel_out.Write(Status::NoError);
+        parcel_out.Write(static_cast<s32>(count));
+        // Newest first.
+        for (size_t i = 0; i < count; i++) {
+            parcel_out.Write(history[(core->history_newest + history.size() - i) % history.size()]);
+        }
         break;
+    }
     default:
         ASSERT_MSG(false, "Unimplemented TransactionId {}", code);
         break;

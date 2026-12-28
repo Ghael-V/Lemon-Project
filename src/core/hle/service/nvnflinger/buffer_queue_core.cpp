@@ -219,6 +219,21 @@ void BufferQueueCore::FreeAllBuffersLocked() {
     }
 }
 
+void BufferQueueCore::AddToHistoryLocked(u64 frame_number, s64 time_ns) {
+    history_newest = (history_newest + 1) % history.size();
+    // A frame is shown as soon as it is composed, so both times are the same.
+    history[history_newest] = {frame_number, time_ns, time_ns, BufferState::Queued};
+}
+
+void BufferQueueCore::SetHistoryStateLocked(u64 frame_number, BufferState state) {
+    for (auto& entry : history) {
+        if (entry.frame_number == frame_number) {
+            entry.state = state;
+            return;
+        }
+    }
+}
+
 bool BufferQueueCore::StillTracking(const BufferItem& item) const {
     const BufferSlot& slot = slots[item.slot];
 

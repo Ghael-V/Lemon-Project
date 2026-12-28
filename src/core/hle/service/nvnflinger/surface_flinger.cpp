@@ -124,7 +124,7 @@ std::shared_ptr<Layer> SurfaceFlinger::FindLayer(s32 consumer_binder_id) {
 void SurfaceFlinger::CreateBufferQueue(s32* out_consumer_binder_id, s32* out_producer_binder_id) {
     auto& nvmap = nvdrv->GetContainer().GetNvMapFile();
     auto core = std::make_shared<android::BufferQueueCore>();
-    auto producer = std::make_shared<android::BufferQueueProducer>(m_context, core, nvmap);
+    auto producer = std::make_shared<android::BufferQueueProducer>(m_system, m_context, core, nvmap);
     auto consumer = std::make_shared<android::BufferQueueConsumer>(core);
 
     *out_consumer_binder_id = m_server.RegisterBinder(std::move(consumer));

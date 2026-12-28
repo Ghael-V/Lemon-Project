@@ -20,6 +20,10 @@
 #include "core/hle/service/nvnflinger/status.h"
 #include "core/hle/service/nvnflinger/window.h"
 
+namespace Core {
+class System;
+} // namespace Core
+
 namespace Kernel {
 class KernelCore;
 class KEvent;
@@ -42,7 +46,8 @@ struct NvGraphicBuffer;
 
 class BufferQueueProducer final : public IBinder {
 public:
-    explicit BufferQueueProducer(Service::KernelHelpers::ServiceContext& service_context_,
+    explicit BufferQueueProducer(Core::System& system_,
+                                 Service::KernelHelpers::ServiceContext& service_context_,
                                  std::shared_ptr<BufferQueueCore> buffer_queue_core_,
                                  Service::Nvidia::NvCore::NvMap& nvmap_);
     ~BufferQueueProducer() override;
@@ -75,6 +80,7 @@ private:
     Status WaitForFreeSlotThenRelock(bool async, s32* found, Status* return_flags,
                                      std::unique_lock<std::mutex>& lk) const;
 
+    Core::System& system;
     Kernel::KEvent* buffer_wait_event{};
     Service::KernelHelpers::ServiceContext& service_context;
 

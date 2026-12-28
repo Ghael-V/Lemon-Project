@@ -25,6 +25,17 @@ namespace Service::android {
 class IConsumerListener;
 class IProducerListener;
 
+/// One entry of the producer's GetBufferHistory reply.
+#pragma pack(push, 4)
+struct BufferHistoryEntry {
+    u64 frame_number{};
+    s64 queue_time_ns{};
+    s64 presentation_time_ns{};
+    BufferState state{BufferState::Free};
+};
+#pragma pack(pop)
+static_assert(sizeof(BufferHistoryEntry) == 0x1C, "BufferHistoryEntry has incorrect size");
+
 class BufferQueueCore final {
     friend class BufferQueueProducer;
     friend class BufferQueueConsumer;
@@ -66,6 +77,8 @@ private:
     void FreeBufferLocked(s32 slot);
     void FreeAllBuffersLocked();
     bool StillTracking(const BufferItem& item) const;
+    void AddToHistoryLocked(u64 frame_number, s64 time_ns);
+    void SetHistoryStateLocked(u64 frame_number, BufferState state);
     void WaitWhileAllocatingLocked() const;
 
 private:
@@ -90,6 +103,8 @@ private:
     const s32 max_acquired_buffer_count{}; // This is always zero on HOS
     bool buffer_has_been_queued{};
     u64 frame_counter{};
+    std::array<BufferHistoryEntry, 8> history{}; ///< The last queued frames, a ring
+    size_t history_newest{};
     u32 transform_hint{};
     bool is_allocating{};
     mutable std::condition_variable_any is_allocating_condition;
