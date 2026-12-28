@@ -61,6 +61,7 @@ public:
             {1, &NgcServiceImpl::Check, "Check"},
             {2, &NgcServiceImpl::Mask, "Mask"},
             {3, &NgcServiceImpl::Reload, "Reload"},
+            {5, &NgcServiceImpl::Mask, "Mask2"}, // 21.0.0+, same arguments as Mask
         };
         // clang-format on
 
