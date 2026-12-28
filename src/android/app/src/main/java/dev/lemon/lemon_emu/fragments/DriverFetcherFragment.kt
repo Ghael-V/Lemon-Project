@@ -13,12 +13,13 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
 import androidx.fragment.app.activityViewModels
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.transition.MaterialSharedAxis
-import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -226,7 +227,8 @@ class DriverFetcherFragment : Fragment() {
             val sort = driver.sort
             val assetSuffix = driver.assetSuffix
 
-            CoroutineScope(Dispatchers.Main).launch {
+            // Ends with the view: the user can leave before the releases arrive
+            viewLifecycleOwner.lifecycleScope.launch {
                 val request =
                     Request.Builder().url("https://api.github.com/repos/$path/releases").build()
 
@@ -360,7 +362,7 @@ class DriverFetcherFragment : Fragment() {
             .create()
         progressDialog.show()
 
-        CoroutineScope(Dispatchers.Main).launch {
+        viewLifecycleOwner.lifecycleScope.launch {
             try {
                 val request = Request.Builder()
                     .url(artifact.url)
@@ -411,6 +413,10 @@ class DriverFetcherFragment : Fragment() {
                         getString(R.string.failed_install_driver, artifact.name)
                     )
                 }
+            } catch (e: CancellationException) {
+                // The screen is gone: no error to show on it
+                progressDialog.dismiss()
+                throw e
             } catch (e: Exception) {
                 progressDialog.dismiss()
                 MaterialAlertDialogBuilder(context)
