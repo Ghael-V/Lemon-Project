@@ -67,6 +67,7 @@ Status BufferQueueConsumer::AcquireBuffer(BufferItem* out_buffer,
             if (core->StillTracking(*front)) {
                 // Front buffer is still in mSlots, so mark the slot as free
                 slots[front->slot].buffer_state = BufferState::Free;
+                core->SetHistoryStateLocked(front->frame_number, BufferState::Free);
             }
 
             core->queue.erase(front);
@@ -96,6 +97,7 @@ Status BufferQueueConsumer::AcquireBuffer(BufferItem* out_buffer,
         slots[slot].acquire_called = true;
         slots[slot].needs_cleanup_on_release = false;
         slots[slot].buffer_state = BufferState::Acquired;
+        core->SetHistoryStateLocked(front->frame_number, BufferState::Acquired);
 
         // TODO: for now, avoid resetting the fence, so that when we next return this
         // slot to the producer, it will wait for the fence to pass. We should fix this
@@ -151,6 +153,7 @@ Status BufferQueueConsumer::ReleaseBuffer(s32 slot, u64 frame_number, const Fenc
             // by properly waiting for the fence in the BufferItemConsumer.
             // slots[slot].fence = release_fence;
             slots[slot].buffer_state = BufferState::Free;
+            core->SetHistoryStateLocked(frame_number, BufferState::Free);
 
             listener = core->connected_producer_listener;
 
