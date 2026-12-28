@@ -58,6 +58,7 @@ private:
 
     struct StagingBuffer {
         vk::Buffer buffer;
+        VkDeviceSize size;
         std::span<u8> mapped_span;
         MemoryUsage usage;
         u32 log2_level;
@@ -103,6 +104,9 @@ private:
     StagingBuffersCache& GetCache(MemoryUsage usage);
 
     void ReleaseCache(MemoryUsage usage);
+
+    /// Frees the large uploads the GPU is done with, instead of waiting for their turn.
+    void ReleaseLargeUploads();
 
     void ReleaseLevel(StagingBuffersCache& cache, size_t log2);
     size_t Region(size_t iter) const noexcept {

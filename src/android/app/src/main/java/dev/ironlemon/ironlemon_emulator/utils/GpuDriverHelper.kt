@@ -13,8 +13,6 @@ import java.io.IOException
 import dev.ironlemon.ironlemon_emulator.NativeLibrary
 import dev.ironlemon.ironlemon_emulator.YuzuApplication
 import dev.ironlemon.ironlemon_emulator.features.settings.model.StringSetting
-import java.io.FileNotFoundException
-import java.util.zip.ZipException
 import java.util.zip.ZipFile
 
 object GpuDriverHelper {
@@ -215,6 +213,10 @@ object GpuDriverHelper {
      * @return A non-null [GpuDriverMetadata] instance that may have null members
      */
     fun getMetadataFromZip(driver: File): GpuDriverMetadata {
+        // The driver a setting names may have been deleted since
+        if (!driver.isFile) {
+            return GpuDriverMetadata()
+        }
         try {
             ZipFile(driver).use { zf ->
                 val entries = zf.entries()
@@ -227,8 +229,7 @@ object GpuDriverHelper {
                     }
                 }
             }
-        } catch (_: ZipException) {
-        } catch (_: FileNotFoundException) {
+        } catch (_: IOException) {
         }
         return GpuDriverMetadata()
     }
