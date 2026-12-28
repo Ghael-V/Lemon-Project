@@ -92,6 +92,11 @@ public:
 
     virtual std::pair<Errno, Errno> GetPendingError() = 0;
 
+    /// Size in bytes of the send (or receive) buffer
+    virtual std::pair<u32, Errno> GetBufferSize([[maybe_unused]] bool send) {
+        return {0x10000, Errno::SUCCESS};
+    }
+
     virtual bool IsOpened() const = 0;
 
     virtual void HandleProxyPacket(const ProxyPacket& packet) = 0;
@@ -181,6 +186,8 @@ public:
     Errno SetSockOpt(SOCKET fd, int option, T value);
 
     std::pair<Errno, Errno> GetPendingError() override;
+
+    std::pair<u32, Errno> GetBufferSize(bool send) override;
 
     template <typename T>
     std::pair<T, Errno> GetSockOpt(SOCKET fd, int option);

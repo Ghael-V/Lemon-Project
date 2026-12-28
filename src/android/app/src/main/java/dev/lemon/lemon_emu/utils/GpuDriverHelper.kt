@@ -16,8 +16,6 @@ import java.io.IOException
 import dev.lemon.lemon_emu.NativeLibrary
 import dev.lemon.lemon_emu.LemonApplication
 import dev.lemon.lemon_emu.features.settings.model.StringSetting
-import java.io.FileNotFoundException
-import java.util.zip.ZipException
 import java.util.zip.ZipFile
 
 object GpuDriverHelper {
@@ -276,8 +274,7 @@ object GpuDriverHelper {
                     }
                 }
             }
-        } catch (_: ZipException) {
-        } catch (_: FileNotFoundException) {
+        } catch (_: IOException) {
         }
         return GpuDriverMetadata()
     }

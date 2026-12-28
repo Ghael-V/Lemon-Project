@@ -7,6 +7,7 @@
 #pragma once
 
 #include <array>
+#include <atomic>
 #include <deque>
 #include <memory>
 #include <mutex>
@@ -170,6 +171,8 @@ struct QueryCacheBase<Traits>::QueryCacheBaseImpl {
     std::mutex flush_guard;
     std::deque<u64> flushes_pending;
     bool has_unfenced_reports{};
+    /// Reports the guest will read but the fence thread has yet to write
+    std::atomic<u32> unpublished_reports{};
     std::vector<QueryCacheBase<Traits>::QueryLocation> pending_unregister;
 };
 
@@ -263,9 +266,25 @@ void QueryCacheBase<Traits>::CounterReport(GPUVAddr addr, QueryType counter_type
     u8* pointer_timestamp = impl->device_memory.template GetPointer<u8>(cpu_addr + 8);
     // A fence query's value reaches the guest from the fence release thread, unless the opt-in
     // immediate fences write it on the spot (see FenceManager::SignalFence).
-    const bool is_synced = is_fence && Settings::values.gpu_fence_immediate.GetValue();
-    std::function<void()> operation([this, is_synced, streamer, query_base = query,
-                                     query_location, pointer, pointer_timestamp] {
+    const bool immediate = is_fence && Settings::values.gpu_fence_immediate.GetValue();
+    // An occlusion result still on its way must reach the guest before the fence that says it is
+    // there, or the game reads the previous one and drops what is visible (Ender Magnolia).
+    // Such a fence takes its turn on the release thread, and so do the ones behind it.
+    const bool keeps_order =
+        immediate && impl->unpublished_reports.load(std::memory_order_acquire) != 0;
+    const bool is_synced = immediate && !keeps_order;
+    const bool is_ordered_report = keeps_order || counter_type == QueryType::ZPassPixelCount64;
+    if (is_ordered_report) {
+        impl->unpublished_reports.fetch_add(1, std::memory_order_relaxed);
+    }
+    std::function<void()> operation([this, is_synced, is_ordered_report, streamer,
+                                     query_base = query, query_location, pointer,
+                                     pointer_timestamp] {
+        SCOPE_EXIT {
+            if (is_ordered_report) {
+                impl->unpublished_reports.fetch_sub(1, std::memory_order_release);
+            }
+        };
         if (True(query_base->flags & QueryFlagBits::IsInvalidated)) {
             if (!is_synced) [[likely]] {
                 impl->pending_unregister.push_back(query_location);
@@ -294,7 +313,10 @@ void QueryCacheBase<Traits>::CounterReport(GPUVAddr addr, QueryType counter_type
             impl->pending_unregister.push_back(query_location);
         }
     });
-    if (is_fence) {
+    if (keeps_order) {
+        impl->rasterizer.SyncOperation(std::move(operation));
+        impl->rasterizer.SignalReference();
+    } else if (is_fence) {
         impl->rasterizer.SignalFence(std::move(operation));
     } else {
         if (!Settings::IsGPULevelHigh() && counter_type == QueryType::Payload) {

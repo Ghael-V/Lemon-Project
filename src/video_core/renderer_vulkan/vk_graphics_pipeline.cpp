@@ -1074,7 +1074,10 @@ void GraphicsPipeline::MakePipeline(VkRenderPass render_pass) {
         .maxDepthBounds = f32(key.state.depth_bounds_max),
     };
     if (dynamic.depth_bounds_enable && !device.IsDepthBoundsSupported()) {
-        LOG_WARNING(Render_Vulkan, "Depth bounds is enabled but not supported");
+        static std::once_flag warned;
+        std::call_once(warned, [] {
+            LOG_WARNING(Render_Vulkan, "Depth bounds is enabled but not supported");
+        });
     }
     static_vector<VkPipelineColorBlendAttachmentState, Maxwell::NumRenderTargets> cb_attachments;
     const size_t num_attachments{NumAttachments(key.state)};
