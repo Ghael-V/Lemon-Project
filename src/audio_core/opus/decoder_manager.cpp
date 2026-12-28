@@ -44,14 +44,19 @@ Result OpusDecoderManager::GetWorkBufferSize(const OpusParameters& params, u32& 
         .channel_count = params.channel_count,
         .use_large_frame_size = false,
     };
-    R_RETURN(GetWorkBufferSizeExEx(ex, out_size));
-}
-
-Result OpusDecoderManager::GetWorkBufferSizeEx(const OpusParametersEx& params, u32& out_size) {
-    R_RETURN(GetWorkBufferSizeExEx(params, out_size));
+    R_RETURN(GetWorkBufferSizeEx(ex, out_size));
 }
 
 Result OpusDecoderManager::GetWorkBufferSizeExEx(const OpusParametersEx& params, u32& out_size) {
+    // With this command the decoder's state stays with the DSP instead of the game's buffer. Our
+    // state is larger than the console's, and a game that sets its audio heap aside for several
+    // decoders runs out of it when it is counted.
+    R_TRY(GetWorkBufferSizeEx(params, out_size));
+    out_size -= required_workbuffer_sizes[params.channel_count - 1];
+    R_SUCCEED();
+}
+
+Result OpusDecoderManager::GetWorkBufferSizeEx(const OpusParametersEx& params, u32& out_size) {
     R_UNLESS(IsValidChannelCount(params.channel_count), ResultInvalidOpusChannelCount);
     R_UNLESS(IsValidSampleRate(params.sample_rate), ResultInvalidOpusSampleRate);
 
