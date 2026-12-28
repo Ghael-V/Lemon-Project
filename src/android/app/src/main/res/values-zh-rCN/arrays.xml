@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: Copyright 2026 Lemon-Project -->
+<!-- Overrides only the string-arrays whose default items contain bare English. -->
+<resources>
+    <string-array name="dynaStateEntries">
+        <item>@string/disabled</item>
+        <item>扩展动态状态 1</item>
+        <item>扩展动态状态 2</item>
+        <item>扩展动态状态 3</item>
+    </string-array>
+
+    <string-array name="gpuLogLevelEntries">
+        <item>关闭</item>
+        <item>仅错误</item>
+        <item>标准</item>
+        <item>详细</item>
+        <item>全部</item>
+    </string-array>
+</resources>
