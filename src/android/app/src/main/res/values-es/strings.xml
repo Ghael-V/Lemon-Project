@@ -1266,7 +1266,7 @@
     <string name="post_pp_preset_clean_desc">Quita el ruido y las bandas de una resolución baja y recupera detalle en los bordes. El punto de partida seguro</string>
     <string name="post_pp_preset_vivid">Vívido</string>
     <string name="post_pp_preset_vivid_desc">Color más intenso y cálido y negros más profundos, con algo de nitidez</string>
-    <string name="post_pp_preset_cinematic">Cinematográfico</string>
+    <string name="post_pp_preset_cinematic">Cine</string>
     <string name="post_pp_preset_cinematic_desc">Aspecto de película: luces con resplandor, curva fílmica, sombras frías y luces cálidas, grano y viñeta</string>
     <string name="post_pp_preset_retro">Retro</string>
     <string name="post_pp_preset_retro_desc">Un televisor antiguo: pantalla curva, líneas de barrido, máscara de fósforo y bordes de color</string>
