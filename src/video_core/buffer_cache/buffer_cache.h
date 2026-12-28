@@ -647,12 +647,36 @@ void BufferCache<P>::PopAsyncBuffers() {
                                            end - start);
         });
         async_downloads.Subtract(device_addr, copy.size, [&](DAddr start, DAddr end) {
-            gpu_modified_ranges.Subtract(start, end - start);
+            FinishDownload(start, end);
         });
     }
     async_buffers_death_ring.emplace_back(*async_buffer);
     async_buffers.pop_front();
     pending_downloads.pop_front();
+}
+
+template <class P>
+void BufferCache<P>::FinishDownload(DAddr begin, DAddr finish) {
+    // The GPU may have written these bytes again after the download was recorded. Guest memory
+    // doesn't have that data yet, so they stay GPU modified until its own download ends.
+    const size_t size = finish - begin;
+    const auto for_each_newer{[&](auto&& func) {
+        for (const Common::RangeSet<DAddr>& writes : committed_gpu_modified_ranges) {
+            writes.ForEachInRange(begin, size, func);
+        }
+        uncommitted_gpu_modified_ranges.ForEachInRange(begin, size, func);
+    }};
+    bool has_newer = false;
+    for_each_newer([&](DAddr, DAddr) { has_newer = true; });
+    if (!has_newer) {
+        gpu_modified_ranges.Subtract(begin, size);
+        return;
+    }
+    Common::RangeSet<DAddr> settled;
+    settled.Add(begin, size);
+    for_each_newer([&](DAddr start, DAddr end) { settled.Subtract(start, end - start); });
+    settled.ForEach(
+        [&](DAddr start, DAddr end) { gpu_modified_ranges.Subtract(start, end - start); });
 }
 
 template <class P>
