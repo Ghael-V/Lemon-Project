@@ -588,6 +588,21 @@ static_assert(sizeof(SixAxisSensorIcInformation) == 0xC8,
 static_assert(std::is_trivial_v<SixAxisSensorIcInformation>,
               "SixAxisSensorIcInformation must be trivial.");
 
+// The sensor's ranges and limits, as they were before the struct had to be trivial. Games that set
+// up gyro pointing (Nintendo Switch Sports) stop when the ranges are zero.
+constexpr SixAxisSensorIcInformation DefaultSixAxisSensorIcInformation{
+    .angular_rate = 2000.0f,
+    .unknown_gyro_data1 = {-10.0f, -10.0f, -10.0f, 10.0f, 10.0f, 10.0f},
+    .unknown_gyro_data2 = {0.95f, -0.003f, -0.003f, -0.003f, 0.95f, -0.003f, -0.003f, -0.003f,
+                           0.95f},
+    .unknown_gyro_data3 = {1.05f, 0.003f, 0.003f, 0.003f, 1.05f, 0.003f, 0.003f, 0.003f, 1.05f},
+    .acceleration_range = 8.0f,
+    .unknown_accel_data1 = {-0.0612f, -0.0612f, -0.0612f, 0.0612f, 0.0612f, 0.0612f},
+    .unknown_accel_data2 = {0.95f, -0.003f, -0.003f, -0.003f, 0.95f, -0.003f, -0.003f, -0.003f,
+                            0.95f},
+    .unknown_accel_data3 = {1.05f, 0.003f, 0.003f, 0.003f, 1.05f, 0.003f, 0.003f, 0.003f, 1.05f},
+};
+
 // This is nn::hid::SixAxisSensorAttribute
 struct SixAxisSensorAttribute {
     union {

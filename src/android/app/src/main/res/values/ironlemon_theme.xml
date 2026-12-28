@@ -74,7 +74,7 @@ dark. Every activity uses it, so the classic screens that remain look like the r
 
     <style name="Theme.IronLemon.Splash" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/ironlemon_background</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_yuzu</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_icon</item>
         <item name="postSplashScreenTheme">@style/Theme.IronLemon</item>
     </style>
 

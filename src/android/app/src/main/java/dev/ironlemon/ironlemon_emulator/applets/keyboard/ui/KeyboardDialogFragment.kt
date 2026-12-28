@@ -56,7 +56,8 @@ class KeyboardDialogFragment : IronLemonComposeDialogFragment() {
 
     @Composable
     override fun DialogContent() {
-        var text by remember { mutableStateOf("") }
+        // What the game suggests is already typed, as on the console: OK alone accepts it.
+        var text by remember { mutableStateOf(config.initial_text.orEmpty()) }
         val focus = remember { FocusRequester() }
         val password = config.password_mode == SoftwareKeyboard.SwkbdPasswordMode.Enabled.ordinal
         val numbers = config.type == SoftwareKeyboard.SwkbdType.NumberPad.ordinal
@@ -95,9 +96,9 @@ class KeyboardDialogFragment : IronLemonComposeDialogFragment() {
                     .border(1.dp, IronLemonColors.Outline, shape)
                     .padding(horizontal = 18.dp, vertical = 14.dp)
             ) {
-                // What the game suggests, shown until something is typed.
-                if (text.isEmpty() && !config.initial_text.isNullOrEmpty()) {
-                    BasicText(config.initial_text!!, style = IronLemonType.Body)
+                // What to type, shown while it is empty.
+                if (text.isEmpty() && !config.guide_text.isNullOrEmpty()) {
+                    BasicText(config.guide_text!!, style = IronLemonType.Body)
                 }
                 BasicTextField(
                     value = text,
