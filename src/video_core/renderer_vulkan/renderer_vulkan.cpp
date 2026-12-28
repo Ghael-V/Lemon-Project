@@ -119,6 +119,7 @@ RendererVulkan::RendererVulkan(Core::TelemetrySession& telemetry_session_,
       blit_swapchain(device_memory, device, memory_allocator, present_manager, scheduler,
                      PresentFiltersForDisplay),
       frame_generator(device, memory_allocator, scheduler),
+      post_effects(device, memory_allocator, scheduler),
       blit_capture(device_memory, device, memory_allocator, present_manager, scheduler,
                    PresentFiltersForDisplay),
       blit_applet(device_memory, device, memory_allocator, present_manager, scheduler,
@@ -176,6 +177,13 @@ void RendererVulkan::Composite(std::span<const Tegra::FramebufferConfig> framebu
         generated_images[i] = *generated[i]->image;
     }
     frame_generator.Record(*frame->image, std::span(generated_images.data(), generate), extent);
+    // The effects go on every frame shown, after generation: it only sees the game's picture.
+    if (post_effects.Prepare(render_window.GetFramebufferLayout().screen, extent)) {
+        for (size_t i = 0; i < generate; ++i) {
+            post_effects.Record(generated_images[i]);
+        }
+        post_effects.Record(*frame->image);
+    }
     for (size_t i = 0; i < generate; ++i) {
         scheduler.Flush(*generated[i]->render_ready);
         present_manager.Present(generated[i]);

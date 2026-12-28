@@ -31,6 +31,8 @@ import dev.ironlemon.ironlemon_emulator.features.settings.model.StringSetting
 import dev.ironlemon.ironlemon_emulator.features.settings.model.view.*
 import dev.ironlemon.ironlemon_emulator.lemonnex.LemonNex
 import dev.ironlemon.ironlemon_emulator.utils.InputHandler
+import dev.ironlemon.ironlemon_emulator.ui.modern.postEffectsSummary
+import dev.ironlemon.ironlemon_emulator.ui.modern.showPostEffectsDialog
 import dev.ironlemon.ironlemon_emulator.utils.NativeConfig
 
 class SettingsFragmentPresenter(
@@ -225,6 +227,21 @@ class SettingsFragmentPresenter(
                 add(IntSetting.FRAME_GENERATION_MODE.key)
                 add(IntSetting.FRAME_GENERATION_TARGET.key)
                 add(IntSetting.FRAME_GENERATION_QUALITY.key)
+                add(
+                    RunnableSetting(
+                        titleId = R.string.post_pp_editor_title,
+                        descriptionString = postEffectsSummary(
+                            context,
+                            StringSetting.POST_EFFECTS.getString(false)
+                        ),
+                        isRunnable = activity != null,
+                        iconId = R.drawable.ic_palette
+                    ) {
+                        activity?.let {
+                            showPostEffectsDialog(it, needsGlobal = false) { loadSettingsList() }
+                        }
+                    }
+                )
             }
             add(BooleanSetting.BCN_ASTC_RECOMPRESSION.key)
         }

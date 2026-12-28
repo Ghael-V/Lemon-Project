@@ -74,6 +74,7 @@ import dev.ironlemon.ironlemon_emulator.ui.modern.InGameMenuPanel
 import dev.ironlemon.ironlemon_emulator.ui.modern.QuickSetting
 import dev.ironlemon.ironlemon_emulator.ui.modern.QuickSettingsPanel
 import dev.ironlemon.ironlemon_emulator.features.settings.model.ShortSetting
+import dev.ironlemon.ironlemon_emulator.features.settings.model.StringSetting
 import dev.ironlemon.ironlemon_emulator.features.input.NativeInput
 import dev.ironlemon.ironlemon_emulator.features.input.model.NpadStyleIndex
 import androidx.core.view.GravityCompat
@@ -932,6 +933,11 @@ class EmulationFragment : Fragment(), SurfaceHolder.Callback {
                 get = { IntSetting.FRAME_GENERATION_QUALITY.getInt(inUse) },
                 set = { IntSetting.FRAME_GENERATION_QUALITY.setInt(it) }
             ),
+            StringSetting.POST_EFFECTS.key to QuickSetting.Effects(
+                R.string.post_pp_editor_title,
+                get = { StringSetting.POST_EFFECTS.getString(inUse) },
+                set = { StringSetting.POST_EFFECTS.setString(it) }
+            ),
             IntSetting.RENDERER_ACCURACY.key to QuickSetting.Choice(
                 R.string.renderer_accuracy,
                 R.array.rendererAccuracyNames,
@@ -1025,6 +1031,7 @@ class EmulationFragment : Fragment(), SurfaceHolder.Callback {
                 is QuickSetting.Toggle -> setting.get().let { value -> { setting.set(value) } }
                 is QuickSetting.Percent -> setting.get().let { value -> { setting.set(value) } }
                 is QuickSetting.Choice -> setting.get().let { value -> { setting.set(value) } }
+                is QuickSetting.Effects -> setting.get().let { value -> { setting.set(value) } }
             }
         }
         SettingsFile.loadCustomConfig(game)

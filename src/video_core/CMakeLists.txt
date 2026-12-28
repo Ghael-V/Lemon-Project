@@ -94,6 +94,7 @@ add_library(video_core STATIC
     macro/macro_interpreter.h
     fence_manager.h
     frame_gen_stats.h
+    post_effects_chain.h
     gpu.cpp
     gpu.h
     gpu_thread.cpp
@@ -185,6 +186,8 @@ add_library(video_core STATIC
     renderer_vulkan/present/lemon_fg.h
     renderer_vulkan/present/frame_generator.cpp
     renderer_vulkan/present/frame_generator.h
+    renderer_vulkan/present/post_effects.cpp
+    renderer_vulkan/present/post_effects.h
     renderer_vulkan/present/fxaa.h
     renderer_vulkan/present/layer.cpp
     renderer_vulkan/present/layer.h

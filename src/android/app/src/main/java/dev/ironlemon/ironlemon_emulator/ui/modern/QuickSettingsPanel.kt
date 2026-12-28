@@ -75,6 +75,13 @@ sealed interface QuickSetting {
         val get: () -> Int,
         val set: (Int) -> Unit
     ) : QuickSetting
+
+    /** The post-processing effects, as the setting spells them. */
+    class Effects(
+        override val titleRes: Int,
+        val get: () -> String,
+        val set: (String) -> Unit
+    ) : QuickSetting
 }
 
 /**
@@ -130,6 +137,7 @@ fun QuickSettingsPanel(
                     is QuickSetting.Choice -> if (remember(token) { setting.visible() }) {
                         ChoiceRow(setting, token, changed)
                     }
+                    is QuickSetting.Effects -> EffectsRow(setting, token, changed)
                 }
             }
         }
@@ -197,6 +205,18 @@ private fun ChoiceRow(setting: QuickSetting.Choice, token: Int, onChanged: () ->
 }
 
 @Composable
+private fun EffectsRow(setting: QuickSetting.Effects, token: Int, onChanged: () -> Unit) {
+    val chain = remember(token) { setting.get() }
+    SettingCard {
+        BasicText(stringResource(setting.titleRes), style = IronLemonType.Button)
+        PostEffectsEditor(chain) { value ->
+            setting.set(value)
+            onChanged()
+        }
+    }
+}
+
+@Composable
 private fun SettingCard(content: @Composable () -> Unit) {
     val shape = RoundedCornerShape(18.dp)
     Column(
@@ -213,7 +233,7 @@ private fun SettingCard(content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun Chip(text: String, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
+internal fun Chip(text: String, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val shape = RoundedCornerShape(12.dp)
     Box(
         modifier

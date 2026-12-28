@@ -8,6 +8,7 @@ import dev.ironlemon.ironlemon_emulator.utils.NativeConfig
 enum class StringSetting(override val key: String) : AbstractStringSetting {
     DRIVER_PATH("driver_path"),
     DEVICE_NAME("device_name"),
+    POST_EFFECTS("post_effects"),
     LEMON_NEX_SERVER_IP("lemon_nex_server_ip"),
     LEMON_NEX_NAT_IP("lemon_nex_nat_ip"),
     HOTKEY_QUICK_SAVE("hotkey_quick_save"),

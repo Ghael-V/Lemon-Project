@@ -12,7 +12,10 @@ import dev.ironlemon.ironlemon_emulator.ui.modern.IronLemonButton
 import dev.ironlemon.ironlemon_emulator.ui.modern.IronLemonDialogCard
 import dev.ironlemon.ironlemon_emulator.ui.modern.showIronLemonDialog
 import dev.ironlemon.ironlemon_emulator.ui.modern.frameGenerationSummary
+import dev.ironlemon.ironlemon_emulator.ui.modern.postEffectsSummary
 import dev.ironlemon.ironlemon_emulator.ui.modern.showFrameGenerationDialog
+import dev.ironlemon.ironlemon_emulator.ui.modern.showPostEffectsDialog
+import dev.ironlemon.ironlemon_emulator.utils.NativeConfig
 import dev.ironlemon.ironlemon_emulator.ui.modern.showPerformancePresetDialog
 import dev.ironlemon.ironlemon_emulator.utils.PerformancePresets
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -56,6 +59,7 @@ import dev.ironlemon.ironlemon_emulator.YuzuApplication
 import dev.ironlemon.ironlemon_emulator.adapters.HomeSettingAdapter
 import dev.ironlemon.ironlemon_emulator.features.DocumentProvider
 import dev.ironlemon.ironlemon_emulator.features.settings.model.Settings
+import dev.ironlemon.ironlemon_emulator.features.settings.model.StringSetting
 import dev.ironlemon.ironlemon_emulator.model.DriverViewModel
 import dev.ironlemon.ironlemon_emulator.model.HomeSetting
 import dev.ironlemon.ironlemon_emulator.model.HomeViewModel
@@ -162,6 +166,24 @@ class HomeSettingsFragment : Fragment() {
                         }
                     },
                     details = frameGenerationState
+                )
+            )
+            val postEffects = {
+                postEffectsSummary(requireContext(), StringSetting.POST_EFFECTS.getString(true))
+            }
+            val postEffectsState = MutableStateFlow(postEffects())
+            add(
+                HomeSetting(
+                    R.string.post_pp_editor_title,
+                    R.string.post_pp_card_description,
+                    R.drawable.ic_palette,
+                    {
+                        showPostEffectsDialog(requireContext(), needsGlobal = true) {
+                            NativeConfig.saveGlobalConfig()
+                            postEffectsState.value = postEffects()
+                        }
+                    },
+                    details = postEffectsState
                 )
             )
             add(

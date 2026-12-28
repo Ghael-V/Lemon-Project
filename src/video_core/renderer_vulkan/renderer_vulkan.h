@@ -12,6 +12,7 @@
 #include "video_core/renderer_base.h"
 #include "video_core/renderer_vulkan/vk_blit_screen.h"
 #include "video_core/renderer_vulkan/present/frame_generator.h"
+#include "video_core/renderer_vulkan/present/post_effects.h"
 #include "video_core/renderer_vulkan/vk_present_manager.h"
 #include "video_core/renderer_vulkan/vk_rasterizer.h"
 #include "video_core/renderer_vulkan/vk_scheduler.h"
@@ -87,6 +88,7 @@ private:
     PresentManager present_manager;
     BlitScreen blit_swapchain;
     FrameGenerator frame_generator;
+    PostEffects post_effects;
     BlitScreen blit_capture;
     BlitScreen blit_applet;
     RasterizerVulkan rasterizer;

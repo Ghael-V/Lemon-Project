@@ -26,6 +26,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -71,6 +72,9 @@ fun IronLemonSlider(value: Int, steps: Int, onChange: (Int) -> Unit, modifier: M
         }
     }
 
+    // The gestures below outlive a recomposition: they must use the latest value and onChange.
+    val latestSet by rememberUpdatedState { v: Int -> set(v) }
+
     fun fromX(x: Float, thumb: Float): Int {
         val span = (widthPx - 2 * thumb).coerceAtLeast(1f)
         return (((x - thumb) / span).coerceIn(0f, 1f) * max).roundToInt()
@@ -94,11 +98,11 @@ fun IronLemonSlider(value: Int, steps: Int, onChange: (Int) -> Unit, modifier: M
                 }
             }
             .focusable(interactionSource = source)
-            .pointerInput(max) { detectTapGestures { set(fromX(it.x, thumbRadius)) } }
+            .pointerInput(max) { detectTapGestures { latestSet(fromX(it.x, thumbRadius)) } }
             .pointerInput(max) {
                 detectHorizontalDragGestures { change, _ ->
                     change.consume()
-                    set(fromX(change.position.x, thumbRadius))
+                    latestSet(fromX(change.position.x, thumbRadius))
                 }
             }
             .drawBehind {

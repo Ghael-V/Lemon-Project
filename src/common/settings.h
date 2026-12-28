@@ -413,6 +413,9 @@ struct Values {
     // Resolution of the motion search: 0 half (best), 1 a quarter, 2 an eighth (fastest).
     SwitchableSetting<int, true> frame_generation_quality{
         linkage, 1, 0, 2, "frame_generation_quality", Category::Renderer};
+    // Post-processing effects in order: `id:value,value;...`, `!` before the id of one turned off.
+    SwitchableSetting<std::string> post_effects{linkage, std::string(), "post_effects",
+                                                Category::Renderer};
     SwitchableSetting<bool> use_asynchronous_shaders{linkage, false, "use_asynchronous_shaders",
                                                      Category::RendererAdvanced};
     SwitchableSetting<bool> use_fast_gpu_time{

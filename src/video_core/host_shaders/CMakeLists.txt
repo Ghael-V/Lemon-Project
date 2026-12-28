@@ -10,6 +10,8 @@ set(FIDELITYFX_FILES
 
 set(GLSL_INCLUDES
     fidelityfx_fsr.frag
+    post_fx_common.glsl
+    post_fx_outline.glsl
     ${FIDELITYFX_FILES}
 )
 
@@ -77,6 +79,26 @@ set(SHADER_FILES
     lemon_fg_project.comp
     lemon_fg_search.comp
     lemon_fg_still.comp
+    post_fx.vert
+    post_fx_bloom.frag
+    post_fx_blur.frag
+    post_fx_cartoon.frag
+    post_fx_cel.frag
+    post_fx_chroma.frag
+    post_fx_crt.frag
+    post_fx_deband.frag
+    post_fx_denoise.frag
+    post_fx_filmic.frag
+    post_fx_grade.frag
+    post_fx_grain.frag
+    post_fx_lens.frag
+    post_fx_levels.frag
+    post_fx_mono.frag
+    post_fx_pixelate.frag
+    post_fx_scanlines.frag
+    post_fx_sharpen.frag
+    post_fx_split.frag
+    post_fx_vignette.frag
     vulkan_uint8.comp
 )
 
@@ -117,7 +139,7 @@ foreach(FILENAME IN ITEMS ${SHADER_FILES})
     string(REPLACE "." "_" SHADER_NAME ${FILENAME})
     set(SOURCE_FILE ${CMAKE_CURRENT_SOURCE_DIR}/${FILENAME})
     # Skip generating source headers on Vulkan exclusive files
-    if (NOT ${FILENAME} MATCHES "vulkan.*")
+    if (NOT ${FILENAME} MATCHES "vulkan.*|post_fx.*")
         set(SOURCE_HEADER_FILE ${SHADER_DIR}/${SHADER_NAME}.h)
         add_custom_command(
             OUTPUT
