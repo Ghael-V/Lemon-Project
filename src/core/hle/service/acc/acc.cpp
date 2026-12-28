@@ -939,6 +939,15 @@ void Module::Interface::GetBaasAccountManagerForApplication(HLERequestContext& c
     rb.PushIpcInterface<IManagerForApplication>(system, profile_manager);
 }
 
+// Takes the user whose context a previous application left open, and gives their account manager.
+// There is one account here, so it is the same manager as command 101's.
+void Module::Interface::LoadOpenContext(HLERequestContext& ctx) {
+    IPC::RequestParser rp{ctx};
+    const auto user = rp.PopRaw<Common::UUID>();
+    LOG_INFO(Service_ACC, "called, user={}", user.FormattedString());
+    GetBaasAccountManagerForApplication(ctx);
+}
+
 void Module::Interface::IsUserAccountSwitchLocked(HLERequestContext& ctx) {
     LOG_DEBUG(Service_ACC, "called");
     FileSys::NACP nacp;
