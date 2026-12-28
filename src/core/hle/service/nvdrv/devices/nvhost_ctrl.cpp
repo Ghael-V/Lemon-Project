@@ -173,6 +173,7 @@ NvResult nvhost_ctrl::IocCtrlEventWait(IocCtrlEventWaitParams& params, bool is_a
         return NvResult::BadParameter;
     }
 
+    event.WaitWhileSignalling();
     if (event.IsBeingUsed()) {
         return NvResult::BadParameter;
     }
@@ -218,6 +219,7 @@ NvResult nvhost_ctrl::FreeEvent(u32 slot) {
         return NvResult::Success;
     }
 
+    event.WaitWhileSignalling();
     if (event.IsBeingUsed()) {
         return NvResult::Busy;
     }
@@ -280,6 +282,7 @@ NvResult nvhost_ctrl::IocCtrlClearEventWait(IocCtrlEventClearParams& params) {
     auto lock = NvEventsLock();
 
     auto& event = events[event_id];
+    event.WaitWhileSignalling();
     if (event.status.exchange(EventState::Cancelling, std::memory_order_acq_rel) ==
         EventState::Waiting) {
         auto& host1x_syncpoint_manager = system.Host1x().GetSyncpointManager();

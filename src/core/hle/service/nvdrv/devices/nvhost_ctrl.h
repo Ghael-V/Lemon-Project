@@ -6,6 +6,7 @@
 
 #include <array>
 #include <vector>
+#include <thread>
 #include "common/bit_field.h"
 #include "common/common_types.h"
 #include "core/hle/service/nvdrv/devices/nvdevice.h"
@@ -84,6 +85,15 @@ private:
             return current_status == EventState::Waiting ||
                    current_status == EventState::Cancelling ||
                    current_status == EventState::Signalling;
+        }
+
+        /// The game wakes up a moment before the GPU side is done with the event. If it waits
+        /// again right away it must not be told that the event is busy: it would go on without
+        /// waiting and write over commands the GPU has yet to read.
+        void WaitWhileSignalling() const {
+            while (status.load(std::memory_order_acquire) == EventState::Signalling) {
+                std::this_thread::yield();
+            }
         }
     };
 
