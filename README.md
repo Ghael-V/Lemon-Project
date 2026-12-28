@@ -23,7 +23,10 @@ Iron Lemon is built directly on the original <a href="#origin">yuzu mainline-0-1
 It contains no Eden history, no Eden commits and none of Eden's changes.
 </b></p>
 
-> **New in 0.5: Super Mario Maker 2 online.** Course World is back on Lemon's own servers: upload courses, play
+> **New in 0.6: post-processing effects.** CRT screen, scanlines, bloom, colours, cel shading and more, in the quick
+> settings during a game, for all games or for just one.
+>
+> **Super Mario Maker 2 online.** Course World is back on Lemon's own servers: upload courses, play
 > everyone else's, the Endless Challenge and Super Worlds. Mario Kart 8 Deluxe is online too: open the game, choose
 > Online Play and race, with players of Lemon and Iron Lemon alike. Your Lemon Online friends show up in its Friends
 > mode, and any game's local multiplayer still reaches them anywhere through the Simulated Local Network. More on the
