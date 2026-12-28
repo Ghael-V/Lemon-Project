@@ -45,6 +45,9 @@ constexpr u32 ATTRIBUTE_HANDLE_CBUF_INDEX = 0xFFFF;
 /// Constant buffer index marking the storage buffer the host binds for geometry shaders whose
 /// memory side effects have to run once per primitive (Profile::gs_replicates_side_effects).
 constexpr u32 GS_SCRATCH_CBUF_INDEX = 0xFFFE;
+/// Constant buffer index marking the storage buffer the host fills with the base address and size
+/// of every pointer window (StorageBufferDescriptor::is_pointer_window).
+constexpr u32 POINTER_WINDOW_TABLE_CBUF_INDEX = 0xFFFD;
 /// Words in that buffer: one claim per primitive id, modulo this.
 constexpr u32 GS_SCRATCH_NUM_SLOTS = 1U << 22;
 /// Each draw starts its primitives this many slots after the previous one, so draws that run at
@@ -187,8 +190,24 @@ struct StorageBufferDescriptor {
     u32 cbuf_offset;
     u32 count;
     bool is_written;
+    /// When true, this descriptor is a host-managed window for global memory reached through
+    /// pointers loaded from memory, and cbuf_offset holds the window index instead.
+    bool is_pointer_window{};
 
     auto operator<=>(const StorageBufferDescriptor&) const = default;
+};
+
+/// Number of storage buffer windows bound for global memory accessed through loaded pointers
+constexpr size_t NUM_POINTER_WINDOWS = 4;
+/// Words describing each window in the table: base address (low, high), size and padding
+constexpr u32 NUM_POINTER_WINDOW_WORDS = 4;
+
+/// Storage buffer (described in a constant buffer) holding pointers used for global memory
+struct PointerTableDescriptor {
+    u32 cbuf_index;
+    u32 cbuf_offset;
+
+    auto operator<=>(const PointerTableDescriptor&) const = default;
 };
 
 struct TextureBufferDescriptor {
@@ -329,6 +348,7 @@ struct Info {
     bool uses_atomic_s32_max{};
     bool uses_int64_bit_atomics{};
     bool uses_global_memory{};
+    bool uses_nvn_global_memory{};
     bool uses_atomic_image_u32{};
     bool uses_shadow_lod{};
     bool uses_rescaling_uniform{};
@@ -347,6 +367,12 @@ struct Info {
     std::array<u32, MAX_CBUFS> constant_buffer_used_sizes{};
     u32 nvn_buffer_base{};
     std::bitset<16> nvn_buffer_used{};
+
+    /// Storage buffers whose contents are pointers dereferenced by global memory instructions
+    boost::container::static_vector<PointerTableDescriptor, 4> pointer_table_descriptors;
+    bool uses_pointer_windows{};
+    /// Samples array textures that may stand for a linear texture taller than the host's limit
+    bool uses_texture_tiling{};
 
     bool requires_layer_emulation{};
     IR::Attribute emulated_layer{};

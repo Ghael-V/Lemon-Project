@@ -500,6 +500,9 @@ PipelineCache::PipelineCache(Tegra::MaxwellDeviceMemoryManager& device_memory_,
                                             driver_id == VK_DRIVER_ID_MESA_TURNIP;
     profile.gs_replicates_side_effects = gs_replicates_side_effects;
     host_info.gs_replicates_side_effects = gs_replicates_side_effects;
+    // Only graphics pipelines bind pointer windows.
+    graphics_host_info = host_info;
+    graphics_host_info.support_pointer_windows = device.IsShaderInt64Supported();
     if (gs_replicates_side_effects) {
         // The copies of a primitive land in the same subgroup as other primitives' copies, so
         // votes and reductions would count them all: emulate them one lane at a time instead.
@@ -650,11 +653,26 @@ ComputePipeline* PipelineCache::CurrentComputePipeline() {
     return pipeline.get();
 }
 
+void PipelineCache::SetTitle(u64 title_id) {
+    // Titles with linear textures taller than what hosts allow. Tiling them costs instructions in
+    // every shader that samples an array texture, so nobody else pays for it.
+    static constexpr std::array TALL_LINEAR_TEXTURE_TITLES{
+        u64{0x0100D2F00D5C0000}, // Nintendo Switch Sports
+    };
+    const bool emulate{std::ranges::find(TALL_LINEAR_TEXTURE_TITLES, title_id) !=
+                       TALL_LINEAR_TEXTURE_TITLES.end()};
+    if (host_info.emulate_tall_linear_textures != emulate) {
+        host_info.emulate_tall_linear_textures = emulate;
+        graphics_host_info.emulate_tall_linear_textures = emulate;
+    }
+}
+
 void PipelineCache::LoadDiskResources(u64 title_id, std::stop_token stop_loading,
                                       const VideoCore::DiskResourceLoadCallback& callback) {
     if (title_id == 0) {
         return;
     }
+    SetTitle(title_id);
     if (!pipeline_cache_filename.empty()) {
         serialization_thread.WaitForRequests();
         if (use_vulkan_pipeline_cache && !vulkan_pipeline_cache_filename.empty()) {
@@ -884,7 +902,7 @@ std::unique_ptr<GraphicsPipeline> PipelineCache::CreateGraphicsPipeline(
                                        index == static_cast<u32>(Maxwell::ShaderType::Geometry);
         if (key.unique_hashes[index] == 0 && is_emulated_stage) {
             auto topology = MaxwellToOutputTopology(key.state.topology);
-            programs[index] = GenerateGeometryPassthrough(pools.inst, pools.block, host_info,
+            programs[index] = GenerateGeometryPassthrough(pools.inst, pools.block, graphics_host_info,
                                                           *layer_source_program, topology);
             continue;
         }
@@ -902,11 +920,13 @@ std::unique_ptr<GraphicsPipeline> PipelineCache::CreateGraphicsPipeline(
         Shader::Maxwell::Flow::CFG cfg(env, pools.flow_block, cfg_offset, index == 0);
         if (!uses_vertex_a || index != 1) {
             // Normal path
-            programs[index] = TranslateProgram(pools.inst, pools.block, env, cfg, host_info);
+            programs[index] =
+                TranslateProgram(pools.inst, pools.block, env, cfg, graphics_host_info);
         } else {
             // VertexB path when VertexA is present.
             auto& program_va{programs[0]};
-            auto program_vb{TranslateProgram(pools.inst, pools.block, env, cfg, host_info)};
+            auto program_vb{
+                TranslateProgram(pools.inst, pools.block, env, cfg, graphics_host_info)};
             programs[index] = MergeDualVertexPrograms(program_va, program_vb, env);
         }
 
@@ -958,7 +978,8 @@ std::unique_ptr<GraphicsPipeline> PipelineCache::CreateGraphicsPipeline(
                 const u32 cfg_offset{static_cast<u32>(fragment_env->StartAddress() +
                                                       sizeof(Shader::ProgramHeader))};
                 Shader::Maxwell::Flow::CFG cfg(recorder, pools.flow_block, cfg_offset, false);
-                program = TranslateProgram(pools.inst, pools.block, recorder, cfg, host_info);
+                program = TranslateProgram(pools.inst, pools.block, recorder, cfg,
+                                           graphics_host_info);
                 if (Settings::values.dump_guest_shaders) {
                     fragment_env->Dump(hash, key.unique_hashes[index]);
                 }

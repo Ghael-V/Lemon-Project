@@ -778,6 +778,13 @@ void BufferCacheRuntime::BindGsScratchStorageBuffer() {
     guest_descriptor_queue.AddBuffer(*gs_scratch_buffer, gs_scratch_address, 0, size);
 }
 
+void BufferCacheRuntime::BindPointerWindowTable() {
+    const StagingBufferRef ref{UploadStagingBuffer(sizeof(pointer_window_table))};
+    std::memcpy(ref.mapped_span.data(), pointer_window_table.data(), sizeof(pointer_window_table));
+    guest_descriptor_queue.AddBuffer(ref.buffer, ref.device_address, ref.offset,
+                                     sizeof(pointer_window_table));
+}
+
 vk::Buffer BufferCacheRuntime::CreateNullBuffer() {
     VkBufferCreateInfo create_info{
         .sType = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO,

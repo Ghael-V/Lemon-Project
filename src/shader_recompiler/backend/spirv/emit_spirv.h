@@ -31,11 +31,17 @@ struct RenderAreaLayout {
 };
 constexpr u32 RESCALING_LAYOUT_WORDS_OFFSET = offsetof(RescalingLayout, rescaling_textures);
 constexpr u32 RESCALING_LAYOUT_DOWN_FACTOR_OFFSET = offsetof(RescalingLayout, down_factor);
-constexpr u32 RENDERAREA_LAYOUT_OFFSET = offsetof(RenderAreaLayout, render_area);
+constexpr u32 RENDERAREA_LAYOUT_OFFSET = sizeof(RescalingLayout);
 /// Push constant word with the draw's generation for geometry shaders that claim their
 /// primitive (Info::uses_gs_scratch), after the rescaling and render area words.
 constexpr u32 GS_GENERATION_LAYOUT_OFFSET =
     static_cast<u32>(sizeof(RescalingLayout) + sizeof(RenderAreaLayout));
+
+// One tiling bit and three sampler address-mode bits per sampled texture element.
+constexpr u32 NUM_TEXTURE_TILING_WORDS = 4 * NUM_TEXTURE_SCALING_WORDS;
+constexpr u32 TEXTURE_TILING_OFFSET = GS_GENERATION_LAYOUT_OFFSET + sizeof(u32);
+constexpr u32 TEXTURE_TILING_END = TEXTURE_TILING_OFFSET + NUM_TEXTURE_TILING_WORDS * sizeof(u32);
+static_assert(TEXTURE_TILING_END <= 128);
 
 [[nodiscard]] std::vector<u32> EmitSPIRV(const Profile& profile, const RuntimeInfo& runtime_info, IR::Program& program, Bindings& bindings);
 [[nodiscard]] inline std::vector<u32> EmitSPIRV(const Profile& profile, IR::Program& program) {

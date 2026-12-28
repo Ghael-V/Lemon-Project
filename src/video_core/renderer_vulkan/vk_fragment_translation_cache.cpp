@@ -245,6 +245,7 @@ std::vector<u8> FragmentTranslationCache::MakeVariantKey(const Shader::RuntimeIn
     Append(bytes, bindings.image);
     Append(bytes, bindings.texture_scaling_index);
     Append(bytes, bindings.image_scaling_index);
+    Append(bytes, bindings.texture_tiling_index);
 
     // Settings the translation and the SPIR-V emitter read.
     const auto& resolution = Settings::values.resolution_info;

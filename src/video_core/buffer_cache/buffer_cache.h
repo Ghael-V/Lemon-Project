@@ -425,6 +425,7 @@ void BufferCache<P>::UnbindGraphicsStorageBuffers(size_t stage) {
     channel_state->enabled_storage_buffers[stage] = 0;
     channel_state->written_storage_buffers[stage] = 0;
     channel_state->scratch_storage_buffers[stage] = 0;
+    channel_state->window_table_storage_buffers[stage] = 0;
 }
 
 template <class P>
@@ -456,11 +457,52 @@ bool BufferCache<P>::BindGraphicsStorageBuffer(size_t stage, size_t ssbo_index, 
         channel_state->scratch_storage_buffers[stage] |= 1U << ssbo_index;
         return true;
     }
+    if (cbuf_index == Shader::POINTER_WINDOW_TABLE_CBUF_INDEX) {
+        channel_state->window_table_storage_buffers[stage] |= 1U << ssbo_index;
+        return true;
+    }
     const auto& cbufs = maxwell3d->state.shader_stages[stage];
     const GPUVAddr ssbo_addr = cbufs.const_buffers[cbuf_index].address + cbuf_offset;
     channel_state->storage_buffers[stage][ssbo_index] =
         StorageBufferBinding(ssbo_addr, cbuf_index, is_written);
     return (channel_state->storage_buffers[stage][ssbo_index].buffer_id != NULL_BUFFER_ID);
+}
+
+template <class P>
+std::pair<GPUVAddr, u32> BufferCache<P>::BindGraphicsStorageBufferRange(
+    size_t stage, size_t ssbo_index, GPUVAddr gpu_addr, u32 size, bool is_written) {
+    const bool already_enabled =
+        ((channel_state->enabled_storage_buffers[stage] >> ssbo_index) & 1U) != 0;
+    if constexpr (requires { runtime.ShouldLimitDynamicStorageBuffers(); }) {
+        if (runtime.ShouldLimitDynamicStorageBuffers() && !already_enabled) {
+            const u32 max_bindings = runtime.GetMaxDynamicStorageBuffers();
+            if (channel_state->total_graphics_storage_buffers >= max_bindings) {
+                LOG_WARNING(HW_GPU,
+                            "Skipping graphics storage buffer {} due to driver limit {}",
+                            ssbo_index, max_bindings);
+                return {0, 0};
+            }
+            ++channel_state->total_graphics_storage_buffers;
+        }
+    }
+    channel_state->enabled_storage_buffers[stage] |= 1U << ssbo_index;
+    const u32 alignment = runtime.GetStorageBufferAlignment();
+    const GPUVAddr aligned_gpu_addr = Common::AlignDown(gpu_addr, alignment);
+    const u32 aligned_size = static_cast<u32>(gpu_addr - aligned_gpu_addr) + size;
+    const std::optional<DAddr> device_addr =
+        size != 0 ? gpu_memory->GpuToCpuAddress(aligned_gpu_addr) : std::nullopt;
+    if (!device_addr) {
+        channel_state->storage_buffers[stage][ssbo_index] = NULL_BINDING;
+        return {0, 0};
+    }
+    channel_state->written_storage_buffers[stage] |= (is_written ? 1U : 0U) << ssbo_index;
+    channel_state->storage_buffers[stage][ssbo_index] = Binding{
+        .device_addr = *device_addr,
+        .gpu_addr = aligned_gpu_addr,
+        .size = aligned_size,
+        .buffer_id = BufferId{},
+    };
+    return {aligned_gpu_addr, aligned_size};
 }
 
 template <class P>
@@ -1101,6 +1143,15 @@ void BufferCache<P>::BindHostGraphicsStorageBuffers(size_t stage) {
             }
             return;
         }
+        if (((channel_state->window_table_storage_buffers[stage] >> index) & 1) != 0) {
+            if constexpr (requires { runtime.BindPointerWindowTable(); }) {
+                runtime.BindPointerWindowTable();
+            }
+            if constexpr (NEEDS_BIND_STORAGE_INDEX) {
+                ++binding_index;
+            }
+            return;
+        }
         const Binding& binding = channel_state->storage_buffers[stage][index];
         const bool is_written = ((channel_state->written_storage_buffers[stage] >> index) & 1) != 0;
         if (BindMultiRangeStorage(binding, is_written, graphics_segments)) {
@@ -1457,7 +1508,10 @@ void BufferCache<P>::UpdateUniformBuffers(size_t stage) {
 template <class P>
 void BufferCache<P>::UpdateStorageBuffers(size_t stage) {
     ForEachEnabledBit(channel_state->enabled_storage_buffers[stage], [&](u32 index) {
-        if (((channel_state->scratch_storage_buffers[stage] >> index) & 1) != 0) {
+        if ((((channel_state->scratch_storage_buffers[stage] |
+               channel_state->window_table_storage_buffers[stage]) >>
+              index) &
+             1) != 0) {
             return;
         }
         // Resolve buffer

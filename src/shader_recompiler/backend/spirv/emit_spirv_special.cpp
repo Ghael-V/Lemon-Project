@@ -102,7 +102,7 @@ void EmitPrologue(EmitContext& ctx) {
         const Id primitive{ctx.OpLoad(ctx.U32[1], ctx.primitive_id)};
         const Id generation_pointer{
             ctx.OpAccessChain(ctx.TypePointer(spv::StorageClass::PushConstant, ctx.U32[1]),
-                              ctx.gs_generation_block, ctx.Const(ctx.gs_generation_member))};
+                              ctx.rescaling_push_constants, ctx.Const(ctx.gs_generation_member))};
         const Id generation{ctx.OpLoad(ctx.U32[1], generation_pointer)};
         const Id draw_base{ctx.OpIMul(ctx.U32[1], generation, ctx.Const(GS_SCRATCH_DRAW_STRIDE))};
         const Id slot{ctx.OpBitwiseAnd(ctx.U32[1], ctx.OpIAdd(ctx.U32[1], primitive, draw_base),
