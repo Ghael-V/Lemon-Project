@@ -37,11 +37,25 @@ object LastExitReason {
             " pss ${info.pss / 1024} MB, rss ${info.rss / 1024} MB)" +
             (info.description?.let { ": $it" } ?: "")
         Log.info("[ExitReason] $text")
+        val crash = if (info.reason == ApplicationExitInfo.REASON_CRASH_NATIVE &&
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+        ) {
+            try {
+                info.traceInputStream?.let { NativeCrashReport.read(it) }
+            } catch (e: Exception) {
+                null
+            }.orEmpty()
+        } else {
+            emptyList()
+        }
+        crash.forEach { Log.info("[ExitReason] $it") }
 
         try {
             val previousLog = File(logDir, "lemon_log.txt.old.txt")
             if (previousLog.exists()) {
-                previousLog.appendText("\n[Lemon] $text\n")
+                previousLog.appendText(
+                    (listOf("", "[Lemon] $text") + crash).joinToString("\n", postfix = "\n")
+                )
             }
         } catch (e: Exception) {
             Log.warning("[ExitReason] Could not append to the previous log: ${e.javaClass.simpleName}")
