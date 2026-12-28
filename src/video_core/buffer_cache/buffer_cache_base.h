@@ -443,6 +443,9 @@ private:
 
     void MarkWrittenBuffer(BufferId buffer_id, DAddr device_addr, u32 size);
 
+    /// Clears the GPU modified state of downloaded memory the GPU hasn't written again since.
+    void FinishDownload(DAddr begin, DAddr finish);
+
     [[nodiscard]] BufferId FindBuffer(DAddr device_addr, u32 size, bool sparse_compatible);
 
 
