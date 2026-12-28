@@ -1041,6 +1041,15 @@ std::pair<Errno, Errno> Socket::GetPendingError() {
     return {TranslateNativeError(pending_err), getsockopt_err};
 }
 
+std::pair<u32, Errno> Socket::GetBufferSize(bool send) {
+    auto [size, error] = GetSockOpt<u32>(fd, send ? SO_SNDBUF : SO_RCVBUF);
+#ifdef __linux__
+    // Linux reports twice the size that was asked for
+    size /= 2;
+#endif
+    return {size, error};
+}
+
 Errno Socket::SetLinger(bool enable, u32 linger) {
     return SetSockOpt(fd, SO_LINGER, MakeLinger(enable, linger));
 }

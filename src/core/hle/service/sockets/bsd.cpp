@@ -1096,6 +1096,18 @@ Errno BSD_USA::GetSockOptImpl(s32 fd, u32 level, OptName optname, std::vector<u8
         }
         return Translate(getsockopt_err);
     }
+    case OptName::SNDBUF:
+    case OptName::RCVBUF: {
+        if (optval.size() < sizeof(u32)) {
+            return Errno::INVAL;
+        }
+        const auto [size, error] = socket->GetBufferSize(optname == OptName::SNDBUF);
+        if (error == Network::Errno::SUCCESS) {
+            optval.resize(sizeof(u32));
+            PutValue(optval, size);
+        }
+        return Translate(error);
+    }
     default:
         UNIMPLEMENTED_MSG("Unimplemented optname={}", optname);
         return Errno::SUCCESS;

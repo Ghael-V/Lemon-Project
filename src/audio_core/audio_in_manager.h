@@ -5,6 +5,7 @@
 
 #include <array>
 #include <mutex>
+#include <optional>
 #include <vector>
 
 #include "audio_core/renderer/audio_device.h"
@@ -84,6 +85,8 @@ public:
     bool linked_to_manager{};
     /// Whether the sessions have been started
     bool sessions_started{};
+    /// Whether the host has a microphone, once a game has asked
+    std::optional<bool> has_input_device{};
     /// Protect state due to audio manager callback
     std::recursive_mutex mutex{};
 };
