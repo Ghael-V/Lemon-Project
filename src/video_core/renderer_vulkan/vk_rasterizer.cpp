@@ -1573,7 +1573,10 @@ void RasterizerVulkan::UpdateDepthBoundsTestEnable(Tegra::Engines::Maxwell3D::Re
     }
     bool enabled = regs.depth_bounds_enable;
     if (enabled && !device.IsDepthBoundsSupported()) {
-        LOG_WARNING(Render_Vulkan, "Depth bounds is enabled but not supported");
+        static std::once_flag warned;
+        std::call_once(warned, [] {
+            LOG_WARNING(Render_Vulkan, "Depth bounds is enabled but not supported");
+        });
         enabled = false;
     }
     scheduler.Record([enable = enabled](vk::CommandBuffer cmdbuf) {
