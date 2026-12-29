@@ -57,7 +57,8 @@ object SettingsSearchIndex {
 
     // Words people search with that the titles don't use, in English and Spanish.
     private val extraKeywords = mapOf(
-        "show_performance_overlay" to "fps frames framerate rendimiento",
+        "show_performance_overlay" to "fps frames framerate rendimiento hud overlay telemetry telemetria",
+        "show_thermal_overlay" to "hud overlay temperature temperatura",
         "show_fps" to "fps frames framerate",
         "gpu_accuracy" to "black screen pantalla negra glitches errores graficos",
         "resolution_setup" to "upscale escala 720p 1080p 4k",

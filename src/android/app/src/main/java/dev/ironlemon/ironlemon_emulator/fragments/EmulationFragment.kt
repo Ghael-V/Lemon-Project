@@ -147,8 +147,8 @@ import java.lang.NullPointerException
 class EmulationFragment : Fragment(), SurfaceHolder.Callback {
     private lateinit var emulationState: EmulationState
     private var emulationActivity: EmulationActivity? = null
-    private var perfStatsUpdater: (() -> Unit)? = null
-    private var thermalStatsUpdater: (() -> Unit)? = null
+    private var perfStatsUpdater: Runnable? = null
+    private var thermalStatsUpdater: Runnable? = null
 
     private var _binding: FragmentEmulationBinding? = null
     private val binding get() = _binding!!
@@ -937,6 +937,22 @@ class EmulationFragment : Fragment(), SurfaceHolder.Callback {
                 R.string.post_pp_editor_title,
                 get = { StringSetting.POST_EFFECTS.getString(inUse) },
                 set = { StringSetting.POST_EFFECTS.setString(it) }
+            ),
+            BooleanSetting.SHOW_PERFORMANCE_OVERLAY.key to QuickSetting.Toggle(
+                R.string.emulation_fps_counter,
+                get = { BooleanSetting.SHOW_PERFORMANCE_OVERLAY.getBoolean() },
+                set = {
+                    BooleanSetting.SHOW_PERFORMANCE_OVERLAY.setBoolean(it)
+                    updateShowFpsOverlay()
+                }
+            ),
+            BooleanSetting.SHOW_THERMAL_OVERLAY.key to QuickSetting.Toggle(
+                R.string.emulation_thermal_indicator,
+                get = { BooleanSetting.SHOW_THERMAL_OVERLAY.getBoolean() },
+                set = {
+                    BooleanSetting.SHOW_THERMAL_OVERLAY.setBoolean(it)
+                    updateThermalOverlay()
+                }
             ),
             IntSetting.RENDERER_ACCURACY.key to QuickSetting.Choice(
                 R.string.renderer_accuracy,
@@ -1729,12 +1745,13 @@ class EmulationFragment : Fragment(), SurfaceHolder.Callback {
     private fun updateShowFpsOverlay() {
         val showOverlay = BooleanSetting.SHOW_PERFORMANCE_OVERLAY.getBoolean()
         binding.showFpsText.setVisible(showOverlay)
+        perfStatsUpdater?.let { perfStatsUpdateHandler.removeCallbacks(it) }
         if (showOverlay) {
             val SYSTEM_FPS = 0
             val FPS = 1
             val FRAMETIME = 2
             val SPEED = 3
-            perfStatsUpdater = {
+            perfStatsUpdater = Runnable {
                 if (emulationViewModel.emulationStarted.value &&
                     !emulationViewModel.isEmulationStopping.value
                 ) {
@@ -1777,8 +1794,9 @@ class EmulationFragment : Fragment(), SurfaceHolder.Callback {
     private fun updateThermalOverlay() {
         val showOverlay = BooleanSetting.SHOW_THERMAL_OVERLAY.getBoolean()
         binding.showThermalsText.setVisible(showOverlay)
+        thermalStatsUpdater?.let { thermalStatsUpdateHandler.removeCallbacks(it) }
         if (showOverlay) {
-            thermalStatsUpdater = {
+            thermalStatsUpdater = Runnable {
                 if (emulationViewModel.emulationStarted.value &&
                     !emulationViewModel.isEmulationStopping.value
                 ) {

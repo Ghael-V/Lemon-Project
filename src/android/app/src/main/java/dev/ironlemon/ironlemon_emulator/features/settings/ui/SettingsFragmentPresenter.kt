@@ -218,6 +218,11 @@ class SettingsFragmentPresenter(
             add(IntSetting.RENDERER_ASPECT_RATIO.key)
             add(IntSetting.VERTICAL_ALIGNMENT.key)
             add(BooleanSetting.PICTURE_IN_PICTURE.key)
+            // The same for every game: a game has no value of its own to edit.
+            if (!NativeConfig.isPerGameConfigLoaded()) {
+                add(BooleanSetting.SHOW_PERFORMANCE_OVERLAY.key)
+                add(BooleanSetting.SHOW_THERMAL_OVERLAY.key)
+            }
             add(BooleanSetting.RENDERER_USE_DISK_SHADER_CACHE.key)
             add(BooleanSetting.RENDERER_FORCE_MAX_CLOCK.key)
             add(BooleanSetting.RENDERER_ASYNCHRONOUS_SHADERS.key)

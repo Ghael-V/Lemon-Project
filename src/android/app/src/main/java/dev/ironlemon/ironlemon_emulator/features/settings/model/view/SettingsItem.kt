@@ -151,6 +151,20 @@ abstract class SettingsItem(
                     descriptionId = R.string.picture_in_picture_description
                 )
             )
+            put(
+                SwitchSetting(
+                    BooleanSetting.SHOW_PERFORMANCE_OVERLAY,
+                    titleId = R.string.emulation_fps_counter,
+                    descriptionId = R.string.show_performance_overlay_description
+                )
+            )
+            put(
+                SwitchSetting(
+                    BooleanSetting.SHOW_THERMAL_OVERLAY,
+                    titleId = R.string.emulation_thermal_indicator,
+                    descriptionId = R.string.show_thermal_overlay_description
+                )
+            )
 
             val dockedModeSetting = object : AbstractBooleanSetting {
                 override val key = BooleanSetting.USE_DOCKED_MODE.key
