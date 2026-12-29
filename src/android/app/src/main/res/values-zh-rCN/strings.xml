@@ -578,7 +578,7 @@
     <string name="update_checking">正在检查更新…</string>
     <string name="update_none">未发现新版本，或无法连接更新服务器。</string>
     <string name="update_open_page">打开下载页面</string>
-    <string name="whats_new_title">Lemon 2.1 新功能</string>
+    <string name="whats_new_title">Lemon 2.2 新功能</string>
     <string name="whats_new_body">• 《超级马力欧银河》（Super Mario Galaxy）不再偶尔卡死在标题画面；《超级马力欧银河 2》运行速度大幅提升：在我们的 Adreno 830 测试设备上从 30 帧提高到 60 帧。\n• 《Nintendo Switch 运动》（Nintendo Switch Sports）的画面现在可以正确显示。\n• 错误提示和玩家选择默认使用 Lemon 自带的界面：固件自带的界面在 23.5 上会崩溃，导致游戏一直等待。\n• 软件键盘会显示游戏提供的初始文本，《Miasma Breaker》可以获得所需的音频内存，并修复了多个用户反馈的崩溃问题。\n• 内置适用于 Adreno 8xx 的 Lemon-Ade 0.0.12 驱动。\n• 感谢 JugarM，Lemon 的简体中文翻译更加完善。\n• 如果账号被禁止使用 Lemon Online，应用会显示原因、开始日期和咨询渠道。</string>
     <string name="whats_new_got_it">知道了</string>
     <string name="whats_new_read_more">了解更多</string>
