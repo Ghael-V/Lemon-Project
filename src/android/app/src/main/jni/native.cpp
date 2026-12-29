@@ -1123,6 +1123,11 @@ void EmulationSession::RunEmulation() {
     {
         std::scoped_lock lock(m_mutex);
         m_is_running = true;
+        // A change of the surface while the game was loading was ignored: the display may have
+        // turned since the window was made, and the picture would keep the shape of the old one.
+        if (m_native_window) {
+            m_window->OnSurfaceChanged(m_native_window);
+        }
     }
 
     // Load the disk shader cache.
